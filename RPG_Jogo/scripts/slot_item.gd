@@ -11,8 +11,8 @@ signal clicado(slot)
 signal duplo_clique(slot)
 signal soltou(dados, slot)
 
-const COR_FUNDO := Color(0.105, 0.130, 0.225)
-const COR_FUNDO_EQUIP := Color(0.072, 0.092, 0.170)
+const COR_FUNDO := Color(0.235, 0.165, 0.100)
+const COR_FUNDO_EQUIP := Color(0.170, 0.115, 0.070)
 const COR_BORDA := Color(0.46, 0.38, 0.19)
 const COR_SELETOR := Color(1.00, 0.88, 0.54)
 
@@ -49,6 +49,8 @@ func _gui_input(evento: InputEvent) -> void:
 	if evento.button_index != MOUSE_BUTTON_LEFT:
 		return
 	if evento.pressed:
+		if id_item != "":
+			EfeitosUI.clique(self)
 		if evento.double_click and id_item != "":
 			_pressionado = false
 			duplo_clique.emit(self)
@@ -99,8 +101,8 @@ func _drop_data(_pos: Vector2, dados: Variant) -> void:
 
 func _draw() -> void:
 	var r := Rect2(Vector2.ZERO, size)
-	draw_rect(r, COR_FUNDO_EQUIP if tipo == "equipamento" else COR_FUNDO, true)
-	draw_rect(r, COR_BORDA, false, 1.0)
+	# espaço rebaixado de pergaminho, do UI KIT
+	KitUI.desenhar(self, "slot_sel" if _hover else "slot", r, 0.45)
 	if _tex != null:
 		var escala: float = minf((size.x - 10.0) / float(_tex.get_width()),
 			(size.y - 10.0) / float(_tex.get_height()))
@@ -111,7 +113,7 @@ func _draw() -> void:
 		var nome: String = str(Dados.NOMES_SLOT.get(slot_equip, ""))
 		var lw := fonte.get_string_size(nome, HORIZONTAL_ALIGNMENT_LEFT, -1, 9).x
 		draw_string(fonte, Vector2(size.x * 0.5 - lw * 0.5, size.y * 0.5 + 3.0), nome,
-			HORIZONTAL_ALIGNMENT_LEFT, -1, 9, Color(0.46, 0.49, 0.54))
+			HORIZONTAL_ALIGNMENT_LEFT, -1, 9, Color(0.50, 0.40, 0.27))
 	if quantidade > 1:
 		var fonte2 := ThemeDB.fallback_font
 		var txt := str(quantidade)
@@ -119,5 +121,4 @@ func _draw() -> void:
 		var p := Vector2(size.x - lw2 - 3.0, size.y - 3.0)
 		draw_string_outline(fonte2, p, txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, 4, Color(0, 0, 0, 0.9))
 		draw_string(fonte2, p, txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color(0.95, 0.96, 0.98))
-	if _hover:
-		draw_rect(r, COR_SELETOR, false, 2.0)
+

@@ -30,6 +30,16 @@ func montar(raio: float = 30.0) -> void:
 	p.position = Vector2(0, 10)
 	add_child(p)
 	p.emitting = true
+	# a animação de cura desenhada sobe junto com as faíscas
+	var sp := Sprite2D.new()
+	sp.texture = Dados.carregar_textura("efeitos/cura.png")
+	sp.hframes = 6
+	var esc := raio * 2.6 / float(sp.texture.get_height())
+	sp.scale = Vector2(esc, esc)
+	sp.position = Vector2(0, -raio * 0.4)
+	add_child(sp)
+	var tw := create_tween()
+	tw.tween_method(func(v: float) -> void: sp.frame = mini(5, int(v)), 0.0, 5.99, DURACAO * 0.95)
 	set_process(true)
 
 

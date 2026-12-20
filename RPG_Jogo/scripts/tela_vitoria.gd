@@ -24,10 +24,10 @@ const Y_ITENS := 266.0
 const OURO       := Color(0.84, 0.66, 0.28)
 const OURO_CLARO := Color(1.00, 0.88, 0.54)
 const OURO_ESC   := Color(0.40, 0.28, 0.09)
-const FUNDO      := Color(0.047, 0.063, 0.137, 0.99)
-const FUNDO_CX   := Color(0.086, 0.110, 0.200, 1.0)
-const TEXTO      := Color(0.94, 0.95, 0.99)
-const ROTULO     := Color(0.60, 0.67, 0.82)
+const FUNDO      := Color(0.125, 0.082, 0.050, 0.99)
+const FUNDO_CX   := Color(0.200, 0.137, 0.086, 1.0)
+const TEXTO      := Color(0.98, 0.95, 0.88)
+const ROTULO     := Color(0.82, 0.73, 0.57)
 
 var _rect := Rect2()
 var _frac: float = 0.0

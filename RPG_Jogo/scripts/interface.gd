@@ -15,11 +15,11 @@ signal dialogo_fechado()
 signal pedido_salvar()
 signal pedido_carregar()
 
-const C_PAINEL := Color(0.047, 0.063, 0.137, 0.97)
-const C_SUB := Color(0.086, 0.110, 0.200)
+const C_PAINEL := Color(0.125, 0.082, 0.050, 0.97)
+const C_SUB := Color(0.200, 0.137, 0.086)
 const C_BORDA := Color(0.84, 0.66, 0.28)
-const C_TEXTO := Color(0.94, 0.95, 0.99)
-const C_SUAVE := Color(0.60, 0.67, 0.82)
+const C_TEXTO := Color(0.98, 0.95, 0.88)
+const C_SUAVE := Color(0.82, 0.73, 0.57)
 const C_OK := Color(0.55, 0.85, 0.58)
 const C_FALTA := Color(0.92, 0.57, 0.52)
 const C_OURO := Color(1.00, 0.88, 0.54)
@@ -55,6 +55,7 @@ var _hud: Array = []
 
 
 func _ready() -> void:
+	EfeitosUI.ligar_cliques(get_tree())
 	layer = 5
 	_construir()
 	Estado.vitais_mudaram.connect(_atualizar_vitais)
@@ -118,11 +119,14 @@ func _bt(t: String, cb: Callable, tam: int = 13, cor: Color = C_TEXTO) -> Button
 	b.text = t
 	b.add_theme_font_size_override("font_size", tam)
 	b.add_theme_color_override("font_color", cor)
-	var n := _caixa(C_SUB, 4); n.set_content_margin_all(6)
+	var n := KitUI.estilo("botao", 10.0)
 	b.add_theme_stylebox_override("normal", n)
-	var h := _caixa(Color(0.32, 0.34, 0.39), 4, Color(0.91, 0.27, 0.27), 1); h.set_content_margin_all(6)
-	b.add_theme_stylebox_override("hover", h)
-	b.add_theme_stylebox_override("pressed", h)
+	b.add_theme_stylebox_override("hover", KitUI.estilo("botao_hover", 10.0))
+	b.add_theme_stylebox_override("pressed", KitUI.estilo("botao_press", 10.0))
+	b.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
+	b.add_theme_color_override("font_hover_color", Color(0.22, 0.12, 0.04))
+	b.add_theme_color_override("font_outline_color", Color(0.10, 0.06, 0.02, 0.9))
+	b.add_theme_constant_override("outline_size", 3)
 	b.pressed.connect(cb)
 	return b
 
@@ -193,16 +197,10 @@ func _construir() -> void:
 	_botao_e = Panel.new()
 	_botao_e.custom_minimum_size = Vector2(46, 46)
 	_botao_e.pivot_offset = Vector2(23, 23)
-	var es := StyleBoxFlat.new()
-	es.bg_color = Color(0.82, 0.84, 0.87, 0.34)
-	es.set_corner_radius_all(11)
-	es.set_border_width_all(2)
-	es.border_color = Color(1, 1, 1, 0.95)
-	es.shadow_color = Color(0, 0, 0, 0.45)
-	es.shadow_size = 4
-	_botao_e.add_theme_stylebox_override("panel", es)
+	_botao_e.add_theme_stylebox_override("panel", KitUI.estilo("slot_mini", 4.0))
 	centro.add_child(_botao_e)
-	var le := _txt("E", 22, Color(0.90, 0.92, 0.95))
+	var le := _txt("E", 22, Color(0.30, 0.18, 0.06))
+	le.add_theme_color_override("font_outline_color", Color(1.0, 0.95, 0.80, 0.55))
 	le.add_theme_constant_override("outline_size", 4)
 	le.set_anchors_preset(Control.PRESET_FULL_RECT)
 	le.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -314,13 +312,10 @@ func _botao_menu(icone: String, dica: String, cb: Callable) -> Button:
 	b.icon = Dados.carregar_textura(icone)
 	b.expand_icon = true
 	b.add_theme_constant_override("icon_max_width", 28)
-	var n := _caixa(Color(0.086, 0.110, 0.200), 4, Color(0.42, 0.34, 0.16), 1)
-	n.set_content_margin_all(5)
-	b.add_theme_stylebox_override("normal", n)
-	var h := _caixa(Color(0.16, 0.19, 0.31), 4, Color(1.00, 0.88, 0.54), 2)
-	h.set_content_margin_all(5)
-	b.add_theme_stylebox_override("hover", h)
-	b.add_theme_stylebox_override("pressed", h)
+	b.add_theme_stylebox_override("normal", KitUI.estilo("slot_mini", 8.0))
+	b.add_theme_stylebox_override("hover", KitUI.estilo("slot_sel", 8.0))
+	b.add_theme_stylebox_override("pressed", KitUI.estilo("slot_sel", 8.0))
+	b.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
 	b.pressed.connect(cb)
 	return b
 
@@ -381,13 +376,10 @@ func mostrar_aviso(txt: String) -> void:
 	if txt.strip_edges() == "":
 		return
 	var p := PanelContainer.new()
-	var st := StyleBoxFlat.new()
-	st.bg_color = Color(0.11, 0.12, 0.15, 0.88)
-	st.set_corner_radius_all(5)
-	st.content_margin_left = 10; st.content_margin_right = 10
-	st.content_margin_top = 6; st.content_margin_bottom = 6
-	st.set_border_width_all(1)
-	st.border_color = Color(0.40, 0.43, 0.48, 0.7)
+	var st := KitUI.estilo("painel_escuro", 14.0)
+	st.texture_margin_left = 14; st.texture_margin_right = 14
+	st.texture_margin_top = 14; st.texture_margin_bottom = 14
+	st.modulate_color = Color(1, 1, 1, 0.94)
 	p.add_theme_stylebox_override("panel", st)
 	p.modulate.a = 0.0
 	var l := _txt(txt, 13, C_TEXTO)
@@ -477,7 +469,10 @@ func atualizar_minimapa(tile: Vector2i, marcas: Array) -> void:
 
 func alternar_mapa() -> void:
 	mapa_aberto = not mapa_aberto
-	mapa_completo.visible = mapa_aberto
+	if mapa_aberto:
+		EfeitosUI.abrir(mapa_completo)
+	else:
+		EfeitosUI.fechar(mapa_completo)
 	if mapa_aberto:
 		fechar_painel()
 		_mapa_grande.deslocamento = Vector2.ZERO
@@ -487,7 +482,7 @@ func alternar_mapa() -> void:
 
 func fechar_mapa() -> void:
 	mapa_aberto = false
-	mapa_completo.visible = false
+	EfeitosUI.fechar(mapa_completo)
 	_revisar_hud()
 
 
@@ -511,22 +506,22 @@ func alternar_painel(aba: String) -> void:
 	_aba = aba
 	painel_aberto = true
 	if aba == "personagem":
-		_painel.visible = false
-		personagem.visible = true
+		EfeitosUI.fechar(_painel)
+		EfeitosUI.abrir(personagem)
 		personagem.atualizar()
 	else:
 		personagem.limpar_popups()
-		personagem.visible = false
-		_painel.visible = true
+		EfeitosUI.fechar(personagem)
+		EfeitosUI.abrir(_painel)
 		_redesenhar_painel()
 	_revisar_hud()
 
 
 func fechar_painel() -> void:
 	painel_aberto = false
-	_painel.visible = false
+	EfeitosUI.fechar(_painel)
 	personagem.limpar_popups()
-	personagem.visible = false
+	EfeitosUI.fechar(personagem)
 	_revisar_hud()
 
 
@@ -634,7 +629,7 @@ func fala(arquetipo: String, situacao: String) -> String:
 
 func abrir_dialogo_npc(npc) -> void:
 	dialogo_aberto = true
-	_dialogo.visible = true
+	EfeitosUI.abrir(_dialogo)
 	for c in _dialogo_corpo.get_children():
 		_dialogo_corpo.remove_child(c)
 		c.queue_free()
@@ -644,12 +639,22 @@ func abrir_dialogo_npc(npc) -> void:
 	var ja: bool = Estado.esta_na_equipe(npc.id_npc)
 
 	var topo := HBoxContainer.new(); topo.add_theme_constant_override("separation", 10)
+	# retrato grande, com a expressão da situação
+	var expr := "feliz" if ja else ("neutro" if bool(cond["pode"]) else "bravo")
+	var quadro := PanelContainer.new()
+	quadro.add_theme_stylebox_override("panel", KitUI.estilo("slot", 5.0))
 	var img := TextureRect.new()
-	img.texture = Dados.retrato(str(d["sprite"]))
-	img.custom_minimum_size = Vector2(48, 48)
+	img.texture = Dados.retrato_npc(str(d["sprite"]), expr)
+	img.custom_minimum_size = Vector2(96, 96)
+	img.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	img.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	topo.add_child(img)
-	topo.add_child(_txt("%s, %s" % [str(d["nome"]), str(d["titulo"])], 17, C_TEXTO))
+	quadro.add_child(img)
+	_retrato_dialogo = img
+	_retrato_sprite = str(d["sprite"])
+	topo.add_child(quadro)
+	var nome_l := _txt("%s, %s" % [str(d["nome"]), str(d["titulo"])], 17, C_TEXTO)
+	nome_l.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	topo.add_child(nome_l)
 	_dialogo_corpo.add_child(topo)
 
 	var lf := _txt("\"%s\"" % fala(arq, "vitoria" if ja else "saudacao"), 15, Color(0.88, 0.88, 0.82))
@@ -661,7 +666,7 @@ func abrir_dialogo_npc(npc) -> void:
 		_dialogo_corpo.add_child(_txt("(já está na sua equipe)", 12, C_SUAVE))
 	else:
 		var c: Dictionary = d.get("condicoes", {})
-		_dialogo_corpo.add_child(_txt("Para ele entrar na sua equipe:", 13, Color(0.70, 0.80, 0.90)))
+		_dialogo_corpo.add_child(_txt("Para ele entrar na sua equipe:", 13, Color(0.86, 0.78, 0.62)))
 		if bool(c.get("moradia", false)):
 			var ok := Estado.tem_quarto_livre()
 			_dialogo_corpo.add_child(_txt("  %s um quarto livre  (%d de %d ocupados)" %
@@ -686,9 +691,21 @@ func abrir_dialogo_npc(npc) -> void:
 		botoes.add_child(_bt("Contratar (%d moedas)" % npc.custo(),
 			_confirmar_recrutamento.bind(str(npc.id_npc), arq), 14))
 	botoes.add_child(_bt("Sair da conversa", fechar_dialogo, 14))
+	# a caixa cresce para CIMA a partir da beira da tela, nunca sai dela
+	await get_tree().process_frame
+	_dialogo.reset_size()
+	var alt_tela := get_viewport().get_visible_rect().size.y
+	_dialogo.position.y = alt_tela - _dialogo.size.y - 12.0
+	_dialogo.pivot_offset = _dialogo.size * 0.5
+
+
+var _retrato_dialogo: TextureRect = null
+var _retrato_sprite: String = ""
 
 
 func _confirmar_recrutamento(id_npc: String, arquetipo: String) -> void:
+	if _retrato_dialogo != null and is_instance_valid(_retrato_dialogo):
+		_retrato_dialogo.texture = Dados.retrato_npc(_retrato_sprite, "feliz")
 	_dialogo_corpo.add_child(_txt("\"%s\"" % fala(arquetipo, "aceita"), 14, C_OK))
 	recrutar_pedido.emit(id_npc)
 	fechar_dialogo()
@@ -698,5 +715,5 @@ func fechar_dialogo() -> void:
 	if not dialogo_aberto:
 		return
 	dialogo_aberto = false
-	_dialogo.visible = false
+	EfeitosUI.fechar(_dialogo)
 	dialogo_fechado.emit()

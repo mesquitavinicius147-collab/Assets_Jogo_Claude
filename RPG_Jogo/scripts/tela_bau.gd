@@ -87,8 +87,12 @@ func abrir(ch: String) -> void:
 	col.add_child(_rodape)
 
 	_atualizar()
-	var tw := create_tween()
-	tw.tween_property(self, "modulate:a", 1.0, 0.18)
+	pivot_offset = get_viewport_rect().size * 0.5
+	scale = EfeitosUI.ESCALA_FECHADO
+	var tw := create_tween().set_parallel(true)
+	tw.tween_property(self, "modulate:a", 1.0, EfeitosUI.ABRIR)
+	tw.tween_property(self, "scale", Vector2.ONE, EfeitosUI.ABRIR) \
+		.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	await tw.finished
 	_pronto = true
 
@@ -144,5 +148,11 @@ func _sair() -> void:
 	if not _pronto:
 		return
 	_pronto = false
+	# some devagar, encolhendo, antes de devolver o controle
+	pivot_offset = size * 0.5
+	var tw := create_tween().set_parallel(true)
+	tw.tween_property(self, "modulate:a", 0.0, EfeitosUI.FECHAR)
+	tw.tween_property(self, "scale", EfeitosUI.ESCALA_FECHADO, EfeitosUI.FECHAR)
+	await tw.finished
 	fechou.emit()
 	queue_free()

@@ -1,6 +1,5 @@
 extends Control
 
-const PainelDourado = preload("res://scripts/painel_dourado.gd")
 ##============================================================================
 ## BARRA DE STATUS  —  ícone, trilho segmentado e número ao lado.
 ##============================================================================
@@ -20,6 +19,8 @@ var cor: Color = Color(0.86, 0.24, 0.28)
 var cor_clara: Color = Color(1.0, 0.52, 0.52)
 var icone: Texture2D = null
 var mostrar_numero: bool = true
+## Peça de preenchimento do UI KIT (barra_vermelha, barra_azul...).
+var preenchimento: String = "barra_vermelha"
 
 var suavizar: bool = true
 var _iniciado: bool = false
@@ -33,7 +34,14 @@ func montar(caminho_icone: String, c: Color, c_clara: Color) -> void:
 		recuo_icone = 0.0
 	cor = c
 	cor_clara = c_clara
-	custom_minimum_size = Vector2(larg_trilho + recuo_icone + 96.0, 24.0)
+	if caminho_icone.ends_with("ic_mana.png"):
+		preenchimento = "barra_azul"
+	elif caminho_icone.ends_with("ic_stamina.png"):
+		preenchimento = "barra_verde"
+	elif caminho_icone.ends_with("ic_xp.png"):
+		preenchimento = "barra_dourada"
+	alt_trilho = 18.0
+	custom_minimum_size = Vector2(larg_trilho + recuo_icone + 96.0, 27.0)
 	set_process(true)
 
 
@@ -58,41 +66,45 @@ func _process(delta: float) -> void:
 
 
 func _draw() -> void:
-	var mold := PainelDourado
 	var x := recuo_icone
 	var y := 4.0
 
-	# ---- medalhão do ícone, no mesmo ouro dos menus
-	if icone != null:
-		var cx := Rect2(0.0, y - 3.0, 22.0, 22.0)
-		mold.quadro(self, cx, 0.0, mold.OURO_ESC, 5.0)
-		mold.quadro(self, cx, 1.0, mold.OURO, 5.0)
-		mold.quadro(self, cx, 2.5, Color(0.062, 0.082, 0.160), 5.0)
-		draw_texture_rect(icone, Rect2(1.0, y - 2.0, 20.0, 20.0), false)
+	# ---- trilho: a moldura de barra do UI KIT
+	var tr := Rect2(x, y - 2.0, larg_trilho, alt_trilho + 4.0)
+	KitUI.desenhar(self, "barra_moldura", tr, 0.55)
 
-	# ---- trilho: fio de ouro por fora, noite por dentro
-	var tr := Rect2(x, y, larg_trilho, alt_trilho)
-	draw_rect(Rect2(x + 1.0, y + 2.0, larg_trilho, alt_trilho), Color(0, 0, 0, 0.42), true)
-	mold.quadro(self, tr, 0.0, mold.OURO_ESC, 4.0)
-	mold.quadro(self, tr, 1.0, mold.OURO, 4.0)
-	mold.quadro(self, tr, 2.0, Color(0.047, 0.060, 0.115), 4.0)
-
-	# ---- preenchimento
-	var dentro := larg_trilho - 6.0
-	var w := dentro * _suave
-	if w > 0.0:
-		draw_rect(Rect2(x + 3.0, y + 3.0, w, alt_trilho - 6.0), cor, true)
-		draw_rect(Rect2(x + 3.0, y + 3.0, w, (alt_trilho - 6.0) * 0.44), cor_clara, true)
-		draw_rect(Rect2(x + 3.0, y + 3.0, w, 1.0), Color(1, 1, 1, 0.30), true)
+	# ---- preenchimento: a tira colorida do kit, cortada no valor
+	var dentro := Rect2(x + 7.0, y + 3.0, larg_trilho - 14.0, alt_trilho - 6.0)
+	var w := dentro.size.x * _suave
+	var t := KitUI.tex(preenchimento)
+	if w > 0.5 and t != null:
+		var tw := float(t.get_width())
+		var th := float(t.get_height())
+		# as pontas arredondadas ficam; o meio estica
+		var ponta := minf(th * 0.5, w * 0.5)
+		var pd := ponta * dentro.size.y / th
+		pd = minf(pd, w * 0.5)
+		draw_texture_rect_region(t, Rect2(dentro.position, Vector2(pd, dentro.size.y)),
+			Rect2(0, 0, ponta, th))
+		draw_texture_rect_region(t, Rect2(dentro.position + Vector2(pd, 0), Vector2(maxf(0.0, w - 2.0 * pd), dentro.size.y)),
+			Rect2(ponta, 0, tw - 2.0 * ponta, th))
+		draw_texture_rect_region(t, Rect2(dentro.position + Vector2(w - pd, 0), Vector2(pd, dentro.size.y)),
+			Rect2(tw - ponta, 0, ponta, th))
 	for i in range(1, segmentos):
-		var sx := x + 3.0 + dentro * (float(i) / float(segmentos))
-		draw_line(Vector2(sx, y + 3.0), Vector2(sx, y + alt_trilho - 3.0),
-			Color(0, 0, 0, 0.34), 1.0)
+		var sx := dentro.position.x + dentro.size.x * (float(i) / float(segmentos))
+		draw_line(Vector2(sx, dentro.position.y + 1.0), Vector2(sx, dentro.end.y - 1.0),
+			Color(0, 0, 0, 0.22), 1.0)
+
+	# ---- medalhão redondo com o ícone, por cima da ponta da barra
+	if icone != null:
+		var cx := Rect2(0.0, y - 6.0, 30.0, 30.0)
+		draw_texture_rect(KitUI.tex("slot_redondo"), cx, false)
+		draw_texture_rect(icone, cx.grow(-5.0), false)
 
 	if mostrar_numero:
 		var txt := "%d/%d" % [int(round(valor)), int(round(maximo))]
 		var fonte := ThemeDB.fallback_font
-		var px := x + larg_trilho + 9.0
+		var px := x + larg_trilho + 7.0
 		draw_string_outline(fonte, Vector2(px, y + alt_trilho - 2.0), txt,
 			HORIZONTAL_ALIGNMENT_LEFT, -1, 13, 4, Color(0.02, 0.03, 0.06, 0.92))
 		draw_string(fonte, Vector2(px, y + alt_trilho - 2.0), txt,

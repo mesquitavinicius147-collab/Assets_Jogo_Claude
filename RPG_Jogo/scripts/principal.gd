@@ -29,6 +29,7 @@ var combate = null
 var tinta: CanvasModulate
 
 var monstros: Array = []
+var decoracoes: Array = []
 var recursos: Array = []
 var npcs: Array = []
 var baus: Array = []
@@ -118,9 +119,12 @@ func _registrar_inputs() -> void:
 func _sprite_de(caminho: String, desloc: Vector2 = Vector2.ZERO) -> Sprite2D:
 	var s := Sprite2D.new()
 	s.name = "Sprite2D"
-	s.texture = Dados.carregar_textura(caminho)
-	s.hframes = Dados.quadros_de(caminho)
-	s.frame = 0
+	if Dados.e_4d(caminho):
+		Anim4D.preparar(s, caminho)
+	else:
+		s.texture = Dados.carregar_textura(caminho)
+		s.hframes = Dados.quadros_de(caminho)
+		s.frame = 0
 	s.position = desloc
 	return s
 
@@ -147,7 +151,7 @@ func _colisor(tam: Vector2, desloc: Vector2) -> CollisionShape2D:
 
 
 func _limpar_entidades() -> void:
-	for lista in [monstros, recursos, npcs, baus, camas, balcoes]:
+	for lista in [monstros, recursos, npcs, baus, camas, balcoes, decoracoes]:
 		for n in lista:
 			if is_instance_valid(n):
 				n.queue_free()
@@ -181,6 +185,7 @@ func _carregar_mapa(nome: String, primeira: bool = false) -> void:
 			var no2 = CenaNpc.new()
 			no2.add_child(_sprite_de(str(Dados.NPCS[str(n["id"])]["sprite"])))
 			no2.configurar(str(n["id"]), n["pos"])
+			no2.jogador = jogador
 			add_child(no2)
 			npcs.append(no2)
 
@@ -206,6 +211,32 @@ func _carregar_mapa(nome: String, primeira: bool = false) -> void:
 		c.z_index = 4 + int(pos.y / 16.0)
 		add_child(c)
 		camas.append(c)
+
+	# móveis altos e fachadas: nós próprios, ordenados pela altura na tela
+	for o in mapa.objetos_altos:
+		var dn := Node2D.new()
+		dn.add_child(_sprite_de(str(o["sprite"])))
+		dn.global_position = o["pos"]
+		dn.z_index = 4 + int(Vector2(o["pos"]).y / 16.0)
+		add_child(dn)
+		decoracoes.append(dn)
+	for f in mapa.fachadas:
+		var r: Rect2 = f["rect"]
+		var tex := Dados.carregar_textura(str(f["sprite"]))
+		var sp := Sprite2D.new()
+		sp.texture = tex
+		sp.centered = false
+		# a casa cobre o bloco inteiro; a porta da imagem fica na porta do mapa
+		var esc: float = float(f["largura_tiles"]) * Dados.TAM_TILE / float(tex.get_width())
+		sp.scale = Vector2(esc, esc)
+		var w: float = float(tex.get_width()) * esc
+		var h: float = float(tex.get_height()) * esc
+		var casa := Node2D.new()
+		casa.global_position = Vector2(float(f["porta_x"]) - w * 0.5, r.end.y - h + 4.0)
+		casa.add_child(sp)
+		casa.z_index = 3 + int(r.end.y / 16.0)
+		add_child(casa)
+		decoracoes.append(casa)
 
 	for pos in mapa.pontos_balcao:
 		var bal = Node2D.new()
@@ -690,10 +721,88 @@ func _on_monstro_encostou(monstro) -> void:
 		m.congelado = true
 		ids.append(m.id_monstro)
 
+	# o encontro: pulsos na tela enquanto tudo esmaece para o preto
+	var cortina := await _efeito_encontro(monstro)
+
 	combate = CenaCombate.new()
 	add_child(combate)
 	combate.terminou.connect(_fim_do_combate.bind(grupo))
-	combate.iniciar(ids, mapa.fundo_batalha())
+	combate.iniciar(ids, _fundo_da_batalha(ids))
+	# a batalha aparece por trás da cortina
+	var tw := cortina.create_tween()
+	tw.tween_property(cortina.get_node("Preto"), "color:a", 0.0, 0.75).set_trans(Tween.TRANS_SINE)
+	tw.tween_callback(cortina.queue_free)
+
+
+## Cenário da batalha: o dragão luta no covil dele; perto de muitas árvores
+## a luta é na floresta; no resto, o fundo do mapa (dia ou noite).
+func _fundo_da_batalha(ids: Array) -> String:
+	if ids.has("dragao"):
+		return "combate/fundo_covil.png"
+	if mapa.externo:
+		var t: Vector2i = mapa.tile_em(jogador.global_position)
+		var arvores := 0
+		for dy in range(-3, 4):
+			for dx in range(-3, 4):
+				if mapa.letra(t.x + dx, t.y + dy) == "A":
+					arvores += 1
+		if arvores >= 7:
+			return "combate/fundo_floresta.png"
+	return mapa.fundo_batalha()
+
+
+## ESMAECER + PULSO: três batidas de luz com um tranco de zoom, enquanto a
+## tela escurece devagar. Devolve a cortina preta, ainda cobrindo tudo.
+func _efeito_encontro(monstro) -> CanvasLayer:
+	var cortina := CanvasLayer.new()
+	cortina.layer = 40
+	add_child(cortina)
+	var branco := ColorRect.new()
+	branco.name = "Branco"
+	branco.color = Color(1.0, 0.97, 0.88, 0.0)
+	branco.set_anchors_preset(Control.PRESET_FULL_RECT)
+	branco.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	cortina.add_child(branco)
+	var preto := ColorRect.new()
+	preto.name = "Preto"
+	preto.color = Color(0.0, 0.0, 0.0, 0.0)
+	preto.set_anchors_preset(Control.PRESET_FULL_RECT)
+	preto.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	cortina.add_child(preto)
+
+	# faísca de impacto no ponto do encontro
+	if is_instance_valid(monstro):
+		var faisca := Sprite2D.new()
+		faisca.texture = Dados.carregar_textura("efeitos/impacto.png")
+		faisca.hframes = 6
+		faisca.global_position = (jogador.global_position + monstro.global_position) * 0.5 + Vector2(0, -12)
+		faisca.z_index = 200
+		faisca.scale = Vector2(0.9, 0.9)
+		add_child(faisca)
+		var tf := faisca.create_tween()
+		tf.tween_method(func(v: float) -> void: faisca.frame = mini(5, int(v)), 0.0, 5.99, 0.5)
+		tf.tween_callback(faisca.queue_free)
+
+	var total := 1.55
+	var esmaecer := create_tween()
+	esmaecer.tween_property(preto, "color:a", 1.0, total) \
+		.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
+	var pulsos := create_tween()
+	var zoom_base := camera.zoom
+	for i in range(3):
+		var forca := 1.0 - float(i) * 0.22
+		pulsos.tween_property(branco, "color:a", 0.42 * forca, 0.10)
+		pulsos.parallel().tween_property(camera, "zoom", zoom_base * (1.0 + 0.09 * forca), 0.10) \
+			.set_trans(Tween.TRANS_SINE)
+		pulsos.tween_property(branco, "color:a", 0.0, 0.30)
+		pulsos.parallel().tween_property(camera, "zoom", zoom_base, 0.30) \
+			.set_trans(Tween.TRANS_SINE)
+		pulsos.tween_interval(0.08)
+	await esmaecer.finished
+	pulsos.kill()
+	camera.zoom = zoom_base
+	branco.color.a = 0.0
+	return cortina
 
 
 func _fim_do_combate(resultado: String, grupo: Array) -> void:

@@ -28,9 +28,22 @@ func configurar(l: String, t: Vector2i, pos: Vector2) -> void:
 
 func _ready() -> void:
 	golpes_restantes = int(dados().get("golpes", 4))
-	sprite.texture = Dados.carregar_textura(MapaMundo.LEGENDA[letra]["sprite"])
+	sprite.texture = Dados.carregar_textura(_sprite_base())
 	z_index = 4 + int(global_position.y / 16.0)
 	set_process(false)
+
+
+## Árvores não são todas iguais: cada tile sorteia (sempre igual) uma
+## espécie. Todas dão madeira do mesmo jeito.
+const ARVORES := ["mapa/arvore.png", "mapa/arvore_pinheiro.png", "mapa/arvore.png",
+	"mapa/arvore_pinheiro.png", "mapa/arvore.png", "mapa/arvore_betula.png",
+	"mapa/arvore_pinheiro.png", "mapa/arvore_outono.png", "mapa/arvore.png",
+	"mapa/arvore_macieira.png"]
+
+func _sprite_base() -> String:
+	if letra == "A":
+		return ARVORES[int(MapaMundo._sorte(tile.x, tile.y, 5) * ARVORES.size()) % ARVORES.size()]
+	return str(MapaMundo.LEGENDA[letra]["sprite"])
 
 
 func dados() -> Dictionary:
@@ -110,7 +123,7 @@ func _renascer() -> void:
 	esgotado = false
 	set_process(false)
 	golpes_restantes = int(dados().get("golpes", 4))
-	sprite.texture = Dados.carregar_textura(MapaMundo.LEGENDA[letra]["sprite"])
+	sprite.texture = Dados.carregar_textura(_sprite_base())
 	sprite.hframes = 1
 	sprite.modulate = Color(1, 1, 1, 1)
 	sprite.scale = Vector2(0.78, 0.78)

@@ -21,7 +21,7 @@ const MAPAS := {
 	"mundo": {
 		"largura": 56, "altura": 38, "externo": true,
 		"fundo_dia": "combate/fundo_campo.png",
-		"fundo_noite": "combate/fundo_floresta.png",
+		"fundo_noite": "combate/fundo_campo_noite.png",
 		"ascii": """
 ########################################################
 ##################################################.##,##
@@ -37,12 +37,12 @@ const MAPAS := {
 #.,.......fz,,.....A...................y,A.#,..y.....A.#
 #...,...B........AA.A..A..,.,.,z......,...c....,.......#
 #A........A..,..,......A,......,...A.y,.....,........,.#
-#........,,..,.,.,....HHHHHHHHHH......A.A,AAA.AAA.A...A#
-#.....A...............HHWHHHHWHH......A.,A,..A..A.A...A#
-#.,..................tHHHHHHHHHH..3AxA..A.A.A...A..AAAA#
-#.......xAx.....,A.1..HHWHHHHWHH.t........A..A.A.A,A...#
-#....,.............xt.HHHHHHHHHH.....A..AA...AAAAAAA.AA#
-#..........A..........HHHHdHHHHH.txA.....ty.AA.AAAAA.A.#
+#........,,..,.,.,....................A.A,AAA.AAA.A...A#
+#.....A................HWHHHHW........A.,A,..A..A.A...A#
+#.,..................t.HHHHHHH....3AxA..A.A.A...A..AAAA#
+#.......xAx.....,A.1...HWHHHHW...t........A..A.A.A,A...#
+#....,.............xt..HHHHHHH.......A..AA...AAAAAAA.AA#
+#..........A...........HHHdHHH...txA.....ty.AA.AAAAA.A.#
 #..A...AA...A,............tt.....t,.,.A.AA.,AAAAAA...AA#
 #..............x....t.....Pt..tttt2....AA.AAA.AAA.AA.A.#
 #,.......xttttttttttttttttttttttttttttttA.A...A,AAAA...#
@@ -125,7 +125,7 @@ wwwwwwwwwwwwsswwwwwwww
 		"largura": 18, "altura": 12, "externo": false, "casa": true,
 		"ascii": """
 wwwwwwwwwwwwwwwwww
-wkSkSkkkkkkkkSkSkw
+wkKkKkkkkkkkkKkKkw
 wjkkkkkkkkkkkkkkjw
 wkkkkkkk5kkkkkkkkw
 wkkkkkkkkkkkkkkkkw
@@ -176,7 +176,8 @@ const LEGENDA := {
 	"i": {"sprite": "mapa/movel_cadeira.png",   "solido": true},
 	"F": {"sprite": "mapa/movel_lareira.png",   "solido": true},
 	"S": {"sprite": "mapa/movel_estante.png",   "solido": true},
-	"j": {"sprite": "mapa/movel_barril.png",    "solido": true},
+	"j": {"sprite": "mapa/barril.png",          "solido": true},
+	"K": {"sprite": "mapa/prateleira_pocoes.png", "solido": true},
 	"a": {"sprite": "mapa/movel_armario.png",   "solido": true},
 	"v": {"sprite": "mapa/movel_vaso.png",      "solido": true},
 	"N": {"sprite": "mapa/movel_pia.png",       "solido": true},
@@ -206,7 +207,7 @@ const TERRENO := {
 	"mapa/piso_pedra_casa.png": ["", 2],
 	"mapa/tapete.png":          ["", 2],
 	"mapa/terra.png":           ["terra", 3],
-	"mapa/grama_escura.png":    ["grama_escura", 4],
+	"mapa/grama_escura.png":    ["grama", 5],
 	"mapa/grama.png":           ["grama", 5],
 }
 
@@ -279,6 +280,27 @@ var pontos_balcao: Array = []
 var escadas: Array = []          # {"pos": Vector2, "tipo": "desce"/"sobe"}
 var _texturas: Dictionary = {}
 var _corpo: StaticBody2D = null
+## Móveis altos (estante, lareira, armário...) viram nós próprios, para o
+## jogador poder passar ATRÁS deles. O mapa só desenha o chão embaixo.
+var objetos_altos: Array = []     # [{"pos": Vector2, "sprite": String}]
+## Fachadas das casas no mundo: a imagem inteira da casa por cima do bloco.
+var fachadas: Array = []          # [{"sprite", "rect": Rect2, "porta_x": float}]
+var _tem_agua: bool = false
+var _onda: int = 0
+var _relogio_agua: float = 0.0
+
+## Variações de chão, escolhidas por tile (sempre a mesma no mesmo lugar).
+const VARIACOES := {
+	"mapa/grama.png": [["mapa/grama_flores.png", 0.10], ["mapa/grama_pedrinhas.png", 0.10]],
+	"mapa/grama_escura.png": [["mapa/grama_escura_folhas.png", 0.22]],
+	"mapa/piso_esgoto.png": [["mapa/piso_esgoto_musgo.png", 0.25], ["mapa/grade_esgoto.png", 0.03]],
+	"mapa/piso_madeira.png": [["mapa/piso_madeira2.png", 0.35]],
+}
+## Enfeites soltos na grama do mundo (não bloqueiam a passagem).
+const ENFEITES := ["mapa/tufo.png", "mapa/arbusto_flores.png", "mapa/cogumelos.png",
+	"mapa/pedrinhas.png", "mapa/samambaia.png", "mapa/cogumelos_vermelhos.png",
+	"mapa/tufo.png", "mapa/arbusto.png"]
+var _enfeites: Array = []          # [{"pos": Vector2, "sprite": String}]
 
 
 func _ready() -> void:
@@ -331,6 +353,7 @@ func carregar(nome: String) -> void:
 	_montar_chao()
 	_montar_bordas()
 	_montar_colisao()
+	_montar_extras()
 	queue_redraw()
 
 
@@ -473,6 +496,9 @@ func _bordas_de(x: int, y: int) -> Array:
 	# borda só em chão e água; em cima de móvel ou parede não faz sentido
 	if not (PISO.has(ch) or TERRENO_LETRA.has(ch)):
 		return []
+	# parede do esgoto é parede: nada escorre por cima dela
+	if ch == "#" and not externo:
+		return []
 	var meu: Array = _terreno_em(x, y)
 	var saida: Array = []
 	for lista in [LADOS, QUINAS]:
@@ -494,8 +520,93 @@ func _tex(caminho: String) -> Texture2D:
 	return _texturas[caminho]
 
 
+## Número fixo por tile, para variar o chão sem mudar a cada quadro.
+static func _sorte(x: int, y: int, sal: int = 0) -> float:
+	var h := (x * 73856093) ^ (y * 19349663) ^ (sal * 83492791)
+	h = (h ^ (h >> 13)) * 1274126177
+	return float(absi(h) % 10000) / 10000.0
+
+
+func _montar_extras() -> void:
+	objetos_altos.clear()
+	fachadas.clear()
+	_enfeites.clear()
+	_tem_agua = false
+	var blocos := {}      # letra -> [x0, y0, x1, y1]
+	for y in range(grade.size()):
+		for x in range(largura):
+			var ch: String = grade[y][x]
+			if ch == "~" or ch == "g":
+				_tem_agua = true
+			if ch == "H" or ch == "L":
+				var b: Array = blocos.get(ch, [x, y, x, y])
+				blocos[ch] = [mini(b[0], x), mini(b[1], y), maxi(b[2], x), maxi(b[3], y)]
+			var info: Dictionary = LEGENDA.get(ch, {})
+			if info.has("sprite") and not COM_NO_PROPRIO.has(ch) and not PISO.has(ch) \
+					and not TERRENO_LETRA.has(ch):
+				var t := _tex(str(info["sprite"]))
+				if t != null and t.get_height() > 40:
+					objetos_altos.append({"pos": centro_do_tile(Vector2i(x, y)), "sprite": str(info["sprite"])})
+			if externo and (ch == "." or ch == ",") and _sorte(x, y, 7) < 0.06:
+				_enfeites.append({"pos": centro_do_tile(Vector2i(x, y)),
+					"sprite": ENFEITES[int(_sorte(x, y, 9) * ENFEITES.size()) % ENFEITES.size()]})
+	# a casa do jogador (H, porta d) e a loja (L, porta e)
+	for ch in blocos.keys():
+		var b: Array = blocos[ch]
+		var porta := "d" if ch == "H" else "e"
+		var px := (float(b[0]) + float(b[2]) + 1.0) * 0.5
+		for x in range(int(b[0]), int(b[2]) + 1):
+			if letra(x, int(b[3])) == porta:
+				px = float(x) + 0.5
+		var t := float(Dados.TAM_TILE)
+		fachadas.append({
+			"largura_tiles": 7.3 if ch == "H" else 9.4,
+			"sprite": "mapa/casa_jogador_fachada.png" if ch == "H" else "mapa/casa_loja_fachada.png",
+			"rect": Rect2(float(b[0]) * t, float(b[1]) * t, float(b[2] - b[0] + 1) * t, float(b[3] - b[1] + 1) * t),
+			"porta_x": px * t})
+
+
+func _process(delta: float) -> void:
+	# a água ondula: alterna entre duas texturas devagar
+	if not _tem_agua:
+		return
+	_relogio_agua += delta
+	if _relogio_agua >= 0.7:
+		_relogio_agua = 0.0
+		_onda = 1 - _onda
+		queue_redraw()
+
+
+## Escolhe a textura de chão do tile, com variação e água animada.
+func _chao_de(x: int, y: int, chao: String) -> String:
+	if chao == "mapa/agua.png":
+		return "mapa/agua2.png" if (_onda + int(_sorte(x, y, 3) * 2.0)) % 2 == 1 else chao
+	var v: Array = VARIACOES.get(chao, [])
+	if v.is_empty():
+		return chao
+	var r := _sorte(x, y, 1)
+	var acc := 0.0
+	for par in v:
+		acc += float(par[1])
+		if r < acc:
+			return str(par[0])
+	return chao
+
+
+func _e_parede(ch: String) -> bool:
+	return ch == "w" or ch == "#" or ch == "n" or ch == "W" or ch == "Y"
+
+
+## Desenha a textura centrada no tile (objeto mais alto sobe para cima).
+func _desenhar_no_tile(tex: Texture2D, p: Vector2) -> void:
+	var t := float(Dados.TAM_TILE)
+	var tam := tex.get_size()
+	draw_texture(tex, p + Vector2(t, t) * 0.5 - tam * 0.5)
+
+
 func _draw() -> void:
 	var t := float(Dados.TAM_TILE)
+	var esgoto := not externo and not casa
 	for y in range(grade.size()):
 		for x in range(largura):
 			var ch: String = grade[y][x]
@@ -503,8 +614,28 @@ func _draw() -> void:
 			var p := Vector2(x * t, y * t)
 			var chao: String = str(chao_grade[y][x])
 			if chao != "":
-				draw_texture(_tex(chao), p)
+				draw_texture(_tex(_chao_de(x, y, chao)), p)
 			if info.has("sprite") and not COM_NO_PROPRIO.has(ch) and not PISO.has(ch):
-				draw_texture(_tex(info["sprite"]), p)
+				var spr := str(info["sprite"])
+				if ch == "~":
+					spr = _chao_de(x, y, spr)
+				elif ch == "w":
+					# só a parede que dá para o chão mostra a face; o resto é topo
+					spr = "mapa/parede_topo.png" if _e_parede(letra(x, y + 1)) else "mapa/parede_interna.png"
+				elif ch == "#":
+					if esgoto:
+						spr = "mapa/esgoto_topo.png" if _e_parede(letra(x, y + 1)) else "mapa/parede_esgoto.png"
+					elif externo and letra(x, y + 1) != "#":
+						# a beira da montanha mostra o paredão de frente
+						spr = "mapa/penhasco.png"
+				elif ch == "J":
+					var e := letra(x - 1, y) == "J"
+					var d := letra(x + 1, y) == "J"
+					spr = "mapa/balcao.png" if (e and d) else ("mapa/balcao_esq.png" if d else "mapa/balcao_dir.png")
+				var tx := _tex(spr)
+				if tx != null and tx.get_height() <= 40:
+					_desenhar_no_tile(tx, p)
 			for b in bordas_grade[y][x]:
 				draw_texture(_tex(str(b)), p)
+	for e in _enfeites:
+		_desenhar_no_tile(_tex(str(e["sprite"])), Vector2(e["pos"]) - Vector2(t, t) * 0.5)

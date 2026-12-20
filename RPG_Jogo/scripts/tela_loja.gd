@@ -11,13 +11,13 @@ const PainelDourado = preload("res://scripts/painel_dourado.gd")
 
 signal fechado()
 
-const C_VEU := Color(0.010, 0.020, 0.040, 0.88)
-const C_PAINEL := Color(0.047, 0.063, 0.137, 0.99)
-const C_SUB := Color(0.086, 0.110, 0.200)
+const C_VEU := Color(0.030, 0.020, 0.012, 0.80)
+const C_PAINEL := Color(0.125, 0.082, 0.050, 0.99)
+const C_SUB := Color(0.200, 0.137, 0.086)
 const C_BORDA := Color(0.84, 0.66, 0.28)
 const C_BORDA_FINA := Color(0.42, 0.34, 0.16)
-const C_TEXTO := Color(0.94, 0.95, 0.99)
-const C_SUAVE := Color(0.60, 0.67, 0.82)
+const C_TEXTO := Color(0.98, 0.95, 0.88)
+const C_SUAVE := Color(0.82, 0.73, 0.57)
 const C_DESTAQUE := Color(1.00, 0.88, 0.54)
 const C_OURO := Color(1.00, 0.88, 0.54)
 const C_VERDE := Color(0.55, 0.85, 0.58)
@@ -70,12 +70,14 @@ func _bt(t: String, cb: Callable, tam: int = 14, cor: Color = C_TEXTO) -> Button
 	b.text = t
 	b.add_theme_font_size_override("font_size", tam)
 	b.add_theme_color_override("font_color", cor)
-	b.add_theme_color_override("font_hover_color", Color(1, 1, 1))
-	var n := _caixa(C_SUB, 4); n.set_content_margin_all(7)
+	var n := KitUI.estilo("botao", 10.0)
 	b.add_theme_stylebox_override("normal", n)
-	var h := _caixa(Color(0.32, 0.34, 0.39), 4, C_DESTAQUE, 1); h.set_content_margin_all(7)
-	b.add_theme_stylebox_override("hover", h)
-	b.add_theme_stylebox_override("pressed", h)
+	b.add_theme_stylebox_override("hover", KitUI.estilo("botao_hover", 10.0))
+	b.add_theme_stylebox_override("pressed", KitUI.estilo("botao_press", 10.0))
+	b.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
+	b.add_theme_color_override("font_hover_color", Color(0.22, 0.12, 0.04))
+	b.add_theme_color_override("font_outline_color", Color(0.10, 0.06, 0.02, 0.9))
+	b.add_theme_constant_override("outline_size", 3)
 	b.pressed.connect(cb)
 	return b
 
@@ -161,8 +163,8 @@ func _construir() -> void:
 func abrir() -> void:
 	Estado.preparar_loja()
 	_aba = "comprar"
-	visible = true
 	atualizar()
+	EfeitosUI.abrir(self)
 
 
 func _trocar(aba: String) -> void:
@@ -318,5 +320,5 @@ func _abrir_detalhe(slot) -> void:
 
 func _fechar() -> void:
 	_fechar_detalhe()
-	visible = false
+	EfeitosUI.fechar(self)
 	fechado.emit()

@@ -21,14 +21,14 @@ signal terminou(resultado: String)
 signal jogador_escolheu()
 
 # ---- paleta no estilo FF7
-const AZUL_FUNDO := Color(0.035, 0.098, 0.40, 0.90)
-const AZUL_BORDA := Color(0.58, 0.76, 1.0)
+const AZUL_FUNDO := Color(0.16, 0.10, 0.06, 0.94)
+const AZUL_BORDA := Color(0.84, 0.66, 0.28)
 const COR_TEXTO := Color(0.96, 0.97, 1.0)
-const COR_ROTULO := Color(0.74, 0.84, 1.0)
+const COR_ROTULO := Color(0.88, 0.80, 0.62)
 const COR_MP := Color(0.45, 0.95, 1.0)
 const COR_MORTO := Color(1.0, 0.36, 0.36)
 
-const ESCALA_SPRITE := 3.0
+const ESCALA_SPRITE := 2.4
 const BASE_Y := 458.0
 
 # Linha do CHÃO de cada posto: o sprite sobe a própria altura a partir
@@ -69,21 +69,17 @@ func _process(delta: float) -> void:
 	for uid in _atores:
 		var a: Dictionary = _atores[uid]
 		var sp: Sprite2D = a["sprite"]
-		if sp.hframes > 1:
+		if sp.vframes == Anim4D.LINHAS:
+			# parado em guarda, respirando
+			sp.offset.y = sin(_anim * 2.6 + float(a.get("fase", 0.0))) * 0.7
+		elif sp.hframes > 1:
 			sp.frame = int(_anim * 1.8) % sp.hframes
 
 
 # =========================================================== CONSTRUÇÃO
-func _estilo_janela() -> StyleBoxFlat:
-	var s := StyleBoxFlat.new()
-	s.bg_color = AZUL_FUNDO
-	s.set_border_width_all(2)
-	s.border_color = AZUL_BORDA
-	s.set_corner_radius_all(5)
-	s.set_content_margin_all(10)
-	s.shadow_color = Color(0, 0, 0, 0.55)
-	s.shadow_size = 6
-	return s
+func _estilo_janela() -> StyleBox:
+	# a mesma madeira com ouro dos outros menus
+	return KitUI.estilo("painel_escuro", 22.0)
 
 
 func _rotulo(txt: String, tam: int, cor: Color, negrito: bool = false) -> Label:
@@ -244,20 +240,31 @@ func _criar_ator(c: Dictionary, chao: Vector2, inimigo: bool) -> void:
 
 	var sp := Sprite2D.new()
 	var caminho: String = str(c["sprite"])
-	sp.texture = Dados.carregar_textura(caminho)
-	sp.hframes = Dados.quadros_de(caminho)
-	sp.frame = 0
-	sp.scale = Vector2(ESCALA_SPRITE, ESCALA_SPRITE)
-	sp.flip_h = not inimigo        # equipe olha para a esquerda
-	no.add_child(sp)
-
-	# o ponto recebido é o CHÃO; o centro do sprite sobe meia altura.
-	var alt_sprite: float = float(sp.texture.get_height()) * ESCALA_SPRITE * 0.5
-	var base := Vector2(chao.x, chao.y - alt_sprite)
+	var alt_sprite: float
+	var base: Vector2
+	if Dados.e_4d(caminho):
+		# monstros olham para a direita, a equipe para a esquerda
+		Anim4D.preparar(sp, caminho)
+		sp.frame_coords = Vector2i(0, Anim4D.DIREITA if inimigo else Anim4D.ESQUERDA)
+		sp.scale = Vector2(ESCALA_SPRITE, ESCALA_SPRITE)
+		no.add_child(sp)
+		alt_sprite = _alto(sp)
+		# o pé fica 16 unidades abaixo do centro do quadro
+		base = Vector2(chao.x, chao.y - 16.0 * ESCALA_SPRITE)
+	else:
+		sp.texture = Dados.carregar_textura(caminho)
+		sp.hframes = Dados.quadros_de(caminho)
+		sp.frame = 0
+		sp.scale = Vector2(ESCALA_SPRITE, ESCALA_SPRITE)
+		sp.flip_h = not inimigo        # equipe olha para a esquerda
+		no.add_child(sp)
+		# o ponto recebido é o CHÃO; o centro do sprite sobe meia altura.
+		alt_sprite = _alto(sp)
+		base = Vector2(chao.x, chao.y - alt_sprite)
 	no.position = base
 	no.z_index = int(chao.y / 8.0)
 
-	var registro := {"no": no, "sprite": sp, "base": base, "barra": null}
+	var registro := {"no": no, "sprite": sp, "base": base, "barra": null, "fase": randf() * 6.0}
 	if inimigo:
 		var barra = BarraMonstro.new()
 		var chefe := Dados.e_chefe(str(c["chave"]))
@@ -273,6 +280,11 @@ func _criar_ator(c: Dictionary, chao: Vector2, inimigo: bool) -> void:
 		barra.montar(str(c["nome"]), int(c["vida_max"]), chefe)
 		registro["barra"] = barra
 	_atores[str(c["_uid"])] = registro
+
+
+## Distância do centro do sprite até o alto da cabeça, já na escala.
+func _alto(sp: Sprite2D) -> float:
+	return float(sp.texture.get_height()) / float(maxi(1, sp.vframes)) * ESCALA_SPRITE * 0.5
 
 
 func _ator(c: Dictionary) -> Dictionary:
@@ -420,7 +432,7 @@ func _efeito(alvo: Dictionary, qual: String) -> void:
 	if a.is_empty():
 		return
 	var sp: Sprite2D = a["sprite"]
-	var tam: float = float(sp.texture.get_height()) * ESCALA_SPRITE * 0.52
+	var tam: float = _alto(sp) * 1.04
 	var e = EfeitoCombate.new()
 	e.position = Vector2(a["base"])
 	e.z_index = 60
@@ -434,7 +446,7 @@ func _numero(alvo: Dictionary, txt: String, cor: Color, grande: bool) -> void:
 		return
 	var n = NumeroFlutuante.new()
 	var sp: Sprite2D = a["sprite"]
-	var alto := sp.texture.get_height() * ESCALA_SPRITE * 0.5
+	var alto := _alto(sp)
 	n.position = Vector2(a["base"]) + Vector2(0, -alto - 14.0)
 	_campo.add_child(n)
 	n.montar(txt, cor, grande)
@@ -524,7 +536,7 @@ func _mostrar_aviso(ator: Dictionary, txt: String) -> void:
 		return
 	var n = NumeroFlutuante.new()
 	var sp: Sprite2D = a["sprite"]
-	var alto := sp.texture.get_height() * ESCALA_SPRITE * 0.5
+	var alto := _alto(sp)
 	n.position = Vector2(a["base"]) + Vector2(0, -alto - 30.0)
 	_campo.add_child(n)
 	n.montar(txt, Color(0.85, 0.92, 1.0), false)

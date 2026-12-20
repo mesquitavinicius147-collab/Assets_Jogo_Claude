@@ -23,13 +23,40 @@ func montar(qual: String, tamanho: float = 46.0) -> void:
 	_dur = float(DURACOES.get(qual, 0.45))
 	_semente = randf() * 10.0
 	_particulas()
+	_animacao()
 	set_process(true)
+
+
+## A animação desenhada (folha de 6 quadros do Gemini, em efeitos/).
+const FOLHAS := {
+	"corte": "efeitos/corte.png", "trovao": "efeitos/raio.png",
+	"gelo": "efeitos/congelar.png", "fogo": "efeitos/explosao_fogo.png",
+	"arcano": "efeitos/sombra.png", "impacto": "efeitos/impacto.png",
+	"critico": "efeitos/critico.png", "cura": "efeitos/cura.png",
+}
+var _anim_sp: Sprite2D = null
+
+
+func _animacao() -> void:
+	var caminho: String = str(FOLHAS.get(tipo, ""))
+	if caminho == "":
+		return
+	_anim_sp = Sprite2D.new()
+	_anim_sp.texture = Dados.carregar_textura(caminho)
+	_anim_sp.hframes = 6
+	var lado := float(_anim_sp.texture.get_height())
+	var esc := raio * 2.3 / lado
+	_anim_sp.scale = Vector2(esc, esc)
+	add_child(_anim_sp)
+	var tw := create_tween()
+	tw.tween_method(func(v: float) -> void: _anim_sp.frame = mini(5, int(v)),
+		0.0, 5.99, _dur * 1.35)
 
 
 func _process(delta: float) -> void:
 	_t += delta
 	queue_redraw()
-	if _t >= _dur:
+	if _t >= _dur * 1.4:
 		set_process(false)
 		# espera as partículas acabarem antes de sumir
 		await get_tree().create_timer(0.7).timeout
@@ -69,6 +96,8 @@ func _particulas() -> void:
 
 # ---------------------------------------------------------------- DESENHO
 func _draw() -> void:
+	if _anim_sp != null:
+		return
 	match tipo:
 		"corte": _corte()
 		"trovao": _trovao()

@@ -14,10 +14,10 @@ extends Control
 const OURO       := Color(0.84, 0.66, 0.28)
 const OURO_CLARO := Color(1.00, 0.88, 0.54)
 const OURO_ESC   := Color(0.40, 0.28, 0.09)
-const FUNDO      := Color(0.047, 0.063, 0.137, 0.99)
-const FUNDO_CX   := Color(0.086, 0.110, 0.200, 1.0)
-const TEXTO      := Color(0.94, 0.95, 0.99)
-const ROTULO     := Color(0.60, 0.67, 0.82)
+const FUNDO      := Color(0.125, 0.082, 0.050, 0.99)
+const FUNDO_CX   := Color(0.200, 0.137, 0.086, 1.0)
+const TEXTO      := Color(0.98, 0.95, 0.88)
+const ROTULO     := Color(0.82, 0.73, 0.57)
 
 ## Altura reservada ao cabeçalho quando há título.
 const ALT_CABECALHO := 38.0
@@ -53,7 +53,8 @@ func _draw() -> void:
 		var y := ALT_CABECALHO - 10.0
 		var f := ThemeDB.fallback_font
 		var lt := f.get_string_size(titulo, HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x
-		cabecalho(self, r, y, titulo, lt * 0.5 + 16.0)
+		# fita azul do kit atravessando o topo da moldura
+		KitUI.faixa(self, Vector2(r.position.x + r.size.x * 0.5, y - 4.0), lt + 110.0, 40.0)
 		var px := r.position.x + (r.size.x - lt) * 0.5
 		draw_string_outline(f, Vector2(px, y + 5.0), titulo,
 			HORIZONTAL_ALIGNMENT_LEFT, -1, 15, 4, Color(0.03, 0.04, 0.09))
@@ -63,17 +64,10 @@ func _draw() -> void:
 
 # ======================================================== DESENHO ESTÁTICO
 ## Moldura cheia: ouro escuro, ouro, ouro escuro, miolo e fio interno.
-static func painel(ci: CanvasItem, r: Rect2, corte: float = 14.0) -> void:
-	quadro(ci, r, 0.0, OURO_ESC, corte)
-	quadro(ci, r, 3.0, OURO, corte)
-	quadro(ci, r, 6.0, OURO_ESC, corte)
-	quadro(ci, r, 8.0, FUNDO, corte)
-	ci.draw_polyline(pontos(r, 15.0, corte), OURO.lerp(FUNDO, 0.45), 1.0)
-	for c in [r.position + Vector2(16, 16),
-			Vector2(r.end.x - 16, r.position.y + 16),
-			Vector2(r.position.x + 16, r.end.y - 16),
-			r.end - Vector2(16, 16)]:
-		losango(ci, c, 5.0, OURO_CLARO)
+static func painel(ci: CanvasItem, r: Rect2, _corte: float = 14.0) -> void:
+	# madeira escura com aro de ouro: a peça "painel_escuro" do UI KIT
+	var fino := 0.85 if minf(r.size.x, r.size.y) > 160.0 else 0.6
+	KitUI.desenhar(ci, "painel_escuro", r, fino)
 
 
 ## Caixa interna: um fio de ouro apagado e o miolo mais claro.
@@ -121,5 +115,6 @@ static func losango(ci: CanvasItem, c: Vector2, raio: float, cor: Color) -> void
 static func vazio(margem: int) -> StyleBoxFlat:
 	var s := StyleBoxFlat.new()
 	s.bg_color = Color(0, 0, 0, 0)
-	s.set_content_margin_all(margem)
+	# a moldura de madeira é mais grossa que o fio antigo: mais respiro
+	s.set_content_margin_all(margem + 8)
 	return s

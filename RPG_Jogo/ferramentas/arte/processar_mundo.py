@@ -1,0 +1,545 @@
+"""Todo o resto da arte do Gemini: chão, bordas, objetos, casas, itens,
+ícones, kit de interface, efeitos, fundos de batalha e retratos.
+
+Convenção de tamanho (ver CLAUDE.md):
+  - mapa/, itens/, efeitos/ e ui/ic_* saem em 2x; o Godot mostra pela
+    metade (size_override). Tile = 64 px no arquivo = 32 unidades no jogo.
+  - ui/kit/, combate/ e retratos/ saem no tamanho de tela.
+  - objeto mais alto que o tile: o desenho fica com o pé na base do tile
+    e a imagem ganha espaço vazio embaixo, para o centro da imagem cair
+    no centro do tile (o Sprite2D centrado já fica no lugar).
+"""
+import os, sys, json
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import numpy as np
+import cv2
+from PIL import Image
+from gemini_lib import (folha, tirar_magenta, tirar_preto, celulas, limpar, escalar,
+                        caber, colar, salvar, sombra, tornar_continuo, mascara_magenta)
+
+T = 64
+rng = np.random.default_rng(23)
+
+
+# ================================================================ TILES
+TILES = [
+    ["grama", "grama_flores", "grama_pedrinhas", "grama_escura", "grama_escura_folhas", "terra_batida"],
+    ["terra_pedrinhas", "terra", "calcamento_musgo", "areia", "agua", "agua2"],
+    ["pedra", "penhasco", "escada_pedra", "ponte", "lama", "cascalho"],
+    ["piso_esgoto", "piso_esgoto_musgo", "agua_esgoto", "parede_esgoto", "escada_desce", "grade_esgoto"],
+    ["piso_madeira", "piso_madeira2", "piso_pedra_casa", "piso_loja", "parede_interna", "tapete"],
+    ["escada_madeira", "escada_sobe", "chao_caverna", "parede_caverna", "piso_masmorra", "parede_masmorra"],
+]
+# texturas orgânicas: ficam sem emenda misturando com a própria cópia
+CONTINUO = {"grama", "grama_flores", "grama_pedrinhas", "grama_escura", "grama_escura_folhas",
+            "terra_batida", "terra_pedrinhas", "areia", "agua", "agua2", "pedra", "lama",
+            "cascalho", "agua_esgoto", "chao_caverna", "piso_esgoto_musgo", "tapete"}
+
+
+def tiles():
+    rgb = folha("Tilesets/TILESET MAPA.jpeg")
+    ocupado = ~mascara_magenta(rgb)
+    h, w = ocupado.shape
+
+    def faixas(perfil):
+        on = perfil > 0.5
+        fx, ini = [], None
+        for i, v in enumerate(on):
+            if v and ini is None:
+                ini = i
+            if not v and ini is not None:
+                if i - ini > 40:
+                    fx.append((ini, i))
+                ini = None
+        if ini is not None:
+            fx.append((ini, len(on)))
+        return fx
+    fc = faixas(ocupado.mean(0))
+    fl = faixas(ocupado.mean(1))
+    assert len(fc) == 6 and len(fl) == 6, (len(fc), len(fl))
+    saida = {}
+    for i, (y0, y1) in enumerate(fl):
+        for j, (x0, x1) in enumerate(fc):
+            nome = TILES[i][j]
+            m = int((x1 - x0) * 0.05)        # tira a beirada borrada
+            t = rgb[y0 + m:y1 - m, x0 + m:x1 - m]
+            t = np.dstack([t, np.full(t.shape[:2], 255, np.uint8)])
+            t = escalar(t, tam=(T, T))
+            t[..., 3] = 255
+            if nome in CONTINUO:
+                t = tornar_continuo(t)
+            saida[nome] = t
+            if nome == "grama_escura" or nome == "grama_escura_folhas":
+                # mais perto da grama comum: mancha escura isolada não vira buraco
+                g = saida["grama"].astype(np.float32)
+                t = (t.astype(np.float32) * 0.16 + g * 0.95 * 0.84).astype(np.uint8)
+                saida[nome] = t
+            salvar(t, "mapa/%s.png" % nome)
+    # porta de saída da casa: o piso com a luz de fora entrando
+    luz = saida["piso_madeira"].astype(np.float32).copy()
+    g = np.linspace(0, 1, T)[:, None] ** 1.6
+    luz[..., :3] = luz[..., :3] * (1 - 0.55 * g[..., None]) + np.array([255, 236, 170]) * 0.55 * g[..., None]
+    salvar(luz.astype(np.uint8), "mapa/porta_aberta.png")
+    salvar(luz.astype(np.uint8), "mapa/porta.png")
+    # topo das paredes (visto de cima): escuro, com um filete claro na
+    # beirada de baixo. A face da frente fica só na fileira que dá para o chão.
+    def topo(base, fator, nome):
+        t = base.astype(np.float32).copy()
+        t[..., :3] *= fator
+        t[-5:-2, :, :3] = np.clip(t[-5:-2, :, :3] * 1.9 + 18, 0, 255)
+        t[-2:, :, :3] *= 0.5
+        salvar(t.astype(np.uint8), "mapa/%s.png" % nome)
+    topo(saida["piso_madeira"], 0.42, "parede_topo")
+    topo(saida["pedra"], 0.40, "esgoto_topo")
+    return saida
+
+
+# ================================================================ BORDAS
+def _ruido(n):
+    acc = np.zeros((n, n), np.float32)
+    for o in (4, 8, 16):
+        g = rng.random((o + 1, o + 1)).astype(np.float32)
+        acc += cv2.resize(g, (n, n), interpolation=cv2.INTER_CUBIC) / o
+    acc -= acc.min()
+    return acc / max(1e-6, acc.max())
+
+
+def _mascara_lado(prof=34.0):
+    y = np.arange(T, dtype=np.float32)[:, None].repeat(T, 1)
+    base = np.clip(1.0 - y / prof, 0, 1)
+    m = np.clip(base * 1.25 + (_ruido(T) - 0.5) * 0.85, 0, 1)
+    m = (m > 0.46).astype(np.float32)
+    m[0:3] = 1
+    return m
+
+
+def _mascara_quina(prof=32.0):
+    yy, xx = np.mgrid[0:T, 0:T].astype(np.float32)
+    base = np.clip(1.0 - np.sqrt(xx * xx + yy * yy) / prof, 0, 1)
+    m = np.clip(base * 1.3 + (_ruido(T) - 0.5) * 0.45, 0, 1)
+    m = (m > 0.48).astype(np.float32)
+    m[0:2, 0:2] = 1
+    return m
+
+
+def _peca(tile, m):
+    """A textura invasora com um filete escuro na beirada, como nos
+    tilesets de referência (a grama tem 'lábio' sobre a terra)."""
+    a = tile.copy().astype(np.float32)
+    mb = (m > 0).astype(np.uint8)
+    dentro = cv2.erode(mb, np.ones((3, 3), np.uint8), iterations=2)
+    filete = (mb > 0) & (dentro == 0)
+    a[filete, :3] *= 0.62
+    a[..., 3] = m * 255
+    # suaviza 1 px de alfa para a borda não serrilhar em movimento
+    a[..., 3] = cv2.GaussianBlur(a[..., 3], (3, 3), 0.6)
+    return a.astype(np.uint8)
+
+
+def bordas(tl):
+    ml, mq = _mascara_lado(), _mascara_quina()
+    pecas = {"cima": ml, "baixo": ml[::-1], "esq": ml.T, "dir": ml.T[:, ::-1],
+             "qce": mq, "qcd": mq[:, ::-1], "qbe": mq[::-1], "qbd": mq[::-1, ::-1]}
+    n = 0
+    for nome, arq in (("grama", "grama"), ("grama_escura", "grama_escura"),
+                      ("terra", "terra"), ("pedra", "pedra"),
+                      ("piso_loja", "piso_loja"), ("piso_esgoto", "piso_esgoto")):
+        for lado, m in pecas.items():
+            salvar(_peca(tl[arq], m), "mapa/borda_%s_%s.png" % (nome, lado))
+            n += 1
+    return n
+
+
+# ================================================================ OBJETOS
+def objeto(img, alt_u, larg_max_u=None, chao_u=16, nome=None, sombra_rx=0.0):
+    """Coloca um objeto em pé num tile: alt_u = altura em unidades.
+    O pé fica chao_u unidades abaixo do centro da imagem."""
+    f = alt_u * 2.0 / img.shape[0]
+    if larg_max_u and img.shape[1] * f > larg_max_u * 2:
+        f = larg_max_u * 2.0 / img.shape[1]
+    o = escalar(img, f)
+    h, w = o.shape[:2]
+    pe = chao_u * 2
+    H = max(T, 2 * (h - pe) + 4)
+    H += H % 2
+    W = max(T, w + 4)
+    W += W % 2
+    base = np.zeros((H, W, 4), np.uint8)
+    yb = H // 2 + pe
+    if sombra_rx > 0:
+        rx = w * sombra_rx
+        colar(base, sombra(W, H, W / 2, yb - 4, rx, rx * 0.32, 85), 0, 0)
+    colar(base, o, (W - w) // 2, yb - h)
+    if nome:
+        salvar(base, "mapa/%s.png" % nome)
+    return base
+
+
+EXTERNOS = [
+    ["arvore", "arvore_pinheiro", "arvore_betula", "arvore_macieira", "arvore_seca", "arvore_salgueiro", "muda", "arvore_outono"],
+    ["pedregulho", "pedrinhas", "pedra_musgo", "rocha_cobre", "rocha_ferro", "rocha_ouro", "rocha_vazia", "rocha_cristal"],
+    ["cogumelos_vermelhos", "cogumelos", "juncos", "vitoria_regia", "samambaia", "girassol", "arbusto_frutas", "abobora"],
+    ["trigo", "cenouras", "repolho", "palheiro", "espantalho", "cocho", "colmeia", "carrinho"],
+    ["barraca_feira", "carroca", "tenda", "mural", "chafariz", "estatua", "bandeira", "fogueira"],
+    ["lapide", "cruz", "ossos", "pilar_quebrado", "pilar", "tocha_pe", "cano_esgoto", "teia"],
+    ["barco", "pier", "poste_amarra", "redes", "barril_peixe", "toras", "toco_machado", "tronco_oco"],
+    ["escada", "saco_dormir", "caldeirao", "alvo", "boneco_treino", "roda", "lanterna", "varal_couro"],
+]
+INTERNOS = [
+    ["cama", "cama_casal", "criado_mudo", "movel_armario", "comoda", "espelho", "bau_roupas", "tapete_oval"],
+    ["movel_mesa", "movel_cadeira", "poltrona", "movel_estante", "movel_lareira", "relogio", "planta", "mesinha"],
+    ["bancada", "fogao", "armario_louca", "movel_pia", "prateleira", "saco_farinha", "cesto_legumes", "mesa_pao"],
+    ["banheira", "privada", "lavatorio", "toalheiro", "balde", "vassoura", "cesto_roupa", "biombo"],
+    ["balcao_inteiro", "prateleira_pocoes", "suporte_armas", "suporte_armadura", "expositor", "balanca", "cofre", "barril_flechas"],
+    ["bigorna", "forja", "bancada_carpinteiro", "amolador", "tear", "roca", "mesa_alquimia", "cavalete"],
+    ["candelabro", "tocha_parede", "estandarte", "tapecaria", "movel_vaso", "quadro", "mesa_mapa", "trofeu"],
+    ["bau", "bau_aberto", "bau_tesouro", "bau_tesouro_aberto", "saco", "caixotes", "barris", "lenha"],
+]
+# altura em unidades (tile = 32) de cada objeto usado no jogo
+ALTURA = {
+    "arvore": 78, "arvore_pinheiro": 84, "arvore_betula": 78, "arvore_macieira": 74,
+    "arvore_outono": 76, "arvore_seca": 70, "arvore_salgueiro": 78, "muda": 30,
+    "rocha_cobre": 28, "rocha_ferro": 28, "rocha_ouro": 28, "rocha_vazia": 24, "rocha_cristal": 30,
+    "pedregulho": 26, "pedrinhas": 12, "pedra_musgo": 18, "cogumelos_vermelhos": 12,
+    "cogumelos": 12, "juncos": 26, "samambaia": 20, "girassol": 34, "arbusto_frutas": 24,
+    "abobora": 14, "cano_esgoto": 30,
+    "cama": 52, "movel_armario": 56, "movel_mesa": 30, "movel_cadeira": 30,
+    "movel_estante": 56, "movel_lareira": 50, "movel_pia": 32, "movel_vaso": 30,
+    "prateleira_pocoes": 54, "bau": 26, "bau_aberto": 30, "planta": 36, "relogio": 58,
+}
+
+
+def props(arquivo, nomes, padrao=32):
+    rgba = tirar_magenta(folha(arquivo))
+    cel = celulas(rgba, 8, 8)
+    brutos = {}
+    for i, linha in enumerate(nomes):
+        for j, nome in enumerate(linha):
+            c = limpar(cel[i][j])
+            if c is None:
+                print("   vazio:", nome)
+                continue
+            brutos[nome] = c
+            alt = ALTURA.get(nome, padrao)
+            larg = 44 if nome.startswith("rocha") else None
+            sb = 0.34 if nome.startswith(("arvore", "rocha", "bau", "pedregulho")) else 0.0
+            objeto(c, alt, larg, nome=nome, sombra_rx=sb)
+    return brutos
+
+
+def balcao(brutos):
+    """O balcão da loja é uma fileira de tiles: corta o móvel em ponta
+    esquerda, meio repetível e ponta direita."""
+    c = brutos["balcao_inteiro"]
+    f = 40 * 2.0 / c.shape[0]
+    o = escalar(c, f)
+    h, w = o.shape[:2]
+    terco = w // 3
+    meio = o[:, terco:terco + T] if w - 2 * terco >= T else escalar(o[:, terco:w - terco], tam=(T, h))
+    for nome, parte in (("balcao_esq", o[:, :T]), ("balcao", meio), ("balcao_dir", o[:, w - T:])):
+        img = np.zeros((max(T, 2 * (h - 32)), T, 4), np.uint8)
+        colar(img, parte, 0, img.shape[0] // 2 + 32 - h)
+        salvar(img, "mapa/%s.png" % nome)
+
+
+# ================================================================ CASAS
+DECOR = [["cerca_h", "cerca_v", "cerca_quina", "portao", "poste_lampiao", "banco", "poco", "placa"],
+         ["barril", "caixote", "pote_barro", "pote_azul", "arbusto", "arbusto_flores", "toco", "tufo"]]
+
+
+def casas():
+    rgba = tirar_magenta(folha("Tilesets/TILESETS CASAS.jpeg"))
+    h, w = rgba.shape[:2]
+    a = (rgba[..., 3] > 60).astype(np.uint8)
+    n, rot, est, _ = cv2.connectedComponentsWithStats(a, 8)
+    ordem = sorted(range(1, n), key=lambda i: -est[i, cv2.CC_STAT_AREA])[:2]
+    ordem.sort(key=lambda i: est[i, cv2.CC_STAT_LEFT])
+    fundo_casas = 0
+    for nome, i in zip(("casa_jogador_fachada", "casa_loja_fachada"), ordem):
+        x, y, ww, hh = est[i, :4]
+        sub = rgba[y:y + hh, x:x + ww].copy()
+        lim = limpar(sub, 0.02)
+        salvar(lim, "mapa/%s.png" % nome)
+        fundo_casas = max(fundo_casas, y + hh)
+    # decorações: grade 8x2 abaixo das casas
+    baixo = rgba[fundo_casas + 4:]
+    cel = celulas(baixo, 8, 2)
+    alt = {"poste_lampiao": 64, "poco": 50, "placa": 36, "banco": 26, "barril": 26,
+           "caixote": 24, "pote_barro": 22, "pote_azul": 22, "arbusto": 22,
+           "arbusto_flores": 18, "toco": 22, "tufo": 14, "cerca_h": 26, "cerca_v": 34,
+           "cerca_quina": 28, "portao": 28}
+    for i, linha in enumerate(DECOR):
+        for j, nome in enumerate(linha):
+            c = limpar(cel[i][j])
+            if c is None:
+                print("   vazio:", nome)
+                continue
+            objeto(c, alt[nome], nome=nome if nome != "toco" else "tronco",
+                   sombra_rx=0.3 if nome in ("barril", "caixote", "poco", "toco") else 0.0)
+            if nome == "toco":
+                objeto(c, alt[nome], nome="toco")
+
+
+# ================================================================ ITENS
+ITENS = [
+    ["adaga_cobre", "espada", "espada_aco", "espada_prata", "cimitarra", "montante", "lamina_runica", "espada_dragao"],
+    ["machado_lenhador", "machado_guerra", "maca_ferro", "martelo_guerra", "lanca", "alabarda", "mangual", "picareta"],
+    ["arco_curto", "arco_longo", "besta", "flechas", "cajado_madeira", "cajado_cristal", "varinha", "grimorio"],
+    ["capacete_couro", "capacete_ferro", "capacete_coroa", "chapeu_mago", "capuz_arqueiro", "elmo_aco", "elmo_cavaleiro", "coroa_real"],
+    ["armadura_couro", "armadura_ferro", "manto_viajante", "cota_malha", "couraca_aco", "tunica_mago", "veste_sacerdote", "armadura_dragao"],
+    ["escudo_madeira", "escudo_ferro", "escudo_pipa", "escudo_runico", "luvas_couro", "manoplas_ferro", "luvas_mago", "manoplas_aco"],
+    ["botas_couro", "botas_ferro", "botas_vento", "botas_aco", "botas_elficas", "capa_viagem", "cinto_couro", "mochila"],
+    ["anel_safira", "anel_rubi", "anel_mestre", "anel_esmeralda", "anel_ferro", "amuleto_vida", "amuleto_mana", "colar_presa"],
+    ["pocao_vida", "pocao_mana", "pocao_vida_grande", "pocao_mana_grande", "pocao_stamina", "antidoto", "elixir", "pergaminho"],
+    ["pao", "peixe_cru", "peixe", "carne_crua", "carne_assada", "maca", "queijo", "ensopado"],
+    ["minerio_cobre", "minerio_ferro", "minerio_ouro", "carvao", "madeira", "tabuas", "couro", "tecido"],
+    ["barra_cobre", "barra_ferro", "barra_ouro", "cristal", "moeda", "gosma_slime", "seda_aranha", "escama_dragao"],
+]
+
+
+def icone(c, lado=48, margem=3):
+    """Cabe no quadrado, centralizado."""
+    o = caber(c, lado - 2 * margem, lado - 2 * margem)
+    base = np.zeros((lado, lado, 4), np.uint8)
+    colar(base, o, (lado - o.shape[1]) // 2, (lado - o.shape[0]) // 2)
+    return base
+
+
+def _dourar(img):
+    """Versão 'do Criador': puxa para ouro claro."""
+    f = img.astype(np.float32)
+    lum = f[..., :3].mean(axis=2, keepdims=True)
+    ouro = np.array([255, 214, 120], np.float32)
+    f[..., :3] = np.clip(lum / 255.0 * ouro * 1.15, 0, 255)
+    return f.astype(np.uint8)
+
+
+def itens():
+    rgba = tirar_magenta(folha("Items/SPRITES ITENS.jpeg"))
+    # o Gemini desenhou 13 linhas: a de espadas saiu repetida (2ª linha
+    # é uma variação). Ela vira espada_*_2 e as outras seguem a ordem.
+    cel = celulas(rgba, 8, 13)
+    linhas = [cel[0]] + cel[2:]
+    extra = cel[1]
+    for j, nome in enumerate(ITENS[0]):
+        c = limpar(extra[j], 0.08)
+        if c is not None:
+            salvar(icone(c), "itens/%s_2.png" % nome)
+    n = 0
+    for i, linha in enumerate(ITENS):
+        for j, nome in enumerate(linha):
+            c = limpar(linhas[i][j], 0.08)
+            if c is None:
+                print("   vazio:", nome)
+                continue
+            ic = icone(c)
+            salvar(ic, "itens/%s.png" % nome)
+            if nome == "lamina_runica":
+                salvar(_dourar(ic), "itens/espada_dev.png")
+            if nome == "couraca_aco":
+                salvar(_dourar(ic), "itens/armadura_dev.png")
+            n += 1
+    return n
+
+
+# ================================================================ ÍCONES
+ICONES = [
+    ["menu_mochila", "menu_personagem", "menu_equipamento", "menu_habilidades", "menu_equipe", "menu_mapa", "menu_salvar", "menu_config"],
+    ["ic_vida", "ic_mana", "ic_stamina", "at_ataque", "at_defesa", "at_magia", "at_defesa_magica", "at_velocidade"],
+    ["hab_attack", "hab_defence", "hab_hitpoints", "hab_magic", "hab_mining", "hab_woodcutting", "hab_cooking", "hab_construction"],
+    ["cmd_atacar", "cmd_magia", "cmd_item", "cmd_defender", "cmd_fugir", "cmd_alvo", "trofeu", "caveira"],
+    ["cat_tudo", "cat_equipamento", "cat_consumivel", "cat_material", "cat_valioso", "ic_ouro", "ic_moedas", "menu_carregar"],
+    ["st_veneno", "st_fogo", "st_gelo", "st_sono", "st_tonto", "st_ataque_mais", "st_defesa_mais", "st_regen"],
+    ["ic_amanhecer", "ic_sol", "ic_sol_tarde", "ic_lua", "pin_vermelho", "pin_missao", "pin_casa", "pin_loja"],
+    ["exclamacao", "interrogacao", "coracao", "suor", "raiva", "nota", "ic_xp", "estrela_vazia"],
+]
+
+
+def icones():
+    rgba = tirar_magenta(folha("UI - HUD/UI ICONES.jpeg"))
+    cel = celulas(rgba, 8, 8)
+    for i, linha in enumerate(ICONES):
+        for j, nome in enumerate(linha):
+            c = limpar(cel[i][j], 0.05)
+            if c is None:
+                print("   vazio:", nome)
+                continue
+            ic = icone(c, 64, 3)
+            salvar(ic, "ui/%s.png" % nome)
+            if nome == "caveira":
+                salvar(ic, "ui/caveira_branca.png")
+                salvar(_dourar(ic), "ui/caveira_dourada.png")
+
+
+# ================================================================ KIT UI
+KIT = [
+    ["painel_claro", "painel_escuro", "painel_pequeno", "caixa_dialogo", "balao"],
+    ["faixa_creme", "faixa_verde", "faixa_azul", "faixa_vermelha", "placa_nome", "placa_nivel"],
+    ["slot", "slot_sel", "slot_tranca", "slot_redondo", "slot_redondo_sel", "slot_mini"],
+    ["botao", "botao_hover", "botao_press", "bt_mais", "bt_x", "aba_sel", "aba"],
+    ["barra_moldura", "barra_vermelha", "barra_azul", "barra_verde", "barra_dourada", "medalhao"],
+    ["moldura_retrato", "moldura_minimapa", "zoom_mais", "zoom_menos", "mostrador_dia", "capsula", "seta", "triangulo"],
+]
+
+
+def kit():
+    rgba = tirar_magenta(folha("UI - HUD/UI KIT.jpeg"))
+    a = (rgba[..., 3] > 60).astype(np.uint8)
+    # faixas horizontais = linhas do kit
+    perfil = a.mean(1)
+    on = perfil > 0.004
+    fx, ini = [], None
+    for i, v in enumerate(on):
+        if v and ini is None:
+            ini = i
+        if not v and ini is not None:
+            if i - ini > 6:
+                fx.append((ini, i))
+            ini = None
+    # a linha de barras tem várias faixas finas: junta faixas próximas
+    juntas = []
+    for f in fx:
+        if juntas and f[0] - juntas[-1][1] < 14:
+            juntas[-1] = (juntas[-1][0], f[1])
+        else:
+            juntas.append(f)
+    info = {}
+    print("   kit: %d linhas" % len(juntas))
+    for li, (y0, y1) in enumerate(juntas[:len(KIT)]):
+        sub = rgba[y0:y1]
+        aa = (sub[..., 3] > 60).astype(np.uint8)
+        aa = cv2.dilate(aa, np.ones((3, 9), np.uint8))
+        n, rot, est, _ = cv2.connectedComponentsWithStats(aa, 8)
+        comps = [i for i in range(1, n) if est[i, cv2.CC_STAT_AREA] > 120]
+        # linha de barras: peças empilhadas; ordena por linha e depois coluna
+        comps.sort(key=lambda i: (est[i, cv2.CC_STAT_TOP] // 40, est[i, cv2.CC_STAT_LEFT])
+                   if li == 4 else est[i, cv2.CC_STAT_LEFT])
+        nomes = KIT[li]
+        if len(comps) != len(nomes):
+            print("   kit linha %d: %d peças, esperava %d" % (li, len(comps), len(nomes)))
+        for nome, i in zip(nomes, comps):
+            x, y, ww, hh = est[i, :4]
+            p = sub[y:y + hh, x:x + ww].copy()
+            p = limpar(p, 0.02)
+            salvar(p, "ui/kit/%s.png" % nome)
+            info[nome] = [int(p.shape[1]), int(p.shape[0])]
+    if "aba" not in info and "aba_sel" in info:
+        # as duas abas vieram grudadas: a da esquerda é a ativa
+        from PIL import Image as _I
+        cam = os.path.join(os.path.dirname(__file__), "..", "..", "assets", "sprites", "ui", "kit", "aba_sel.png")
+        dupla = np.array(_I.open(cam))
+        a = dupla[..., 3] > 60
+        col = a.mean(0)
+        meio = dupla.shape[1] // 2
+        vao = int(np.argmin(col[meio - 30:meio + 30]) + meio - 30)
+        for nome, parte in (("aba_sel", dupla[:, :vao]), ("aba", dupla[:, vao:])):
+            parte = limpar(np.ascontiguousarray(parte), 0.02)
+            salvar(parte, "ui/kit/%s.png" % nome)
+            info[nome] = [int(parte.shape[1]), int(parte.shape[0])]
+    with open(os.path.join(os.path.dirname(__file__), "kit_tamanhos.json"), "w") as f:
+        json.dump(info, f, indent=1)
+    return info
+
+
+# ================================================================ VFX
+VFX = {
+    "VFX/VFX MAGIA.jpeg": ["bola_fogo", "explosao_fogo", "estilhaco_gelo", "congelar",
+                           "raio", "esfera_eletrica", "espinhos_terra", "tornado"],
+    "VFX/VFX COMBATE.jpeg": ["corte", "garras", "impacto", "critico",
+                             "explosao", "fumaca", "poeira", "veneno"],
+    "VFX/VFX SUPORTE.jpeg": ["cura", "luz_sagrada", "escudo", "poder",
+                             "subir_nivel", "sombra", "circulo_arcano", "teleporte"],
+}
+
+
+def vfx():
+    for arq, nomes in VFX.items():
+        rgb = folha(arq)
+        h, w = rgb.shape[:2]
+        cw, ch = w / 6.0, h / 8.0
+        for i, nome in enumerate(nomes):
+            quadros = []
+            for j in range(6):
+                x0, y0 = int(j * cw), int(i * ch)
+                m = int(cw * 0.04)            # fora a linha da grade
+                cel = rgb[y0 + m:int(y0 + ch) - m, x0 + m:int(x0 + cw) - m]
+                q = tirar_preto(cel)
+                q = escalar(q, tam=(128, 128))
+                quadros.append(q)
+            tira = np.zeros((128, 128 * 6, 4), np.uint8)
+            for j, q in enumerate(quadros):
+                tira[:, j * 128:(j + 1) * 128] = q
+            salvar(tira, "efeitos/%s.png" % nome)
+
+
+# ================================================================ FUNDOS
+FUNDOS = {
+    "Backgrounds e Environment/FUNDO DE BATALHA 1.jpeg": ["fundo_campo", "fundo_campo_noite", "fundo_floresta", "fundo_esgoto"],
+    "Backgrounds e Environment/FUNDO DE BATALHA 2.jpeg": ["fundo_mina", "fundo_montanha", "fundo_masmorra", "fundo_covil"],
+    "Backgrounds e Environment/FUNDO DE BATALHA 3.jpeg": ["fundo_lago", "fundo_cemiterio", "fundo_neve", "fundo_ruinas"],
+}
+
+
+def fundos():
+    for arq, nomes in FUNDOS.items():
+        rgb = folha(arq)
+        h, w = rgb.shape[:2]
+        # acha a linha preta que divide as quatro cenas
+        escuro = rgb.max(axis=2) < 40
+        col = escuro.mean(0)
+        lin = escuro.mean(1)
+        cx = int(np.argmax(col[w // 2 - 60:w // 2 + 60]) + w // 2 - 60)
+        cy = int(np.argmax(lin[h // 2 - 60:h // 2 + 60]) + h // 2 - 60)
+        m = 8
+        quad = [(0, 0, cx - m, cy - m), (cx + m, 0, w, cy - m),
+                (0, cy + m, cx - m, h), (cx + m, cy + m, w, h)]
+        for nome, (x0, y0, x1, y1) in zip(nomes, quad):
+            c = rgb[y0 + 4:y1 - 4, x0 + 4:x1 - 4]
+            im = Image.fromarray(c).resize((1152, 648), Image.LANCZOS)
+            im.save(os.path.join(os.path.dirname(salvar(np.zeros((1, 1, 4), np.uint8), "combate/_t.png")), nome + ".png"))
+    os.remove(salvar(np.zeros((1, 1, 4), np.uint8), "combate/_t.png"))
+    # tela de título e mapa do reino, para uso futuro
+    for arq, nome in (("Backgrounds e Environment/TIRULO.jpeg", "titulo"),
+                      ("Backgrounds e Environment/MAPA MUNDI.jpeg", "mapa_reino")):
+        im = Image.fromarray(folha(arq)).resize((1152, 648), Image.LANCZOS)
+        p = salvar(np.zeros((1, 1, 4), np.uint8), "combate/%s.png" % nome)
+        im.save(p)
+
+
+# ================================================================ RETRATOS
+RETRATOS = ["jogador", "npc_soldado", "npc_maga", "npc_curandeira", "npc_arqueiro",
+            "npc_mercador", "npc_ferreiro", "npc_aldeao"]
+EXPRESSOES = ["neutro", "feliz", "bravo", "ferido"]
+
+
+def retratos():
+    rgba = tirar_magenta(folha("Portraits/RETRATO.jpeg"))
+    cel = celulas(rgba, 4, 8)
+    for i, nome in enumerate(RETRATOS):
+        for j, ex in enumerate(EXPRESSOES):
+            c = limpar(cel[i][j], 0.05)
+            if c is None:
+                print("   vazio:", nome, ex)
+                continue
+            o = caber(c, 236, 236)
+            base = np.zeros((240, 240, 4), np.uint8)
+            colar(base, o, (240 - o.shape[1]) // 2, 240 - o.shape[0])
+            salvar(base, "retratos/%s_%s.png" % (nome, ex))
+
+
+if __name__ == "__main__":
+    tl = tiles(); print("tiles:", len(tl))
+    # as letras da fachada ficam debaixo da imagem da casa: grama
+    for n in ("parede_casa", "parede_loja", "janela", "janela_loja"):
+        salvar(tl["grama"], "mapa/%s.png" % n)
+    print("bordas:", bordas(tl))
+    b1 = props("Props/PROPS EXTERNOS.jpeg", EXTERNOS); print("externos:", len(b1))
+    b2 = props("Props/PROPS INTERNOS.jpeg", INTERNOS); print("internos:", len(b2))
+    balcao(b2)
+    casas(); print("casas ok")
+    print("itens:", itens())
+    icones(); print("icones ok")
+    print("kit:", len(kit()))
+    vfx(); print("vfx ok")
+    fundos(); print("fundos ok")
+    retratos(); print("retratos ok")

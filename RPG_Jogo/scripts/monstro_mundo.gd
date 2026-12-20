@@ -65,11 +65,11 @@ func configurar(id: String, pos: Vector2) -> void:
 
 func _ready() -> void:
 	var caminho: String = str(Dados.MONSTROS[id_monstro]["sprite"])
-	sprite.texture = Dados.carregar_textura(caminho)
-	sprite.hframes = Dados.quadros_de(caminho)
-	sprite.frame = 0
+	Anim4D.preparar(sprite, caminho)
 	alerta.visible = false
-	alerta.position = Vector2(0, -28)
+	# o balão fica logo acima da cabeça, seja um rato ou um dragão
+	var alt_quadro: float = float(sprite.texture.get_height()) / 4.0
+	alerta.position = Vector2(0, -alt_quadro * 0.5 - 8.0)
 	_anim = randf() * 6.0
 
 
@@ -196,9 +196,9 @@ func _mostrar_marca(caminho: String) -> void:
 	alerta.modulate.a = 1.0
 	alerta.scale = Vector2(0.2, 0.2)
 	var tw := create_tween()
-	tw.tween_property(alerta, "scale", Vector2(1.25, 1.25), 0.13) \
+	tw.tween_property(alerta, "scale", Vector2(0.62, 0.62), 0.13) \
 		.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	tw.tween_property(alerta, "scale", Vector2.ONE, 0.09)
+	tw.tween_property(alerta, "scale", Vector2(0.5, 0.5), 0.09)
 
 
 func _esconder_marca() -> void:
@@ -258,11 +258,15 @@ func _checar_travamento(delta: float) -> void:
 
 
 func _animar(delta: float) -> void:
-	if absf(velocity.x) > 1.0:
-		sprite.flip_h = velocity.x < 0.0
-	if sprite.hframes > 1:
-		var ritmo := 3.0 if velocity.length() > 2.0 else 1.5
-		_anim += delta * ritmo
-		sprite.frame = int(_anim) % sprite.hframes
-	var alvo := 1.0 + sin(_anim * 2.0) * 0.02
-	sprite.scale = sprite.scale.lerp(Vector2(1.0, alvo), 0.2)
+	var v := velocity.length()
+	if v > 2.0:
+		_olhando = velocity.normalized()
+		# correndo atrás de você usa o passo de corrida
+		var correndo := estado == "perseguindo" and v > _velocidade * 0.9
+		_anim += delta * (9.0 if correndo else 5.5) * clampf(v / maxf(_velocidade, 1.0), 0.5, 1.3)
+		Anim4D.aplicar(sprite, _olhando, _anim, 2 if correndo else 1)
+		sprite.scale = sprite.scale.lerp(Vector2.ONE, 0.3)
+	else:
+		_anim += delta
+		Anim4D.aplicar(sprite, _olhando, 0.0, 0)
+		Anim4D.respirar(sprite, _anim, 0.025)

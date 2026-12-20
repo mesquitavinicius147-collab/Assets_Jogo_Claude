@@ -101,7 +101,7 @@ func _desenhar_chefe() -> void:
 		draw_circle(Vector2(px, y + alt * 0.5), 4.5, ouro)
 		draw_circle(Vector2(px, y + alt * 0.5), 2.0, Color(0.35, 0.26, 0.08))
 	if _caveira != null:
-		draw_texture(_caveira, Vector2(-10, y - 52))
+		draw_texture_rect(_caveira, Rect2(-11, y - 54, 22, 22), false)
 	var fonte := ThemeDB.fallback_font
 	var nome_txt := nome_monstro.to_upper()
 	var ln := fonte.get_string_size(nome_txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x

@@ -145,9 +145,9 @@ const NOMES_CATEGORIA := {
 	"material": "Material", "valioso": "Valor",
 }
 const ICONES_CATEGORIA := {
-	"tudo": "itens/moeda.png", "equipamento": "itens/espada.png",
-	"consumivel": "itens/pocao_vida.png", "material": "itens/madeira.png",
-	"valioso": "itens/cristal.png",
+	"tudo": "ui/cat_tudo.png", "equipamento": "ui/cat_equipamento.png",
+	"consumivel": "ui/cat_consumivel.png", "material": "ui/cat_material.png",
+	"valioso": "ui/cat_valioso.png",
 }
 
 # Quanto sai de cada coleta. Pesos: 2 é o resultado mais comum.
@@ -376,9 +376,50 @@ func xp_para_nivel(nivel: int) -> int:
 func sprite(caminho: String) -> String:
 	return "res://assets/sprites/" + caminho
 
+## A arte nova vem em 2x (1 pixel da arte = 1 pixel da tela com o zoom 2
+## do mundo). Aqui a textura passa a "dizer" metade do tamanho: o resto
+## do jogo continua contando em unidades de tile (32) e nada muda de
+## lugar, só ganha o dobro de detalhe.
+const PASTAS_2X := ["mapa/", "personagens/", "monstros/", "itens/", "efeitos/", "ui/"]
+const FICAM_1X := ["ui/kit/", "ui/particula.png", "ui/marca_jogador.png", "ui/marca_npc.png"]
+var _cache_tex: Dictionary = {}
+
+func e_2x(caminho: String) -> bool:
+	for p in FICAM_1X:
+		if caminho.begins_with(p):
+			return false
+	for p in PASTAS_2X:
+		if caminho.begins_with(p):
+			return true
+	return false
+
+
 func carregar_textura(caminho: String) -> Texture2D:
-	var t := load(sprite(caminho))
-	return t as Texture2D
+	if _cache_tex.has(caminho):
+		return _cache_tex[caminho]
+	var t := load(sprite(caminho)) as Texture2D
+	if t != null and e_2x(caminho):
+		var img := t.get_image()
+		if img != null:
+			var it := ImageTexture.create_from_image(img)
+			it.set_size_override(Vector2i(maxi(1, img.get_width() / 2), maxi(1, img.get_height() / 2)))
+			t = it
+	_cache_tex[caminho] = t
+	return t
+
+
+## Personagens e monstros: folha 9 x 4 (ver anim4d.gd).
+func e_4d(caminho: String) -> bool:
+	return caminho.begins_with("personagens/") or caminho.begins_with("monstros/")
+
+
+## Retrato de diálogo (busto grande, com expressão).
+func retrato_npc(sprite_personagem: String, expressao: String = "neutro") -> Texture2D:
+	var nome := sprite_personagem.get_file().get_basename()
+	var c := "retratos/%s_%s.png" % [nome, expressao]
+	if ResourceLoader.exists(sprite(c)):
+		return carregar_textura(c)
+	return retrato(sprite_personagem)
 
 
 ## Quantos quadros de animação a folha de sprite tem.
@@ -388,6 +429,8 @@ func carregar_textura(caminho: String) -> Texture2D:
 var _cache_quadros: Dictionary = {}
 
 func quadros_de(caminho: String) -> int:
+	if e_4d(caminho):
+		return 9
 	if _cache_quadros.has(caminho):
 		return int(_cache_quadros[caminho])
 	var t := carregar_textura(caminho)
@@ -406,6 +449,15 @@ func retrato(caminho: String) -> Texture2D:
 	if _cache_retrato.has(caminho):
 		return _cache_retrato[caminho]
 	var base := carregar_textura(caminho)
+	if base != null and e_4d(caminho):
+		# primeiro quadro, de frente, só a parte de cima (o pé fica no meio)
+		var fw := float(base.get_width()) / 9.0
+		var fh := float(base.get_height()) / 4.0
+		var at := AtlasTexture.new()
+		at.atlas = base
+		at.region = Rect2(0, 0, fw, fh * 0.5 + 18.0)
+		_cache_retrato[caminho] = at
+		return at
 	var n := quadros_de(caminho)
 	if base == null or n <= 1:
 		_cache_retrato[caminho] = base

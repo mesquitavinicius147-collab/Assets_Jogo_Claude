@@ -1,0 +1,154 @@
+{
+ "painel_claro": [
+  190,
+  229
+ ],
+ "painel_escuro": [
+  190,
+  229
+ ],
+ "painel_pequeno": [
+  125,
+  133
+ ],
+ "caixa_dialogo": [
+  216,
+  98
+ ],
+ "balao": [
+  145,
+  113
+ ],
+ "faixa_creme": [
+  150,
+  71
+ ],
+ "faixa_verde": [
+  156,
+  66
+ ],
+ "faixa_azul": [
+  156,
+  65
+ ],
+ "faixa_vermelha": [
+  155,
+  66
+ ],
+ "placa_nome": [
+  150,
+  68
+ ],
+ "placa_nivel": [
+  74,
+  68
+ ],
+ "slot": [
+  119,
+  119
+ ],
+ "slot_sel": [
+  120,
+  120
+ ],
+ "slot_tranca": [
+  119,
+  119
+ ],
+ "slot_redondo": [
+  118,
+  119
+ ],
+ "slot_redondo_sel": [
+  120,
+  120
+ ],
+ "slot_mini": [
+  74,
+  74
+ ],
+ "botao": [
+  143,
+  66
+ ],
+ "botao_hover": [
+  143,
+  67
+ ],
+ "botao_press": [
+  142,
+  66
+ ],
+ "bt_mais": [
+  65,
+  66
+ ],
+ "bt_x": [
+  66,
+  66
+ ],
+ "aba_sel": [
+  132,
+  57
+ ],
+ "barra_moldura": [
+  232,
+  46
+ ],
+ "barra_vermelha": [
+  118,
+  30
+ ],
+ "barra_azul": [
+  118,
+  30
+ ],
+ "barra_verde": [
+  119,
+  30
+ ],
+ "barra_dourada": [
+  119,
+  30
+ ],
+ "medalhao": [
+  107,
+  55
+ ],
+ "moldura_retrato": [
+  140,
+  141
+ ],
+ "moldura_minimapa": [
+  167,
+  165
+ ],
+ "zoom_mais": [
+  55,
+  58
+ ],
+ "zoom_menos": [
+  56,
+  58
+ ],
+ "mostrador_dia": [
+  140,
+  140
+ ],
+ "capsula": [
+  134,
+  49
+ ],
+ "seta": [
+  35,
+  47
+ ],
+ "triangulo": [
+  42,
+  26
+ ],
+ "aba": [
+  135,
+  50
+ ]
+}

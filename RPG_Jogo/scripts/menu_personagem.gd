@@ -14,13 +14,13 @@ const BarraStatus = preload("res://scripts/barra_status.gd")
 
 signal fechado()
 
-const C_VEU := Color(0.010, 0.020, 0.040, 0.88)
-const C_PAINEL := Color(0.047, 0.063, 0.137, 0.99)
-const C_SUB := Color(0.086, 0.110, 0.200)
+const C_VEU := Color(0.030, 0.020, 0.012, 0.80)
+const C_PAINEL := Color(0.125, 0.082, 0.050, 0.99)
+const C_SUB := Color(0.200, 0.137, 0.086)
 const C_BORDA := Color(0.84, 0.66, 0.28)
 const C_BORDA_FINA := Color(0.42, 0.34, 0.16)
-const C_TEXTO := Color(0.94, 0.95, 0.99)
-const C_SUAVE := Color(0.60, 0.67, 0.82)
+const C_TEXTO := Color(0.98, 0.95, 0.88)
+const C_SUAVE := Color(0.82, 0.73, 0.57)
 const C_DESTAQUE := Color(1.00, 0.88, 0.54)
 const C_OURO := Color(1.00, 0.88, 0.54)
 
@@ -53,8 +53,11 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	if _bonecos != null and visible:
-		_anim += delta * 5.0
-		_bonecos.frame = 1 + (int(_anim) % 2)
+		_anim += delta * 4.0
+		# o boneco gira devagar, mostrando as quatro direções
+		var dirs := [Vector2.DOWN, Vector2.LEFT, Vector2.UP, Vector2.RIGHT]
+		var d: Vector2 = dirs[int(_anim / 8.0) % 4]
+		Anim4D.aplicar(_bonecos, d, _anim, 1)
 
 
 # ------------------------------------------------------------- utilitários
@@ -82,14 +85,14 @@ func _bt(t: String, cb: Callable, tam: int = 13, cor: Color = C_TEXTO) -> Button
 	b.text = t
 	b.add_theme_font_size_override("font_size", tam)
 	b.add_theme_color_override("font_color", cor)
-	b.add_theme_color_override("font_hover_color", Color(1, 1, 1))
-	var n := _caixa(C_SUB, 4)
-	n.set_content_margin_all(6)
+	var n := KitUI.estilo("botao", 10.0)
 	b.add_theme_stylebox_override("normal", n)
-	var h := _caixa(Color(0.32, 0.34, 0.39), 4, C_DESTAQUE, 1)
-	h.set_content_margin_all(6)
-	b.add_theme_stylebox_override("hover", h)
-	b.add_theme_stylebox_override("pressed", h)
+	b.add_theme_stylebox_override("hover", KitUI.estilo("botao_hover", 10.0))
+	b.add_theme_stylebox_override("pressed", KitUI.estilo("botao_press", 10.0))
+	b.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
+	b.add_theme_color_override("font_hover_color", Color(0.22, 0.12, 0.04))
+	b.add_theme_color_override("font_outline_color", Color(0.10, 0.06, 0.02, 0.9))
+	b.add_theme_constant_override("outline_size", 3)
 	b.pressed.connect(cb)
 	return b
 
@@ -152,11 +155,9 @@ func _construir() -> void:
 		_criar_slot_equip(area, str(dir[i]), Vector2(282, 16 + i * 92))
 
 	_bonecos = Sprite2D.new()
-	_bonecos.texture = Dados.carregar_textura("personagens/jogador.png")
-	_bonecos.hframes = Dados.quadros_de("personagens/jogador.png")
-	_bonecos.frame = 0
-	_bonecos.scale = Vector2(4.2, 4.2)
-	_bonecos.position = Vector2(176, 196)
+	Anim4D.preparar(_bonecos, "personagens/jogador.png")
+	_bonecos.scale = Vector2(3.4, 3.4)
+	_bonecos.position = Vector2(176, 178)
 	area.add_child(_bonecos)
 
 	var linha2 := ColorRect.new()

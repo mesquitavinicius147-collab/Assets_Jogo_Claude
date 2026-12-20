@@ -91,49 +91,72 @@ Mapa folha → prompt:
 
 - **Padrão: a pasta `Assets/` deste repositório.** A arte é do Samuel,
   sem necessidade de licença ou crédito.
-- O tileset Crawl Stone Soup (CC0) foi a fonte antiga. Não pesquise nem
-  use mais. O que ainda existe dele em `assets/sprites/` será substituído
-  pelas folhas do Gemini; `FONTES.md` e `CREDITOS.md` descrevem essa arte
-  antiga e devem ser atualizados quando ela sair.
+- O tileset Crawl Stone Soup (CC0) foi a fonte antiga e já saiu do jogo.
+  Não pesquise nem use mais.
 - As folhas atuais estão em **JPEG**: o recorte precisa limpar a franja
   rosada da compressão. Prompts novos pedem **PNG**.
 
 ## 6. Pipeline de arte (Gemini → jogo)
 
-Ferramenta principal: `ferramentas/arte/extrair_gemini.py`
-(rodar com `python3 -I`).
+Tudo sai de dois scripts (rodar com `python3 -I`, de `ferramentas/arte/`):
 
-- Fundo magenta `#FF00FF`: chave com tolerância ~110 e remoção dos pixels
-  roxos misturados na borda. Resíduo magenta aceito: 0%.
-- VFX usam fundo **preto** (mistura aditiva no Godot); as folhas têm
-  linhas de grade cinza que precisam ser apagadas.
-- Grade detectada automaticamente por faixas de projeção; confira a
-  contagem contra o prompt (a folha de itens mostra 13 faixas para 12
-  linhas — uma corda de arco solta).
-- Cada quadro de personagem/monstro é realinhado: centro em X, pés na base.
-  A **sombra é desenhada pelo Claude** (elipse própria), nunca a do Gemini.
-- Animação de andar é **sintetizada** pelo Claude a partir da pose parada
-  (balanço + inclinação), ciclo de 4 quadros parado→A→parado→B.
-- Personagens e monstros: **4 direções** (frente, esquerda, direita,
-  costas). Coluna 2 = esquerda, coluna 3 = direita, coluna 4 = costas.
+- `processar_seres.py` — personagens e monstros, 4 direções x 9 quadros.
+- `processar_mundo.py` — chão, bordas, objetos, casas, itens, ícones,
+  kit de UI, VFX, fundos de batalha e retratos.
+- `gemini_lib.py` — recorte do magenta (JPEG), grade, escala, sombra.
+
+Rodou os scripts? Rode também o import do Godot (`--editor --quit`): o
+jogo rodando direto NÃO reimporta PNG alterado.
+
+Regras do recorte:
+- Fundo magenta vira transparente; a franja rosada do JPEG some (1º anel)
+  ou escurece até virar contorno (2º anel). Nunca apague roxo do desenho
+  (túnica da maga): só o que encosta no fundo.
+- VFX: fundo preto vira alfa pelo brilho (sem material aditivo). As linhas
+  de grade da folha caem com a margem de 4% de cada célula.
+- A folha de itens veio com 13 linhas: a 2ª é uma variação das espadas
+  (salva como `itens/<espada>_2.png`).
+- O kit de UI tem as duas abas grudadas: o script separa `aba_sel`/`aba`.
+- Sombra é sempre desenhada pelo Claude (elipse), nunca a do Gemini.
+
+Personagens e monstros (`anim4d.gd`):
+- Folha 9 colunas x 4 linhas. Linha 0 frente, 1 esquerda, 2 direita,
+  3 costas. Coluna 0 parado, 1-4 andando, 5-8 correndo.
+- A animação é sintetizada da pose parada: pernas que abrem e fecham
+  (lado), perna que sobe (frente/costas), corpo que sobe no meio do passo;
+  slime pula (achata/estica), morcego bate asa e voa, mago sombrio flutua.
+- O pé fica 16 unidades abaixo do centro do quadro (centro do tile).
 - Ordem dos personagens na folha: jogador, soldado (Bren), maga (Sera),
   curandeira (Lia), arqueira (Torin), mercador (Oren), ferreiro, aldeão.
   Torin é MULHER (elfa arqueira), decisão do Samuel: o nome fica, sempre
   tratar no feminino ("a arqueira Torin"). Os identificadores internos
   `arqueiro`/`npc_arqueiro` continuam como estão.
 - Ordem dos monstros: rato, slime verde, slime azul, morcego, goblin,
-  aranha, lobo, esqueleto, mago sombrio, dragão filhote.
+  aranha, lobo, esqueleto, mago sombrio, dragão filhote. Altura de cada um
+  em unidades: `ALTURA_MONSTRO` em `processar_seres.py`.
 
 ## 7. Escala e visual
 
-- Hoje: `TAM_TILE = 32` com zoom de câmera 2.0.
-- Planejado: tiles de **64 px** com zoom 1.0 (mesmo enquadramento, 4× mais
-  detalhe). Ainda não implementado no código.
-- UI planejada: kit de pergaminho creme + madeira + ouro (`UI KIT`),
-  montado no Godot com 9-slice. Textos e números sempre escritos pela
-  engine, nunca pela imagem. A UI atual ainda é azul-marinho + ouro
-  (`painel_dourado.gd`).
+- Mundo: `TAM_TILE = 32` unidades, zoom de câmera 2.0 (não mudou).
+- A arte nova é **2x**: o PNG do tile tem 64 px e o Godot mostra com
+  metade do tamanho (`Dados.carregar_textura` usa `size_override`). Pastas
+  2x: `mapa/ personagens/ monstros/ itens/ efeitos/ ui/` (menos `ui/kit/`,
+  `ui/particula`, `ui/marca_*`). `combate/` e `retratos/` são 1x.
+- Objeto mais alto que o tile: a imagem tem espaço vazio embaixo para o
+  centro cair no centro do tile. Móveis altos viram nós próprios
+  (`mapa.objetos_altos`) para o jogador poder passar atrás.
+- Casas do mundo: a imagem inteira da casa (`casa_*_fachada.png`) vai por
+  cima do bloco H/L, com a porta da imagem alinhada à porta do mapa.
+- UI: peças do UI KIT esticadas em 9 partes (`kit_ui.gd`). Painéis de
+  madeira escura com aro de ouro, fita azul no título, espaços de item de
+  pergaminho, botões de madeira. Textos sempre escritos pela engine.
 - Ícone de mana é um cristal, nunca uma gota.
+- Efeitos (`efeitos_ui.gd`): todo botão afunda e brilha no clique; menus
+  abrem crescendo e fecham encolhendo (0,34 s / 0,26 s). Encontro com
+  monstro: faísca de impacto + 3 pulsos de luz com tranco de zoom enquanto
+  a tela esmaece em 1,55 s; a batalha aparece por trás da cortina.
+- Fundo de batalha: dragão → covil; perto de 7+ árvores → floresta; mundo
+  de dia → campo, de noite → campo à noite; esgoto → esgoto.
 
 ## 8. Como trabalhar
 
@@ -151,20 +174,26 @@ Ferramenta principal: `ferramentas/arte/extrair_gemini.py`
 Feito:
 - Mundo, casas com interior, esgoto, baús com tela própria, coleta por
   golpes, dia e noite, combate, loja, tela de vitória com loot, menu de
-  personagem (habilidades + equipamento + inventário), HUD com barras,
-  marcador de dia, minimapa com moldura dourada.
-- Todas as folhas de arte do Gemini geradas e salvas em `Assets/`.
+  personagem (habilidades + equipamento + inventário), HUD, minimapa.
+- **Toda a arte do jogo veio das folhas do Gemini** (dez/2026): personagens
+  e monstros animados em 4 direções (andar e correr), NPCs que respiram e
+  viram para o jogador, chão com variação e água animada, árvores de 5
+  espécies, casas inteiras, móveis, itens, ícones, UI do kit, VFX de
+  combate e cura, 12 fundos de batalha, retratos com expressão no diálogo.
+- Efeitos de clique, de abrir/fechar menu e de encontro com monstro.
 
 Próximos passos:
-1. Processar as folhas do Gemini e trocar a arte do jogo (começar por
-   personagens e monstros nas 4 direções).
-2. Migrar para tiles de 64 px.
-3. Remontar a UI com o UI KIT.
-4. Cadastrar os 96 itens novos em `dados.gd` (nome, descrição, preço,
-   atributos) e os drops de monstro.
-5. Usar fundos de batalha novos por região e dia/noite.
+1. Cadastrar em `dados.gd` os itens novos que já têm ícone (96 em
+   `itens/`): nome, descrição, preço, atributos, drops de monstro.
+2. Usar a tela de título (`combate/titulo.png`) e o mapa do reino
+   (`combate/mapa_reino.png`) — já recortados, ainda sem tela no jogo.
+3. Ícones de habilidade (`ui/hab_*`), de comando (`ui/cmd_*`) e de status
+   (`ui/st_*`) já existem; falta usar nos menus e no combate.
+4. NPC ferreiro (`personagens/npc_ferreiro.png`) existe, sem NPC no jogo.
+5. Fundos de mina, montanha, masmorra, lago, cemitério, neve e ruínas
+   esperam essas regiões existirem.
 
 Pendências:
 - Samuel relatou "muitos erros" ao rodar uma versão antiga no computador
-  dele; o texto do erro nunca chegou. No ambiente do Claude a versão atual
-  importa e roda com 0 erros.
+  dele; o texto do erro nunca chegou. A versão atual importa e roda com
+  0 erros no ambiente do Claude.

@@ -40,12 +40,8 @@ func _x_da_hora(h: float) -> float:
 
 func _draw() -> void:
 	var y := 14.0
-	var mold := PainelDourado
-	var moldura := Rect2(-4.0, y - 4.0, LARGURA + 8.0, ALTURA + 8.0)
-	draw_rect(Rect2(-3.0, y - 2.0, LARGURA + 8.0, ALTURA + 8.0), Color(0, 0, 0, 0.42), true)
-	mold.quadro(self, moldura, 0.0, mold.OURO_ESC, 6.0)
-	mold.quadro(self, moldura, 1.5, mold.OURO, 6.0)
-	mold.quadro(self, moldura, 3.0, Color(0.047, 0.060, 0.115), 6.0)
+	var moldura := Rect2(-9.0, y - 7.0, LARGURA + 18.0, ALTURA + 14.0)
+	KitUI.desenhar(self, "barra_moldura", moldura, 0.6)
 	for i in range(FAIXAS.size()):
 		var f: Array = FAIXAS[i]
 		var x0 := _x_da_hora(float(f[0]))
@@ -55,8 +51,6 @@ func _draw() -> void:
 		if i > 0:
 			draw_line(Vector2(x0, y), Vector2(x0, y + ALTURA), Color(0, 0, 0, 0.4), 1.0)
 	# losangos de ouro nas duas pontas, iguais aos dos painéis
-	mold.losango(self, Vector2(-4.0, y + ALTURA * 0.5), 4.0, mold.OURO_CLARO)
-	mold.losango(self, Vector2(LARGURA + 4.0, y + ALTURA * 0.5), 4.0, mold.OURO_CLARO)
 
 	# ícones sobrepostos, no meio de cada faixa
 	for i in range(FAIXAS.size()):
@@ -65,8 +59,9 @@ func _draw() -> void:
 		var x1 := LARGURA if i == FAIXAS.size() - 1 else _x_da_hora(float(f[1]))
 		var tex: Texture2D = _icones[i]
 		if tex != null:
-			var cx := (x0 + x1) * 0.5 - float(tex.get_width()) * 0.5
-			draw_texture(tex, Vector2(cx, y + ALTURA * 0.5 - float(tex.get_height()) * 0.5))
+			var lado := minf(ALTURA + 6.0, 22.0)
+			var cx := (x0 + x1) * 0.5 - lado * 0.5
+			draw_texture_rect(tex, Rect2(cx, y + ALTURA * 0.5 - lado * 0.5, lado, lado), false)
 
 	# ponteiro vermelho
 	# Ponteiro: UMA figura só (cabeça e haste no mesmo polígono), senão
