@@ -237,16 +237,16 @@ const PISO := {
 const RECURSOS := {
 	"c": {"skill": "mining",      "nivel": 1,  "xp": 18, "item": "minerio_cobre",
 		"tempo": 1.3, "respawn": 32.0, "golpes": 4, "falha": 0.10,
-		"gasto": "mapa/rocha_vazia.png"},
+		"gasto": "mapa/rocha_cobre_vazia.png"},
 	"f": {"skill": "mining",      "nivel": 10, "xp": 35, "item": "minerio_ferro",
 		"tempo": 1.7, "respawn": 38.0, "golpes": 5, "falha": 0.10,
-		"gasto": "mapa/rocha_vazia.png"},
+		"gasto": "mapa/rocha_ferro_vazia.png"},
 	"o": {"skill": "mining",      "nivel": 25, "xp": 85, "item": "minerio_ouro",
 		"tempo": 2.2, "respawn": 46.0, "golpes": 5, "falha": 0.10,
-		"gasto": "mapa/rocha_vazia.png"},
+		"gasto": "mapa/rocha_ouro_vazia.png"},
 	"A": {"skill": "woodcutting", "nivel": 1,  "xp": 20, "item": "madeira",
 		"tempo": 1.4, "respawn": 34.0, "golpes": 4, "falha": 0.0,
-		"gasto": "mapa/tronco.png"},
+		"gasto": "mapa/arvore_toco.png"},
 }
 
 # Que monstros nascem em cada ponto, conforme a hora do dia.

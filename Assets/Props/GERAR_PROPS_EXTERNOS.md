@@ -33,7 +33,7 @@ NO text. NO letters or numbers anywhere, not on signs, books or labels.
 NO frames, NO borders, NO boxes behind objects, NO watermark, NO UI.
 NO characters, NO animals.
 
-Output as PNG. Use a SQUARE image (1:1).
+Output as a PNG file, never JPEG. Use a PORTRAIT image in 4:5 format.
 
 PIXEL RESOLUTION: use the same pixel block size as an 88 pixel tall
 character sprite. Every block is the same size in the whole image.
@@ -41,8 +41,8 @@ character sprite. Every block is the same size in the whole image.
 ================================================================
 LAYOUT
 ================================================================
-ONE sprite sheet with 64 DIFFERENT objects.
-GRID: exactly 8 columns by 8 rows, 64 cells, equal size, no gaps.
+ONE sprite sheet with 80 DIFFERENT objects.
+GRID: exactly 8 columns by 10 rows, 80 cells, equal size, no gaps.
 Every object is centered horizontally in its own cell and rests on
 the bottom of the cell. Nothing touches or crosses into another cell.
 Objects appear left to right in the exact order listed below.
@@ -54,7 +54,21 @@ Small objects (candles, buckets, sacks) are drawn smaller, never
 enlarged to fill the cell. The pixel block size never changes.
 
 ================================================================
-THE 64 OBJECTS — OUTDOOR AND WORLD PROPS, 8 rows of 8
+MATCHING PAIRS — READ CAREFULLY
+================================================================
+Some objects come in pairs: the same object BEFORE and AFTER the
+player uses it. The second one must look like the SAME object:
+same shape, same size, same outline, same colors, same position in the
+cell. Only the described part changes.
+
+- Row 2 is the stump of the tree DIRECTLY ABOVE it in row 1, column by
+  column. Same bark color and texture, SAME TRUNK WIDTH, same roots.
+  A stump is never wider than the trunk it came from.
+- In row 3 each ore rock is followed, on its right, by the SAME rock
+  with the ore removed.
+
+================================================================
+THE 80 OBJECTS — OUTDOOR AND WORLD PROPS, 10 rows of 8
 ================================================================
 ROW 1 — TREES (all fill the full cell height)
 1. a big round green oak tree
@@ -66,17 +80,64 @@ ROW 1 — TREES (all fill the full cell height)
 7. a small young sapling
 8. an autumn tree with orange leaves
 
-ROW 2 — ROCKS AND ORES
+ROW 2 — CUT TREE STUMPS (one for each tree above, same column)
+Each one is the tree directly above it after being chopped down with an
+axe: ONLY the bottom of its own trunk is left.
+
+SIZE — THE MOST IMPORTANT RULE OF THIS ROW
+- The stump is EXACTLY as wide as the trunk of the tree above it, at the
+  base of that trunk. Not wider. Measure it: the left and right edges of
+  the stump line up vertically with the left and right edges of the
+  trunk directly above.
+- The stump is SHORT: about the height of the visible trunk part of the
+  tree above (from the ground to where the leaves start), or less.
+- The roots are the same small roots the tree above already shows at its
+  base, no bigger.
+- A thin trunk gives a thin stump. The birch, the dead tree and the
+  sapling have thin trunks, so their stumps are thin.
+- NEVER enlarge a stump to fill the cell. Most of the cell stays empty
+  magenta. Use the same pixel block size as the tree above.
+WRONG: a big fat log stump much wider than the trunk of its tree.
+RIGHT: the bottom of the same trunk, cut flat, same width.
+
+The cut top is flat and shows pale wood with growth rings.
+NO leaves and NO branches, except the sapling stub.
+Bark color and texture match the tree above.
+1. the oak stump, brown bark, same width as the oak trunk
+2. the pine stump, dark reddish-brown bark, same width as the pine trunk
+3. the birch stump, white bark with black marks, thin like the birch trunk
+4. the apple tree stump, brown bark, same width as the apple tree trunk
+5. the dead tree stump, grey dry cracked bark, same width as its trunk
+6. the willow stump, brown bark, same width as the willow trunk
+7. the sapling cut down: a tiny thin stub, as thin as the sapling stem,
+   with one small leaf
+8. the autumn tree stump, brown bark, same width as its trunk
+
+ROW 3 — ORE ROCKS AND THE SAME ROCKS ALREADY MINED (pairs)
+1. a grey rock with orange-brown copper veins
+2. the SAME rock as number 1, but with NO copper: plain grey stone,
+   small dark empty dents where the copper was
+3. a grey rock with dark blue-grey iron veins
+4. the SAME rock as number 3, but with NO iron: plain grey stone,
+   small dark empty dents where the iron was
+5. a grey rock with bright yellow gold nuggets
+6. the SAME rock as number 5, but with NO gold: plain grey stone,
+   small dark empty dents where the nuggets were
+7. a rock with glowing blue crystals growing out of it
+8. the SAME rock as number 7, but with NO crystals: plain grey stone,
+   broken crystal bases left as small dark stubs, no glow
+
+ROW 4 — ROCKS AND STONES
 1. a big grey boulder
 2. a cluster of three small grey rocks
 3. a grey rock covered in green moss
-4. a grey rock with orange-brown copper veins
-5. a grey rock with dark blue-grey iron veins
-6. a grey rock with bright yellow gold nuggets
-7. a cracked empty grey rock, already mined
-8. a rock with glowing blue crystals growing out of it
+4. a cracked empty grey rock, split in two
+5. a large flat grey stone slab
+6. a tall standing stone, like an old menhir
+7. a small pile of grey gravel
+8. a grey rock half buried in the ground
 
-ROW 3 — WILD PLANTS
+ROW 5 — WILD PLANTS
 1. a cluster of red mushrooms with white spots
 2. a cluster of brown forest mushrooms
 3. a clump of tall cattail reeds
@@ -86,7 +147,7 @@ ROW 3 — WILD PLANTS
 7. a green bush with red berries
 8. an orange pumpkin with a leaf
 
-ROW 4 — FARM
+ROW 6 — FARM
 1. a patch of golden wheat
 2. a row of carrot leaves sticking out of brown soil
 3. a green cabbage in soil
@@ -96,7 +157,7 @@ ROW 4 — FARM
 7. a straw beehive on a wooden stand
 8. a wooden wheelbarrow
 
-ROW 5 — VILLAGE AND MARKET
+ROW 7 — VILLAGE AND MARKET
 1. a wooden market stall with a red and cream striped awning
 2. a wooden two-wheeled cart
 3. a canvas tent
@@ -106,7 +167,7 @@ ROW 5 — VILLAGE AND MARKET
 7. a flag pole with a blue banner
 8. a campfire with burning logs ringed by stones
 
-ROW 6 — RUINS, GRAVEYARD AND SEWER
+ROW 8 — RUINS, GRAVEYARD AND SEWER
 1. a rounded stone gravestone, no letters
 2. a stone cross grave marker
 3. a small pile of old bones
@@ -116,7 +177,7 @@ ROW 6 — RUINS, GRAVEYARD AND SEWER
 7. a round stone sewer pipe opening with dripping green water
 8. a white spider web
 
-ROW 7 — WATER AND WOODCUTTING
+ROW 9 — WATER AND WOODCUTTING
 1. a small wooden rowboat
 2. a short wooden dock pier section
 3. a wooden mooring post with a coiled rope
@@ -126,7 +187,7 @@ ROW 7 — WATER AND WOODCUTTING
 7. a chopping block with an axe stuck in it
 8. a fallen hollow log covered in moss
 
-ROW 8 — CAMP AND TRAINING
+ROW 10 — CAMP AND TRAINING
 1. a wooden ladder leaning upright
 2. a rolled bedroll
 3. an iron cauldron hanging on a wooden tripod over a small fire
@@ -139,7 +200,11 @@ ROW 8 — CAMP AND TRAINING
 ================================================================
 FINAL CHECK BEFORE YOU OUTPUT
 ================================================================
-- 8 columns by 8 rows = 64 cells, each with exactly one object.
+- 8 columns by 10 rows = 80 cells, each with exactly one object.
+- Each stump in row 2 matches the tree directly above it and is EXACTLY
+  as wide as that tree's trunk, never wider.
+- Each mined rock in row 3 is the same rock as its left neighbor, only
+  without the ore.
 - Objects follow the listed order, left to right, top to bottom.
 - Nothing stands on a floor or on grass. No shadows.
 - No pink or magenta on any object.

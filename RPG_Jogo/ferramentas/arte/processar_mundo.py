@@ -177,7 +177,9 @@ def objeto(img, alt_u, larg_max_u=None, chao_u=16, nome=None, sombra_rx=0.0):
 
 EXTERNOS = [
     ["arvore", "arvore_pinheiro", "arvore_betula", "arvore_macieira", "arvore_seca", "arvore_salgueiro", "muda", "arvore_outono"],
-    ["pedregulho", "pedrinhas", "pedra_musgo", "rocha_cobre", "rocha_ferro", "rocha_ouro", "rocha_vazia", "rocha_cristal"],
+    ["arvore_toco", "arvore_pinheiro_toco", "arvore_betula_toco", "arvore_macieira_toco", "arvore_seca_toco", "arvore_salgueiro_toco", "muda_toco", "arvore_outono_toco"],
+    ["rocha_cobre", "rocha_cobre_vazia", "rocha_ferro", "rocha_ferro_vazia", "rocha_ouro", "rocha_ouro_vazia", "rocha_cristal", "rocha_cristal_vazia"],
+    ["pedregulho", "pedrinhas", "pedra_musgo", "rocha_vazia", "laje", "menir", "monte_cascalho", "pedra_enterrada"],
     ["cogumelos_vermelhos", "cogumelos", "juncos", "vitoria_regia", "samambaia", "girassol", "arbusto_frutas", "abobora"],
     ["trigo", "cenouras", "repolho", "palheiro", "espantalho", "cocho", "colmeia", "carrinho"],
     ["barraca_feira", "carroca", "tenda", "mural", "chafariz", "estatua", "bandeira", "fogueira"],
@@ -200,6 +202,7 @@ ALTURA = {
     "arvore": 78, "arvore_pinheiro": 84, "arvore_betula": 78, "arvore_macieira": 74,
     "arvore_outono": 76, "arvore_seca": 70, "arvore_salgueiro": 78, "muda": 30,
     "rocha_cobre": 28, "rocha_ferro": 28, "rocha_ouro": 28, "rocha_vazia": 24, "rocha_cristal": 30,
+    "rocha_cobre_vazia": 28, "rocha_ferro_vazia": 28, "rocha_ouro_vazia": 28, "rocha_cristal_vazia": 24,
     "pedregulho": 26, "pedrinhas": 12, "pedra_musgo": 18, "cogumelos_vermelhos": 12,
     "cogumelos": 12, "juncos": 26, "samambaia": 20, "girassol": 34, "arbusto_frutas": 24,
     "abobora": 14, "cano_esgoto": 30,
@@ -209,9 +212,50 @@ ALTURA = {
 }
 
 
-def props(arquivo, nomes, padrao=32):
+def _largura_tronco(img, de, ate):
+    """Largura do tronco: mediana, entre as alturas `de` e `ate` (fração a
+    partir do pé), do trecho opaco que passa pelo centro do tronco."""
+    a = img[..., 3] > 60
+    h, w = a.shape
+    # centro do tronco = coluna mais ocupada na faixa de baixo
+    faixa = a[int(h * (1 - ate)):int(h * (1 - de))]
+    cx = int(np.argmax(faixa.sum(0)))
+    larg = []
+    for linha in faixa:
+        if not linha[cx]:
+            continue
+        e = cx
+        while e > 0 and linha[e - 1]:
+            e -= 1
+        d = cx
+        while d < w - 1 and linha[d + 1]:
+            d += 1
+        larg.append(d - e + 1)
+    return float(np.median(larg)) if larg else float(w)
+
+
+def tocos(brutos):
+    """O Gemini desenha os tocos grandes demais. Aqui cada toco é reduzido
+    até ficar exatamente da largura do tronco da sua árvore, na mesma
+    escala em que a árvore entra no jogo."""
+    for arv, toco in zip(EXTERNOS[0], EXTERNOS[1]):
+        if arv not in brutos or toco not in brutos:
+            continue
+        a, t = brutos[arv], brutos[toco]
+        tronco = _largura_tronco(a, 0.08, 0.20)       # acima das raízes
+        corpo = _largura_tronco(t, 0.55, 0.80)        # logo abaixo do corte
+        f_arv = ALTURA.get(arv, 32) * 2.0 / a.shape[0]
+        f = f_arv * tronco / max(corpo, 1.0)
+        o = escalar(t, f)
+        alt_u = o.shape[0] / 2.0
+        objeto(t, alt_u, nome=toco, sombra_rx=0.30)
+        print("   %-22s tronco %3.0f px  toco %3.0f px  -> %4.1f unidades de altura"
+              % (toco, tronco, corpo, alt_u))
+
+
+def props(arquivo, nomes, padrao=32, linhas=8):
     rgba = tirar_magenta(folha(arquivo))
-    cel = celulas(rgba, 8, 8)
+    cel = celulas(rgba, 8, linhas)
     brutos = {}
     for i, linha in enumerate(nomes):
         for j, nome in enumerate(linha):
@@ -533,7 +577,8 @@ if __name__ == "__main__":
     for n in ("parede_casa", "parede_loja", "janela", "janela_loja"):
         salvar(tl["grama"], "mapa/%s.png" % n)
     print("bordas:", bordas(tl))
-    b1 = props("Props/PROPS EXTERNOS.jpeg", EXTERNOS); print("externos:", len(b1))
+    b1 = props("Props/PROPS EXTERNOS.jpeg", EXTERNOS, linhas=10); print("externos:", len(b1))
+    tocos(b1)
     b2 = props("Props/PROPS INTERNOS.jpeg", INTERNOS); print("internos:", len(b2))
     balcao(b2)
     casas(); print("casas ok")

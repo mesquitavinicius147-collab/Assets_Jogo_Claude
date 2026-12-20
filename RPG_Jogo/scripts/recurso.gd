@@ -112,11 +112,14 @@ func _esgotar() -> void:
 	_tempo_respawn = float(d["respawn"])
 	set_process(true)
 	var gasto := str(d.get("gasto", ""))
+	if letra == "A":
+		# cada espécie deixa o próprio toco, na largura do próprio tronco
+		gasto = _sprite_base().replace(".png", "_toco.png")
 	if gasto != "":
 		sprite.texture = Dados.carregar_textura(gasto)
 		sprite.hframes = 1
 	var tw := create_tween()
-	tw.tween_property(sprite, "modulate", Color(0.75, 0.75, 0.78, 1.0), 0.25)
+	tw.tween_property(sprite, "modulate", Color(0.94, 0.94, 0.96, 1.0), 0.25)
 
 
 func _renascer() -> void:

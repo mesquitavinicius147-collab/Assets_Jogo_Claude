@@ -116,6 +116,12 @@ Regras do recorte:
   de grade da folha caem com a margem de 4% de cada célula.
 - A folha de itens veio com 13 linhas: a 2ª é uma variação das espadas
   (salva como `itens/<espada>_2.png`).
+- Props externos (10 linhas): a linha 2 são os tocos de cada árvore e a
+  linha 3 os pares rocha com minério / mesma rocha extraída
+  (`rocha_<minério>_vazia`). O Gemini desenha tocos largos demais: o
+  script mede a largura do tronco da árvore e reduz o toco até ficar
+  igual (`tocos()` em `processar_mundo.py`). Cada espécie de árvore deixa
+  o próprio toco (`<árvore>_toco.png`).
 - O kit de UI tem as duas abas grudadas: o script separa `aba_sel`/`aba`.
 - Sombra é sempre desenhada pelo Claude (elipse), nunca a do Gemini.
 
