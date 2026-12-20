@@ -255,7 +255,7 @@ const NPCS := {
 		"linha": "tras", "condicoes": {}, "loja": true,
 	},
 	"torin": {
-		"nome": "Torin", "titulo": "arqueiro silencioso", "arquetipo": "arqueiro",
+		"nome": "Torin", "titulo": "arqueira silenciosa", "arquetipo": "arqueiro",
 		"sprite": "personagens/npc_arqueiro.png",
 		"base": {"hp": 58, "atq": 11, "def": 3, "mag": 0, "defm": 3, "vel": 13},
 		"linha": "tras",

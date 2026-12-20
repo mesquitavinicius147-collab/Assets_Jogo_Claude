@@ -117,9 +117,10 @@ Ferramenta principal: `ferramentas/arte/extrair_gemini.py`
 - Personagens e monstros: **4 direções** (frente, esquerda, direita,
   costas). Coluna 2 = esquerda, coluna 3 = direita, coluna 4 = costas.
 - Ordem dos personagens na folha: jogador, soldado (Bren), maga (Sera),
-  curandeira (Lia), arqueiro (Torin), mercador (Oren), ferreiro, aldeão.
-  Atenção: o arqueiro saiu com aparência feminina; o nome Torin é
-  masculino — confirmar com Samuel antes de usar.
+  curandeira (Lia), arqueira (Torin), mercador (Oren), ferreiro, aldeão.
+  Torin é MULHER (elfa arqueira), decisão do Samuel: o nome fica, sempre
+  tratar no feminino ("a arqueira Torin"). Os identificadores internos
+  `arqueiro`/`npc_arqueiro` continuam como estão.
 - Ordem dos monstros: rato, slime verde, slime azul, morcego, goblin,
   aranha, lobo, esqueleto, mago sombrio, dragão filhote.
 
