@@ -10,6 +10,18 @@ ART STYLE
 ================================================================
 2D pixel art objects for a top-down 16-bit SNES JRPG, in 3/4 view:
 we see the top of each object and its front side, facing the viewer.
+
+ORIENTATION — VERY IMPORTANT
+Every object faces STRAIGHT FORWARD, perfectly square to the viewer.
+The front side is a flat rectangle parallel to the bottom edge of the
+image: its bottom edge is a perfectly HORIZONTAL line, and its left and
+right edges are perfectly VERTICAL lines. The top of the object is seen
+from above, straight behind the front side.
+NEVER rotate an object. NEVER show it at an angle or turned to the side.
+NEVER show a corner of the object pointing toward the viewer.
+WRONG: a chest seen from the corner, with two sides visible.
+RIGHT: a chest seen from the front, with only the front side and the lid
+visible, perfectly symmetrical left and right.
 Cozy medieval fantasy village style.
 Thick dark outline, saturated colors, 2 to 3 shading tones per color.
 Warm browns for wood, cool greys for stone and iron, lush greens.
@@ -33,7 +45,7 @@ NO text. NO letters or numbers anywhere, not on signs, books or labels.
 NO frames, NO borders, NO boxes behind objects, NO watermark, NO UI.
 NO characters, NO animals.
 
-Output as PNG. Use a SQUARE image (1:1).
+Output as a PNG file, never JPEG. Use a SQUARE image (1:1).
 
 PIXEL RESOLUTION: use the same pixel block size as an 88 pixel tall
 character sprite. Every block is the same size in the whole image.
@@ -127,10 +139,15 @@ ROW 7 — LIGHT AND DECORATION
 8. a deer antler trophy mounted on a wooden plaque
 
 ROW 8 — STORAGE AND CHESTS
-1. a closed wooden chest with iron bands
-2. the same wooden chest, open and empty
-3. a closed gold-trimmed treasure chest
-4. the same treasure chest, open, with gold coins inside
+All four chests are seen straight from the front, perfectly symmetrical,
+the front panel flat and facing the viewer, the lid on top, the lock in
+the exact center of the front. Same size and same position for all four.
+1. a closed wooden chest with iron bands, seen straight from the front
+2. the same wooden chest, open and empty, seen straight from the front,
+   the lid raised straight up behind it
+3. a closed gold-trimmed treasure chest, seen straight from the front
+4. the same treasure chest, open, with gold coins inside, seen straight
+   from the front, the lid raised straight up behind it
 5. a tied burlap sack
 6. a stack of three wooden crates
 7. a wooden rack holding three barrels on their sides
@@ -141,6 +158,8 @@ FINAL CHECK BEFORE YOU OUTPUT
 ================================================================
 - 8 columns by 8 rows = 64 cells, each with exactly one object.
 - Objects follow the listed order, left to right, top to bottom.
+- Every object faces straight forward. No object is rotated or diagonal.
+- The four chests are symmetrical, seen exactly from the front.
 - Nothing stands on a floor or on grass. No shadows.
 - No pink or magenta on any object.
 - Background is flat magenta everywhere.

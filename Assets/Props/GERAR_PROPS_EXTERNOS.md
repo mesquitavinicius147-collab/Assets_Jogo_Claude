@@ -85,20 +85,36 @@ Each one is the tree directly above it after being chopped down with an
 axe: ONLY the bottom of its own trunk is left.
 
 SIZE — THE MOST IMPORTANT RULE OF THIS ROW
-- The stump is EXACTLY as wide as the trunk of the tree above it, at the
-  base of that trunk. Not wider. Measure it: the left and right edges of
-  the stump line up vertically with the left and right edges of the
-  trunk directly above.
-- The stump is SHORT: about the height of the visible trunk part of the
-  tree above (from the ground to where the leaves start), or less.
+Stumps are SMALL. Each stump is EXACTLY as wide as the trunk of the tree
+above it, at the base of that trunk. Its left and right edges line up
+vertically with the left and right edges of that trunk.
+
+Exact size of each stump, measured against the height of the tree
+directly above it (the tree fills its cell, so this is also the size
+inside the cell). Example: if the oak is 100 pixels tall, its stump is
+19 pixels wide and 14 pixels tall.
+
+| column | tree          | stump WIDTH        | stump HEIGHT       |
+|--------|---------------|--------------------|--------------------|
+| 1      | oak           | 19% of tree height | 14% of tree height |
+| 2      | pine          | 18% of tree height | 12% of tree height |
+| 3      | birch         | 12% of tree height |  9% of tree height |
+| 4      | apple tree    | 19% of tree height | 13% of tree height |
+| 5      | dead tree     | 33% of tree height | 26% of tree height |
+| 6      | willow        | 23% of tree height | 16% of tree height |
+| 7      | sapling       | 27% of tree height | 25% of tree height |
+| 8      | autumn tree   | 19% of tree height | 14% of tree height |
+
+So in every cell of row 2, about 80% of the width and 85% of the height
+stay EMPTY magenta. The stump sits at the bottom center of its cell,
+exactly below the trunk of the tree above.
 - The roots are the same small roots the tree above already shows at its
   base, no bigger.
-- A thin trunk gives a thin stump. The birch, the dead tree and the
-  sapling have thin trunks, so their stumps are thin.
-- NEVER enlarge a stump to fill the cell. Most of the cell stays empty
-  magenta. Use the same pixel block size as the tree above.
-WRONG: a big fat log stump much wider than the trunk of its tree.
-RIGHT: the bottom of the same trunk, cut flat, same width.
+- NEVER enlarge a stump to fill the cell. Use the same pixel block size as
+  the tree above.
+WRONG: a big fat log stump that fills the cell, much wider than the
+trunk of its tree.
+RIGHT: a small stump, the bottom of the same trunk, cut flat, same width.
 
 The cut top is flat and shows pale wood with growth rings.
 NO leaves and NO branches, except the sapling stub.
@@ -202,7 +218,8 @@ FINAL CHECK BEFORE YOU OUTPUT
 ================================================================
 - 8 columns by 10 rows = 80 cells, each with exactly one object.
 - Each stump in row 2 matches the tree directly above it and is EXACTLY
-  as wide as that tree's trunk, never wider.
+  as wide as that tree's trunk, never wider, following the size table
+  (most of each stump cell is empty magenta).
 - Each mined rock in row 3 is the same rock as its left neighbor, only
   without the ore.
 - Objects follow the listed order, left to right, top to bottom.

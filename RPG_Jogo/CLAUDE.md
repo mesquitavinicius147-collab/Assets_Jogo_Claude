@@ -75,7 +75,7 @@ Mapa folha → prompt:
 | Items/SPRITES ITENS.jpeg | GERAR_SPRITES_ITENS.md |
 | Tilesets/TILESET MAPA.jpeg | GERAR_TILESET.md |
 | Tilesets/TILESETS CASAS.jpeg | GERAR_CASAS.md |
-| Props/PROPS INTERNOS.jpeg | GERAR_MOVEIS.md |
+| Props/PROPS INTERNOS.jpeg | GERAR_PROPS_INTERNOS.md |
 | Props/PROPS EXTERNOS.jpeg | GERAR_PROPS_EXTERNOS.md |
 | UI - HUD/UI KIT.jpeg | GERAR_UI_KIT.md |
 | UI - HUD/UI ICONES.jpeg | GERAR_UI_ICONES.md |
