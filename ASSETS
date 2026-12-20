@@ -1,0 +1,59 @@
+Assets_Jogo_Claude/
+│
+├── Sprites/
+│   ├── Characters/
+│   ├── NPCs/
+│   ├── Enemies/
+│   ├── Bosses/
+│   └── Animals/
+│
+├── Tilesets/
+│   ├── Terrain/
+│   ├── Dungeon/
+│   ├── Buildings/
+│   ├── Interiors/
+│   └── Nature/
+│
+├── Environment/
+│   ├── Props/
+│   ├── Furniture/
+│   ├── Vegetation/
+│   └── Decorations/
+│
+├── Items/
+│   ├── Weapons/
+│   ├── Armor/
+│   ├── Consumables/
+│   └── Quest_Items/
+│
+├── Animations/
+│   ├── Characters/
+│   ├── Enemies/
+│   └── Objects/
+│
+├── VFX/
+│   ├── Magic/
+│   ├── Combat/
+│   ├── Particles/
+│   └── Explosions/
+│
+├── UI/
+│   ├── Icons/
+│   ├── Menus/
+│   ├── HUD/
+│   └── Windows/
+│
+├── Portraits/
+│   ├── Characters/
+│   ├── NPCs/
+│   └── Enemies/
+│
+├── Backgrounds/
+│   ├── Battle/
+│   ├── Locations/
+│   └── Parallax/
+│
+└── Audio/
+    ├── BGM/
+    ├── SFX/
+    └── Ambience/
