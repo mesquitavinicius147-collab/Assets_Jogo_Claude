@@ -77,6 +77,7 @@ Mapa folha → prompt:
 | Tilesets/TILESETS CASAS 1.jpeg | GERAR_CASAS.md |
 | Tilesets/TILESETS CASAS 2.jpeg | GERAR_CASAS_2.md |
 | Tilesets/TILESETS CASAS 3.jpeg | GERAR_CASAS_3.md |
+| Tilesets/ENTRADA CAVERNA.jpeg | GERAR_ENTRADA_CAVERNA.md |
 | Props/PROPS INTERNOS.jpeg | GERAR_PROPS_INTERNOS.md |
 | Props/PROPS EXTERNOS.jpeg | GERAR_PROPS_EXTERNOS.md |
 | UI - HUD/UI KIT.jpeg | GERAR_UI_KIT.md |
@@ -216,9 +217,22 @@ Próximos passos:
      `casa_forja`, `casa_pesca`, `casa_igreja`, mais `barco_remo` e 32
      peças novas (horta, fazenda, forja, pesca, igreja). Nenhuma delas
      está usada em mapa ainda: falta letra na `LEGENDA` / cena de objeto.
-   - FALTA ARTE: entrada de caverna (arco de pedra no penhasco com
-     tochas). Hoje só existem `penhasco`, `parede_caverna` e
-     `escada_desce`. Entra numa folha nova do Gemini.
+   - A folha de entrada de caverna JÁ FOI GERADA (21/dez/2026):
+     `Assets/Tilesets/ENTRADA CAVERNA.jpeg` + `GERAR_ENTRADA_CAVERNA.md`.
+     Ainda NÃO foi recortada nem processada para o jogo. Conteúdo:
+     3 entradas em 3/4 (caverna natural com arco de pedra e 2 tochas,
+     mina com escoras de madeira e placa em branco, masmorra com arco
+     ogival e 2 braseiros de chama azul) e 16 peças em 8 colunas x 2
+     linhas. Linha 1 (objetos soltos): pedregulho, monte de pedras,
+     placa de madeira, tocha de chão, braseiro, carrinho de minério,
+     picareta com pá e caixote, escada de mão. Linha 2: parede cinza
+     com tocha (tile), parede marrom com tocha (tile), escuridão
+     (tile de chão), parede com veio de OURO (tile), parede com veio
+     de FERRO (tile), estalagmites (objeto), estalactites no topo
+     (tile), cristais azuis (objeto).
+     Observação: a folha chegou pelo aplicativo já reduzida para
+     2576x1449 (o original do Gemini é 2688x1512). Se a qualidade do
+     recorte sofrer, pedir o arquivo original ao Samuel.
 1. Cadastrar em `dados.gd` os itens novos que já têm ícone (96 em
    `itens/`): nome, descrição, preço, atributos, drops de monstro.
 2. Usar a tela de título (`combate/titulo.png`) e o mapa do reino
