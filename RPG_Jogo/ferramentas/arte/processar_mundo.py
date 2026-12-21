@@ -320,6 +320,13 @@ COM_SOMBRA = {"barril", "caixote", "poco", "toco", "fardo_feno", "saco_graos",
 LADRILHOS = {"canteiro": True, "vitral": False}   # valor = costura sem emenda
 
 
+# As folhas 2 e 3 vieram desenhadas maior que a folha 1: a porta sai com
+# quase o dobro da altura do personagem. Estes fatores põem as seis casas
+# na mesma escala — porta de uma casa comum = altura do jogador.
+ESCALA_FACHADA = {"casa_fazenda_fachada": 0.55, "casa_forja_fachada": 0.55,
+                  "casa_pesca_fachada": 0.55, "casa_igreja_fachada": 0.62}
+
+
 def _predios(rgba, nomes, area_min=25000):
     """Recorta os desenhos grandes da METADE DE CIMA da folha, da esquerda
     para a direita, e devolve onde eles terminam (início das decorações)."""
@@ -339,7 +346,8 @@ def _predios(rgba, nomes, area_min=25000):
             objeto(lim, ALT_DECOR[nome], nome=nome,
                    sombra_rx=0.3 if nome in COM_SOMBRA else 0.0)
         else:
-            salvar(lim, "mapa/%s.png" % nome)
+            f = ESCALA_FACHADA.get(nome)
+            salvar(escalar(lim, f) if f else lim, "mapa/%s.png" % nome)
         fundo = max(fundo, y + hh)
     return fundo
 
