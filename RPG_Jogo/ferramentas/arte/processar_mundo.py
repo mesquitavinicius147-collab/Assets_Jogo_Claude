@@ -292,7 +292,7 @@ DECOR = [["cerca_h", "cerca_v", "cerca_quina", "portao", "poste_lampiao", "banco
 
 
 def casas():
-    rgba = tirar_magenta(folha("Tilesets/TILESETS CASAS.jpeg"))
+    rgba = tirar_magenta(folha("Tilesets/TILESETS CASAS 1.jpeg"))
     h, w = rgba.shape[:2]
     a = (rgba[..., 3] > 60).astype(np.uint8)
     n, rot, est, _ = cv2.connectedComponentsWithStats(a, 8)

@@ -74,7 +74,9 @@ Mapa folha → prompt:
 | Sprites/SPRITES MONSTROS.jpeg | GERAR_SPRITES_MONSTROS.md |
 | Items/SPRITES ITENS.jpeg | GERAR_SPRITES_ITENS.md |
 | Tilesets/TILESET MAPA.jpeg | GERAR_TILESET.md |
-| Tilesets/TILESETS CASAS.jpeg | GERAR_CASAS.md |
+| Tilesets/TILESETS CASAS 1.jpeg | GERAR_CASAS.md |
+| Tilesets/TILESETS CASAS 2.jpeg | GERAR_CASAS_2.md |
+| Tilesets/TILESETS CASAS 3.jpeg | GERAR_CASAS_3.md |
 | Props/PROPS INTERNOS.jpeg | GERAR_PROPS_INTERNOS.md |
 | Props/PROPS EXTERNOS.jpeg | GERAR_PROPS_EXTERNOS.md |
 | UI - HUD/UI KIT.jpeg | GERAR_UI_KIT.md |
@@ -209,6 +211,12 @@ Próximos passos:
    - As folhas novas de `Assets/Props/` (baús retos; tocos e rochas
      mineradas) já estão no repositório mas ainda NÃO foram reprocessadas
      para o jogo: rodar `processar_mundo.py` nessa tarefa.
+   - `TILESETS CASAS 2/3.jpeg` (dez/2026) também estão no repositório e
+     ainda NÃO foram recortadas: 4 fachadas novas (fazenda, ferreiro com
+     forja aberta, cabana de pesca com barco, igreja) e 32 peças novas
+     (horta com 7 legumes + canteiro arado, props de fazenda e forja,
+     props de pesca e de igreja). `processar_mundo.py` só conhece a
+     folha 1; precisa aprender as outras duas.
 1. Cadastrar em `dados.gd` os itens novos que já têm ícone (96 em
    `itens/`): nome, descrição, preço, atributos, drops de monstro.
 2. Usar a tela de título (`combate/titulo.png`) e o mapa do reino
