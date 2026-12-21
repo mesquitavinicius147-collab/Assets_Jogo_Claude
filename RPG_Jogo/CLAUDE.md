@@ -189,6 +189,26 @@ Feito:
 - Efeitos de clique, de abrir/fechar menu e de encontro com monstro.
 
 Próximos passos:
+0. **PRÓXIMA TAREFA (decidida em 20/dez/2026): mapas no editor do Godot.**
+   Hoje os mapas são texto (letras em `mapa.gd`, `MAPAS`) e o Claude monta
+   bloco por bloco. Decisão: o Samuel passa a DESENHAR os mapas no Godot
+   (TileMapLayer), e o Claude só liga e confere. O Gemini NÃO faz mapas
+   prontos (imagem não tem colisão nem objetos interativos); ele continua
+   fazendo só as peças. Plano:
+   - TileSet com todos os blocos de `mapa/` e a colisão definida em cada
+     um (água, parede, penhasco bloqueiam; grama, piso, calçamento não).
+   - Bordas suaves entre terrenos continuam automáticas (terrain/autotile
+     do Godot ou o sistema atual de `bordas_grade`).
+   - Árvore, rocha, baú, porta, cama, balcão, casa (fachada), NPC, ponto de
+     monstro e entrada/saída viram cenas (.tscn) que o Samuel arrasta
+     para o mapa e já funcionam sozinhas.
+   - Converter os 4 mapas atuais (mundo, esgoto, casa_jogador, casa_loja)
+     para o formato novo, sem perder nada que existe hoje.
+   - Escrever um guia curto em português para o Samuel: como pintar um
+     mapa novo, como colocar as peças, como testar.
+   - As folhas novas de `Assets/Props/` (baús retos; tocos e rochas
+     mineradas) já estão no repositório mas ainda NÃO foram reprocessadas
+     para o jogo: rodar `processar_mundo.py` nessa tarefa.
 1. Cadastrar em `dados.gd` os itens novos que já têm ícone (96 em
    `itens/`): nome, descrição, preço, atributos, drops de monstro.
 2. Usar a tela de título (`combate/titulo.png`) e o mapa do reino
