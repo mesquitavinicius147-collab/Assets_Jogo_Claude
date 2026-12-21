@@ -211,12 +211,14 @@ Próximos passos:
    - As folhas novas de `Assets/Props/` (baús retos; tocos e rochas
      mineradas) já estão no repositório mas ainda NÃO foram reprocessadas
      para o jogo: rodar `processar_mundo.py` nessa tarefa.
-   - `TILESETS CASAS 2/3.jpeg` (dez/2026) também estão no repositório e
-     ainda NÃO foram recortadas: 4 fachadas novas (fazenda, ferreiro com
-     forja aberta, cabana de pesca com barco, igreja) e 32 peças novas
-     (horta com 7 legumes + canteiro arado, props de fazenda e forja,
-     props de pesca e de igreja). `processar_mundo.py` só conhece a
-     folha 1; precisa aprender as outras duas.
+   - As folhas 2 e 3 de casas JÁ foram recortadas (21/dez/2026). O jogo
+     tem agora 6 fachadas: `casa_jogador`, `casa_loja`, `casa_fazenda`,
+     `casa_forja`, `casa_pesca`, `casa_igreja`, mais `barco_remo` e 32
+     peças novas (horta, fazenda, forja, pesca, igreja). Nenhuma delas
+     está usada em mapa ainda: falta letra na `LEGENDA` / cena de objeto.
+   - FALTA ARTE: entrada de caverna (arco de pedra no penhasco com
+     tochas). Hoje só existem `penhasco`, `parede_caverna` e
+     `escada_desce`. Entra numa folha nova do Gemini.
 1. Cadastrar em `dados.gd` os itens novos que já têm ícone (96 em
    `itens/`): nome, descrição, preço, atributos, drops de monstro.
 2. Usar a tela de título (`combate/titulo.png`) e o mapa do reino

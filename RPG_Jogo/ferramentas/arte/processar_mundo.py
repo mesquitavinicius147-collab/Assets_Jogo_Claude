@@ -291,37 +291,123 @@ DECOR = [["cerca_h", "cerca_v", "cerca_quina", "portao", "poste_lampiao", "banco
          ["barril", "caixote", "pote_barro", "pote_azul", "arbusto", "arbusto_flores", "toco", "tufo"]]
 
 
-def casas():
-    rgba = tirar_magenta(folha("Tilesets/TILESETS CASAS 1.jpeg"))
-    h, w = rgba.shape[:2]
+ALT_DECOR = {
+    # folha 1
+    "poste_lampiao": 64, "poco": 50, "placa": 36, "banco": 26, "barril": 26,
+    "caixote": 24, "pote_barro": 22, "pote_azul": 22, "arbusto": 22,
+    "arbusto_flores": 18, "toco": 22, "tufo": 14, "cerca_h": 26, "cerca_v": 34,
+    "cerca_quina": 28, "portao": 28,
+    # folha 2 — horta
+    "batatas": 24, "milho": 46, "alface": 22, "tomates": 42, "cebolas": 22,
+    "beterrabas": 22, "ervilhas": 44,
+    # folha 2 — fazenda e forja
+    "fardo_feno": 30, "saco_graos": 28, "ferramentas_horta": 40, "carvao_monte": 20,
+    "lingotes": 20, "fole": 24, "tempera": 24, "suporte_martelos": 34,
+    # folha 3 — pesca
+    "ancora": 30, "boia": 22, "remos": 34, "suporte_varas": 40, "covo": 26,
+    "varal_peixes": 38, "caixote_peixes": 26, "cesto_peixes": 26,
+    # folha 3 — igreja
+    "banco_igreja": 34, "altar": 36, "pulpito": 46, "pia_batismal": 34,
+    "castical": 52, "sino": 44, "orgao": 56,
+    # prédio solto da folha 3
+    "barco_remo": 60,
+}
+COM_SOMBRA = {"barril", "caixote", "poco", "toco", "fardo_feno", "saco_graos",
+              "carvao_monte", "lingotes", "tempera", "covo", "caixote_peixes",
+              "cesto_peixes", "altar", "pia_batismal", "orgao", "barco_remo",
+              "banco_igreja", "sino", "pulpito"}
+# peças que não são objeto em pé, e sim ladrilho de 64x64
+LADRILHOS = {"canteiro": True, "vitral": False}   # valor = costura sem emenda
+
+
+def _predios(rgba, nomes, area_min=25000):
+    """Recorta os desenhos grandes da METADE DE CIMA da folha, da esquerda
+    para a direita, e devolve onde eles terminam (início das decorações)."""
+    h = rgba.shape[0]
     a = (rgba[..., 3] > 60).astype(np.uint8)
-    n, rot, est, _ = cv2.connectedComponentsWithStats(a, 8)
-    ordem = sorted(range(1, n), key=lambda i: -est[i, cv2.CC_STAT_AREA])[:2]
-    ordem.sort(key=lambda i: est[i, cv2.CC_STAT_LEFT])
-    fundo_casas = 0
-    for nome, i in zip(("casa_jogador_fachada", "casa_loja_fachada"), ordem):
+    n, _, est, _ = cv2.connectedComponentsWithStats(a, 8)
+    alto = [i for i in range(1, n)
+            if est[i, cv2.CC_STAT_AREA] >= area_min and est[i, cv2.CC_STAT_TOP] < h * 0.55]
+    alto.sort(key=lambda i: est[i, cv2.CC_STAT_LEFT])
+    if len(alto) != len(nomes):
+        print("   ATENÇÃO: achei %d desenhos no topo, esperava %d" % (len(alto), len(nomes)))
+    fundo = 0
+    for nome, i in zip(nomes, alto):
         x, y, ww, hh = est[i, :4]
-        sub = rgba[y:y + hh, x:x + ww].copy()
-        lim = limpar(sub, 0.02)
-        salvar(lim, "mapa/%s.png" % nome)
-        fundo_casas = max(fundo_casas, y + hh)
-    # decorações: grade 8x2 abaixo das casas
-    baixo = rgba[fundo_casas + 4:]
-    cel = celulas(baixo, 8, 2)
-    alt = {"poste_lampiao": 64, "poco": 50, "placa": 36, "banco": 26, "barril": 26,
-           "caixote": 24, "pote_barro": 22, "pote_azul": 22, "arbusto": 22,
-           "arbusto_flores": 18, "toco": 22, "tufo": 14, "cerca_h": 26, "cerca_v": 34,
-           "cerca_quina": 28, "portao": 28}
-    for i, linha in enumerate(DECOR):
+        lim = limpar(rgba[y:y + hh, x:x + ww].copy(), 0.02)
+        if nome in ALT_DECOR:                     # objeto do mapa, não fachada
+            objeto(lim, ALT_DECOR[nome], nome=nome,
+                   sombra_rx=0.3 if nome in COM_SOMBRA else 0.0)
+        else:
+            salvar(lim, "mapa/%s.png" % nome)
+        fundo = max(fundo, y + hh)
+    return fundo
+
+
+def _ladrilho(cel, nome):
+    """Peça de chão ou de parede: quadrado de 64x64."""
+    a = cel[..., 3] > 60
+    ys, xs = np.where(a)
+    c = cel[ys.min():ys.max() + 1, xs.min():xs.max() + 1]
+    t = escalar(c, tam=(T, T))
+    t[..., 3] = 255
+    if LADRILHOS.get(nome):
+        t = tornar_continuo(t)
+    salvar(t, "mapa/%s.png" % nome)
+
+
+def _decoracoes(rgba, topo, nomes):
+    """Grade 8 x N abaixo dos prédios."""
+    cel = celulas(rgba[topo + 4:], 8, len(nomes))
+    feitos = 0
+    for i, linha in enumerate(nomes):
         for j, nome in enumerate(linha):
+            if nome is None:
+                continue
+            if nome in LADRILHOS:
+                _ladrilho(cel[i][j], nome)
+                feitos += 1
+                continue
             c = limpar(cel[i][j])
             if c is None:
                 print("   vazio:", nome)
                 continue
-            objeto(c, alt[nome], nome=nome if nome != "toco" else "tronco",
-                   sombra_rx=0.3 if nome in ("barril", "caixote", "poco", "toco") else 0.0)
+            objeto(c, ALT_DECOR[nome], nome=nome if nome != "toco" else "tronco",
+                   sombra_rx=0.3 if nome in COM_SOMBRA else 0.0)
             if nome == "toco":
-                objeto(c, alt[nome], nome="toco")
+                objeto(c, ALT_DECOR[nome], nome="toco")
+            feitos += 1
+    return feitos
+
+
+def casas_folha(arquivo, predios, decor):
+    rgba = tirar_magenta(folha(arquivo))
+    topo = _predios(rgba, predios)
+    return _decoracoes(rgba, topo, decor)
+
+
+def casas():
+    """Folha 1: casa do jogador e loja."""
+    return casas_folha("Tilesets/TILESETS CASAS 1.jpeg",
+                       ("casa_jogador_fachada", "casa_loja_fachada"), DECOR)
+
+
+def casas2():
+    """Folha 2: fazenda e ferreiro, mais a horta e os props de forja."""
+    return casas_folha("Tilesets/TILESETS CASAS 2.jpeg",
+                       ("casa_fazenda_fachada", "casa_forja_fachada"), DECOR2)
+
+
+def casas3():
+    """Folha 3: cabana de pesca (com o barco solto no meio) e igreja."""
+    return casas_folha("Tilesets/TILESETS CASAS 3.jpeg",
+                       ("casa_pesca_fachada", "barco_remo", "casa_igreja_fachada"), DECOR3)
+
+
+DECOR2 = [["canteiro", "batatas", "milho", "alface", "tomates", "cebolas", "beterrabas", "ervilhas"],
+          ["fardo_feno", "saco_graos", "ferramentas_horta", "carvao_monte", "lingotes", "fole", "tempera", "suporte_martelos"]]
+DECOR3 = [["ancora", "boia", "remos", "suporte_varas", "covo", "varal_peixes", "caixote_peixes", "cesto_peixes"],
+          ["banco_igreja", "altar", "pulpito", "pia_batismal", "castical", "sino", "vitral", "orgao"]]
 
 
 # ================================================================ ITENS
@@ -581,7 +667,9 @@ if __name__ == "__main__":
     tocos(b1)
     b2 = props("Props/PROPS INTERNOS.jpeg", INTERNOS); print("internos:", len(b2))
     balcao(b2)
-    casas(); print("casas ok")
+    print("casas 1:", casas())
+    print("casas 2:", casas2())
+    print("casas 3:", casas3())
     print("itens:", itens())
     icones(); print("icones ok")
     print("kit:", len(kit()))
