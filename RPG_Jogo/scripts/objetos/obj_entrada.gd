@@ -6,9 +6,10 @@ extends Node2D
 @export_enum("entrada_caverna", "entrada_mina", "entrada_masmorra")
 var modelo: String = "entrada_caverna"
 @export var destino: String = ""
-@export_range(4.0, 12.0, 0.1) var largura_tiles: float = 6.0
-@export_range(2, 12) var blocos_largura: int = 5
-@export_range(2, 8) var blocos_altura: int = 3
+## 0 = tamanho natural da arte, em que a porta tem a altura do personagem.
+@export_range(0.0, 12.0, 0.1) var largura_tiles: float = 0.0
+@export_range(1, 12) var blocos_largura: int = 3
+@export_range(1, 8) var blocos_altura: int = 1
 
 
 func dados_do_objeto() -> Dictionary:

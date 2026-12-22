@@ -167,6 +167,14 @@ Personagens e monstros (`anim4d.gd`):
 - Fundo de batalha: dragão → covil; perto de 7+ árvores → floresta; mundo
   de dia → campo, de noite → campo à noite; esgoto → esgoto.
 
+### Regra de tamanho de portas (decisão do Samuel)
+
+**Toda entrada, porta, portal, boca de caverna, escada de acesso etc. tem o
+tamanho do personagem principal**: o vão por onde se passa tem a altura dele
+(cerca de 50 unidades, 100 px no arquivo 2x) e um pouco mais que a largura.
+Nunca porta enorme com personagem pequeno. Vale para arte nova, prompts do
+Gemini e fator de escala no recorte (`ESCALA_PORTA`).
+
 ## 8. Como trabalhar
 
 - **Uma conversa por tarefa.** Comece clonando este repositório, lendo
@@ -201,10 +209,17 @@ Feito:
   real. `mapa.gd` também roda no editor (não depender de autoload no desenho).
 
 Próximos passos:
-- Montanha/penhasco: usa a folha `Assets/Tilesets/PENHASCO.jpeg` (3x5,
-  prompt em `GERAR_PENHASCO.md`), recortada por `penhascos()` em
-  `processar_mundo.py` (peças `mapa/pen_*`). Os cantos internos da folha
-  ainda não são usados.
+- Montanha (modelo pedido pelo Samuel): tem de parecer NATURAL, nunca muro
+  reto. `scripts/montanha.gd` pega o contorno dos blocos `#`, arredonda e
+  entorta a linha e assenta a montanha pedra por pedra (crista, paredão de
+  uns 3 blocos com dobras de luz e sombra, pedras caídas e capim no pé).
+  As pedras saem de `Assets/Tilesets/PENHASCO.jpeg` (`penhascos()` gera
+  `mapa/monte_pedras_atlas.png` e `scripts/montanha_pedras.gd`), no tom do
+  arco. TODAS as pedras têm a MESMA cor (nada de pedra clara e escura
+  misturadas; o sombreado dentro de cada pedra fica). Perto das entradas o
+  pé fica reto. A entrada é só o arco (`arco()`).
+- Luzes dos mapas: ver `MAPA.md` (luz de fogo com chama animada em
+  `scripts/luz_fogo.gd`).
 0. **FEITO em 22/dez/2026: mapas no editor do Godot (primeira etapa).**
    O desenho dos mapas saiu do código. Como funciona agora:
    - `scripts/mapa.gd` ficou só com as REGRAS (colisão, coleta, porta, dia e

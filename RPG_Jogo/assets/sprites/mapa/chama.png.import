@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://mck3pv5fdsx2"
-path="res://.godot/imported/pen_alto_m.png-58a9be2e5b2aa2f0af10cc5aaf21c590.ctex"
+uid="uid://coa3qd55x1ya5"
+path="res://.godot/imported/chama.png-efb13594124e5c4caf9576e1afbb57cf.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/mapa/pen_alto_m.png"
-dest_files=["res://.godot/imported/pen_alto_m.png-58a9be2e5b2aa2f0af10cc5aaf21c590.ctex"]
+source_file="res://assets/sprites/mapa/chama.png"
+dest_files=["res://.godot/imported/chama.png-efb13594124e5c4caf9576e1afbb57cf.ctex"]
 
 [params]
 

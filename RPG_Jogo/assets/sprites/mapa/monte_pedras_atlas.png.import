@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cgijm4kddmdhg"
-path="res://.godot/imported/pen_topo_n_m.png-9b66673258e3858c4eeb03f203dde60a.ctex"
+uid="uid://bx8s3e846no0e"
+path="res://.godot/imported/monte_pedras_atlas.png-441237673bfc6e246c4cd7c78b500ebe.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/mapa/pen_topo_n_m.png"
-dest_files=["res://.godot/imported/pen_topo_n_m.png-9b66673258e3858c4eeb03f203dde60a.ctex"]
+source_file="res://assets/sprites/mapa/monte_pedras_atlas.png"
+dest_files=["res://.godot/imported/monte_pedras_atlas.png-441237673bfc6e246c4cd7c78b500ebe.ctex"]
 
 [params]
 

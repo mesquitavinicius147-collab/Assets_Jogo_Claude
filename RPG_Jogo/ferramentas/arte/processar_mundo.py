@@ -160,46 +160,166 @@ def bordas(tl):
 
 
 # ================================================================ MONTANHA
+# O ARCO da entrada, sem o morro em volta (coordenadas do desenho recortado)
+ARCO = [(202, 590), (202, 345), (212, 345), (212, 283), (240, 235), (285, 198),
+        (345, 177), (435, 177), (495, 198), (543, 235), (570, 283), (575, 345),
+        (580, 345), (580, 590)]
+CONTORNO = (36, 33, 44)
+
+
+def _entrada_recortada():
+    rgba = tirar_magenta(folha("Tilesets/ENTRADA CAVERNA.jpeg"))
+    n, _, est, _ = cv2.connectedComponentsWithStats((rgba[..., 3] > 60).astype(np.uint8), 8)
+    alto = [i for i in range(1, n) if est[i, cv2.CC_STAT_AREA] >= 25000
+            and est[i, cv2.CC_STAT_TOP] < rgba.shape[0] * 0.55]
+    i = min(alto, key=lambda i: est[i, cv2.CC_STAT_LEFT])
+    x, y, w, h = est[i, :4]
+    return limpar(rgba[y:y + h, x:x + w].copy(), 0.02)
+
+
+def _cor_do_arco(rgba):
+    """Leva o tom das pedras da folha para o mesmo tom das pedras do arco
+    (média e contraste em Lab). Magenta já deve ter saído."""
+    ent = _entrada_recortada()
+
+    def lab(img):
+        return cv2.cvtColor(img[..., :3], cv2.COLOR_RGB2LAB).astype(np.float32)
+
+    def pedra(img):          # só pedra: sem contorno escuro e sem o brilho da tocha
+        r, g, b = [img[..., i].astype(np.int16) for i in range(3)]
+        return (img[..., 3] > 200) & (r + g + b > 170) & (r - b < 30) & (g - r < 15)
+
+    de, para = lab(rgba), lab(ent)
+    md, mp = de[pedra(rgba)], para[pedra(ent)]
+    novo = (de - md.mean(0)) * np.clip(mp.std(0) / (md.std(0) + 1e-3), 0.8, 1.2) + mp.mean(0)
+    out = rgba.copy()
+    out[..., :3] = cv2.cvtColor(np.clip(novo, 0, 255).astype(np.uint8), cv2.COLOR_LAB2RGB)
+    return out
+
+
 def penhascos(tl=None):
-    """Montanha a partir da folha PENHASCO (3 colunas x 5 linhas).
-    Sufixos: e = beirada esquerda, m = meio, d = direita, s = coluna solta."""
-    rgba = tirar_magenta(folha("Tilesets/PENHASCO.jpeg"))
-    colunas = [(21, 555), (597, 1131), (1173, 1707)]
+    """Recorta da folha PENHASCO cada PEDRA solta, no tom do arco, e monta o
+    atlas que o scripts/montanha.gd usa para assentar a montanha pedra a pedra."""
+    rgba = _cor_do_arco(tirar_magenta(folha("Tilesets/PENHASCO.jpeg")))
+    lado = rgba.shape[1]
+    passo, tam = lado * 324.6 / 1932, lado * 309 / 1932
 
-    def peca(c, y0, y1, alt=T):
-        x0, x1 = colunas[c]
-        p = cv2.resize(rgba[y0:y1, x0 + 3:x1 - 3], (T, alt), interpolation=cv2.INTER_AREA)
-        return p.copy()
+    def pedras(lin, col, de=0.0, ate=1.0):
+        c = rgba[int(lin * passo + de * tam):int(lin * passo + ate * tam),
+                 int(col * passo):int(col * passo + tam)]
+        g = cv2.cvtColor(c[..., :3], cv2.COLOR_RGB2GRAY)
+        mk = ((g > 80) & (c[..., 3] > 200)).astype(np.uint8)
+        mk = cv2.morphologyEx(mk, cv2.MORPH_OPEN, np.ones((5, 5), np.uint8))
+        n, lab, st, _ = cv2.connectedComponentsWithStats(mk, connectivity=4)
+        out = []
+        for i in range(1, n):
+            x, y, w, h, area = st[i]
+            if area < 1200 or w < 38 or w > tam * .45 or h > tam * .4 or h > w * 1.9 \
+                    or area / (w * h) < .65:
+                continue
+            if x < 2 or y < 2 or x + w > c.shape[1] - 2 or y + h > c.shape[0] - 2:
+                continue
+            f = cv2.dilate((lab == i).astype(np.uint8), np.ones((9, 9), np.uint8))
+            q = c.copy()
+            q[..., 3] = np.where(f > 0, c[..., 3], 0)
+            ys, xs = np.where(q[..., 3] > 0)
+            q = q[ys.min():ys.max() + 1, xs.min():xs.max() + 1]
+            out.append(cv2.resize(q, None, fx=0.5, fy=0.5, interpolation=cv2.INTER_NEAREST))
+        return out
 
-    def continuo_h(p):          # o meio repete de lado sem emenda
-        n = 10
-        a = p.astype(np.float32)
-        peso = np.linspace(0.5, 0, n)[None, :, None]
-        e, d = a[:, :n].copy(), a[:, -n:][:, ::-1].copy()
-        a[:, :n] = e * (1 - peso) + d * peso
-        a[:, -n:] = (d * (1 - peso) + e * peso)[:, ::-1]
-        return a.astype(np.uint8)
+    grupos = {
+        "topo": pedras(2, 0, 0, .55) + pedras(2, 1, 0, .55) + pedras(0, 0, 0, .6) + pedras(0, 1, 0, .6),
+        "face": pedras(3, 0) + pedras(3, 1),
+        "solta": pedras(5, 5) + pedras(4, 0, .6, 1) + pedras(4, 2, .7, 1) + pedras(4, 3, .7, 1),
+    }
+    # UMA cor só para todas: iguala o tom médio de cada pedra (o sombreado
+    # dentro dela fica como está)
+    def media(img):
+        lab = cv2.cvtColor(img[..., :3], cv2.COLOR_RGB2LAB).astype(np.float32)
+        corpo = (img[..., 3] > 200) & (lab[..., 0] > 80)     # sem o contorno
+        return lab, lab[corpo].mean(0)
 
-    def grupo(nome, pecas):
-        e, m, d = pecas
-        m = tornar_continuo_corte(m) if nome == "topo" else continuo_h(m)
-        solta = np.hstack([e[:, :T // 2], d[:, T // 2:]])
-        for suf, img in zip("emds", (e, m, d, solta)):
-            salvar(img, "mapa/pen_%s_%s.png" % (nome, suf))
+    alvo = np.median([media(i)[1] for l in grupos.values() for i in l], axis=0)
+    for lista in grupos.values():
+        for img in lista:
+            lab, m = media(img)
+            corpo = lab[..., 0] > 80
+            lab[corpo] += alvo - m
+            img[..., :3] = cv2.cvtColor(np.clip(lab, 0, 255).astype(np.uint8), cv2.COLOR_LAB2RGB)
+    atlas = Image.new("RGBA", (512, 512))
+    x = y = alto = 0
+    regioes = {}
+    for nome, lista in grupos.items():
+        regioes[nome] = []
+        for img in lista:
+            h, w = img.shape[:2]
+            if x + w > 512:
+                x, y, alto = 0, y + alto + 2, 0
+            atlas.alpha_composite(Image.fromarray(img), (x, y))
+            regioes[nome].append((x, y, w, h))
+            x, alto = x + w + 2, max(alto, h)
+    salvar(np.array(atlas.crop((0, 0, 512, y + alto))), "mapa/monte_pedras_atlas.png")
+    with open(os.path.join(os.path.dirname(__file__), "../../scripts/montanha_pedras.gd"), "w") as f:
+        f.write("extends RefCounted\n## GERADO por processar_mundo.py (penhascos). Não editar.\n")
+        for nome, lista in regioes.items():
+            f.write("const %s := [%s]\n" % (nome.upper(),
+                    ", ".join("Rect2(%d, %d, %d, %d)" % r for r in lista)))
+    print({k: len(v) for k, v in regioes.items()})
 
-    grupo("topo_n", [peca(c, 0, 416) for c in range(3)])       # beirada de trás
-    grupo("topo", [peca(c, 464, 840) for c in range(3)])       # miolo do topo
-    paredes = []
-    for c in range(3):   # o paredão inteiro (linhas 3 e 4), sem o chão do pé
-        inteiro = np.vstack([peca(c, 924, 1381, 100), peca(c, 1429, 1748, 70)])
-        paredes.append(cv2.resize(inteiro, (T, 2 * T), interpolation=cv2.INTER_AREA))
-    grupo("alto", [p[:T].copy() for p in paredes])
-    grupo("base", [p[T:].copy() for p in paredes])
-    grupo("baixo", [cv2.resize(p, (T, T), interpolation=cv2.INTER_AREA) for p in paredes])
-    s = np.zeros((T, T, 4), np.uint8)      # sombra do paredão no chão
-    s[..., :3] = (14, 10, 20)
-    s[..., 3] = np.clip(80 - np.arange(T) * 4, 0, 255)[:, None]
-    salvar(s, "mapa/sombra_penhasco.png")
+
+def chama():
+    """Folha da chama animada: 8 quadros de 14 x 22 (arte 2x), em laço."""
+    W, H, N = 14, 22, 8
+    cores = [(214, 58, 40), (255, 128, 24), (255, 204, 56), (255, 244, 170)]
+    folha_ = np.zeros((H, W * N, 4), np.uint8)
+    for f in range(N):
+        fase = 2 * np.pi * f / N
+        # camadas de fora para dentro: (largura, altura, cor)
+        for (larg, alto), cor in zip(((6.4, 21), (5.0, 16), (3.4, 11), (1.8, 6)), cores):
+            topo = alto + 1.6 * np.sin(fase * 2 + larg)
+            for y in range(H):
+                t = (H - 1 - y) / topo                # 0 na base, 1 na ponta
+                if t > 1:
+                    continue
+                meia = larg * (np.sin(np.pi * (0.18 + 0.82 * t)) ** 0.9) * (1 - 0.25 * t)
+                meio = W / 2 - 0.5 + 2.4 * t * t * np.sin(fase + t * 4.0)
+                for x in range(W):
+                    if abs(x - meio) <= meia:
+                        folha_[y, f * W + x] = (*cor, 255)
+        # faísca que sobe e some
+        fx, fy = int(W / 2 + 4 * np.sin(fase * 3)), int(7 - f * 0.9)
+        if 0 <= fy < H and f % 3 != 2:
+            folha_[fy, f * W + fx] = (*cores[2], 255)
+    salvar(folha_, "mapa/chama.png")
+
+
+def arco():
+    """A entrada da caverna: só o arco de pedra, do tamanho do personagem,
+    para embutir no paredão. Duas tochas pequenas do lado."""
+    ent = _entrada_recortada()
+    m = np.zeros(ent.shape[:2], np.uint8)
+    cv2.fillPoly(m, [np.array(ARCO, np.int32)], 255)
+    a = ent.copy()
+    a[..., 3] = np.minimum(a[..., 3], m)
+    ys, xs = np.where(a[..., 3] > 0)
+    a = escalar(a[ys.min():ys.max() + 1, xs.min():xs.max() + 1], ESCALA_PORTA)
+    tocha = np.array(Image.open(os.path.join(os.path.dirname(__file__),
+                     "../../assets/sprites/mapa/tocha_parede.png")).convert("RGBA"))
+    ys, xs = np.where(tocha[..., 3] > 60)
+    tocha = tocha[ys.min():ys.max() + 1, xs.min():xs.max() + 1]
+    tocha = escalar(tocha, 46 / tocha.shape[0])
+    # a chama parada sai da arte: o jogo põe uma animada (scripts/luz_fogo.gd)
+    tocha = tocha.copy()
+    tocha[:19] = 0
+    r, g, b = [tocha[19:23, :, i].astype(np.int16) for i in range(3)]
+    tocha[19:23][(r > 170) & (g > 70) & (r - b > 60)] = 0
+    th, tw = tocha.shape[:2]
+    tela = np.zeros((a.shape[0], a.shape[1] + 2 * (tw + 4), 4), np.uint8)
+    colar(tela, a, tw + 4, 0)
+    for x in (0, tela.shape[1] - tw):
+        colar(tela, tocha, x, int(a.shape[0] * 0.35))
+    salvar(tela, "mapa/entrada_caverna.png")
+    print("   arco %dx%d" % (tela.shape[1], tela.shape[0]))
 
 
 # ================================================================ OBJETOS
@@ -475,7 +595,8 @@ DECOR3 = [["ancora", "boia", "remos", "suporte_varas", "covo", "varal_peixes", "
 # As entradas funcionam como as fachadas de casa: a imagem inteira vai por
 # cima do bloco, com a boca alinhada à passagem do mapa.
 ENTRADAS = ("entrada_caverna", "entrada_mina", "entrada_masmorra")
-ESCALA_ENTRADA = 0.50          # ~6 tiles de largura, pouco menor que uma casa
+# vão da porta = altura do personagem (~100 px no arquivo 2x). Ver CLAUDE.md.
+ESCALA_PORTA = 0.34
 
 DECOR_CAVERNA = [
     ["pedregulho_grande", "monte_pedras", "placa_vazia", "tocha_poste",
@@ -513,7 +634,7 @@ def caverna():
     for nome, i in zip(ENTRADAS, alto):
         x, y, ww, hh = est[i, :4]
         lim = limpar(rgba[y:y + hh, x:x + ww].copy(), 0.02)
-        salvar(escalar(lim, ESCALA_ENTRADA), "mapa/%s.png" % nome)
+        salvar(escalar(lim, ESCALA_PORTA), "mapa/%s.png" % nome)
         fundo = max(fundo, y + hh)
 
     cel = celulas(rgba[fundo + 4:], 8, 2)
@@ -543,6 +664,7 @@ def caverna():
             objeto(c, ALT_CAVERNA[nome], nome=nome,
                    sombra_rx=0.3 if nome in SOMBRA_CAVERNA else 0.0)
             feitos += 1
+    arco()          # a entrada da caverna vira só o arco, sem o morro
     return feitos
 
 

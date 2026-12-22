@@ -125,7 +125,11 @@ func _predio(sp: Sprite2D, nome: String, largura_tiles: float) -> void:
 	_figura(sp, nome)
 	if sp.texture == null:
 		return
+	var folga := 20.0
+	if largura_tiles <= 0.0:          # tamanho natural (arte 2x)
+		folga = 14.0
+		largura_tiles = sp.texture.get_width() / 64.0
 	var esc := largura_tiles * 32.0 / float(sp.texture.get_width())
 	sp.centered = false
 	sp.scale = Vector2(esc, esc)
-	sp.position = Vector2(-largura_tiles * 16.0, 20.0 - sp.texture.get_height() * esc)
+	sp.position = Vector2(-largura_tiles * 16.0, folga - sp.texture.get_height() * esc)

@@ -7,6 +7,7 @@ extends Node2D
 ##============================================================================
 
 const MapaMundo = preload("res://scripts/mapa.gd")
+const LuzFogo = preload("res://scripts/luz_fogo.gd")
 ## Em que mapa o jogo começa. Se existir res://mapas/<nome>.tscn, o jogo
 ## usa o mapa DESENHADO; se não existir, cai no mapa de texto antigo.
 const MAPA_INICIAL := "Vila1"
@@ -225,6 +226,7 @@ func _carregar_mapa(nome: String, primeira: bool = false) -> void:
 	for o in mapa.objetos_altos:
 		var dn := Node2D.new()
 		dn.add_child(_sprite_de(str(o["sprite"])))
+		LuzFogo.acender(dn, str(o["sprite"]))
 		dn.global_position = o["pos"]
 		dn.z_index = 4 + int(Vector2(o["pos"]).y / 16.0)
 		add_child(dn)
@@ -237,12 +239,16 @@ func _carregar_mapa(nome: String, primeira: bool = false) -> void:
 		sp.centered = false
 		# a casa cobre o bloco inteiro; a porta da imagem fica na porta do mapa
 		var esc: float = float(f["largura_tiles"]) * Dados.TAM_TILE / float(tex.get_width())
+		if float(f["largura_tiles"]) <= 0.0:
+			esc = 1.0       # entradas: já vêm no tamanho certo (porta = personagem)
 		sp.scale = Vector2(esc, esc)
 		var w: float = float(tex.get_width()) * esc
 		var h: float = float(tex.get_height()) * esc
 		var casa := Node2D.new()
-		casa.global_position = Vector2(float(f["porta_x"]) - w * 0.5, r.end.y - h + 4.0)
+		var folga := 4.0 if float(f["largura_tiles"]) > 0.0 else -2.0
+		casa.global_position = Vector2(float(f["porta_x"]) - w * 0.5, r.end.y - h + folga)
 		casa.add_child(sp)
+		LuzFogo.acender(casa, str(f["sprite"]), Vector2(w, h) * 0.5)
 		casa.z_index = 3 + int(r.end.y / 16.0)
 		add_child(casa)
 		decoracoes.append(casa)

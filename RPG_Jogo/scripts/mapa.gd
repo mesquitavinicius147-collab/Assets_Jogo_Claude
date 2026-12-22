@@ -293,6 +293,7 @@ func carregar_cena(caminho: String) -> void:
 	_zerar()
 
 	_ler_terreno(raiz, padrao)
+	_guardar_entradas(raiz)
 
 	# ---- peças arrastadas
 	var caixa := raiz.get_node_or_null("Objetos")
@@ -339,6 +340,7 @@ func desenhar_previa(raiz: Node) -> void:
 	var padrao := str(raiz.get("chao_padrao"))
 	_zerar()
 	_ler_terreno(raiz, padrao if padrao != "" else ".")
+	_guardar_entradas(raiz)
 	_montar_chao()
 	_montar_bordas()
 	_montar_extras()
@@ -406,7 +408,7 @@ func _ler_predio(tl: Vector2i, d: Dictionary) -> void:
 		portas_tile[tl] = destino
 	var tt := float(TAM)
 	_fachadas_cena.append({
-		"largura_tiles": float(d.get("largura_tiles", 7.0)),
+		"largura_tiles": float(d.get("largura_tiles", 7.0)),   # 0 = tamanho natural
 		"sprite": str(d["sprite"]),
 		"rect": Rect2(float(x0) * tt, float(y0) * tt, float(bl) * tt, float(ba) * tt),
 		"porta_x": (float(tl.x) + 0.5) * tt})
@@ -500,6 +502,8 @@ func _montar_chao() -> void:
 ## na vizinhança, procurando em anéis cada vez maiores.
 func _resolver_chao(x: int, y: int, padrao: String) -> String:
 	var ch: String = grade[y][x]
+	if ch == "#" and externo:      # o alto da montanha é grama
+		return CHAO_PADRAO
 	if PISO.has(ch):
 		return str(PISO[ch])
 	for raio in [1, 2, 3]:
@@ -656,20 +660,19 @@ func _chao_de(x: int, y: int, chao: String) -> String:
 	return chao
 
 
-## A montanha a céu aberto (peças da folha PENHASCO): as duas fileiras de
-## baixo são o paredão de frente; o resto é o topo, com beirada de pedras.
-func _montanha(x: int, y: int) -> String:
-	var esq := letra(x - 1, y) == "#"
-	var dir := letra(x + 1, y) == "#"
-	var lado := "m" if esq and dir else ("d" if esq else ("e" if dir else "s"))
-	var nome := "topo"
-	if letra(x, y + 1) != "#":
-		nome = "base" if letra(x, y - 1) == "#" else "baixo"
-	elif letra(x, y + 2) != "#":
-		nome = "alto"
-	elif letra(x, y - 1) != "#":
-		nome = "topo_n"
-	return "mapa/pen_%s_%s.png" % [nome, lado]
+## A montanha a céu aberto é desenhada por scripts/montanha.gd.
+const Montanha = preload("res://scripts/montanha.gd")
+var _entradas: Array = []       # posições das cavernas: o pé fica reto ali
+
+
+func _guardar_entradas(raiz: Node) -> void:
+	_entradas.clear()
+	var caixa := raiz.get_node_or_null("Objetos")
+	if caixa == null:
+		return
+	for no in caixa.get_children():
+		if no is Node2D and no.scene_file_path.ends_with("ObjEntrada.tscn"):
+			_entradas.append((no as Node2D).position)
 
 
 func _e_parede(ch: String) -> bool:
@@ -705,12 +708,12 @@ func _draw() -> void:
 					if esgoto:
 						spr = "mapa/esgoto_topo.png" if _e_parede(letra(x, y + 1)) else "mapa/parede_esgoto.png"
 					elif externo:
-						spr = _montanha(x, y)
+						spr = ""          # desenhada depois, por Montanha
 				elif ch == "J":
 					var e := letra(x - 1, y) == "J"
 					var d := letra(x + 1, y) == "J"
 					spr = "mapa/balcao.png" if (e and d) else ("mapa/balcao_esq.png" if d else "mapa/balcao_dir.png")
-				var tx := _tex(spr)
+				var tx: Texture2D = _tex(spr) if spr != "" else null
 				if tx != null and tx.get_height() <= 40:
 					_desenhar_no_tile(tx, p)
 			# primeiro todas as sombrinhas, depois todos os preenchimentos
@@ -718,7 +721,8 @@ func _draw() -> void:
 				draw_texture(_tex(str(b).replace("/borda_", "/filete_")), p)
 			for b in bordas_grade[y][x]:
 				draw_texture(_tex(str(b)), p)
-			if externo and ch != "#" and y > 0 and letra(x, y - 1) == "#":
-				draw_texture(_tex("mapa/sombra_penhasco.png"), p)
+	if externo:
+		Montanha.new().desenhar(self, grade,
+				largura, grade.size(), _entradas)
 	for e in _enfeites:
 		_desenhar_no_tile(_tex(str(e["sprite"])), Vector2(e["pos"]) - Vector2(t, t) * 0.5)
