@@ -151,11 +151,15 @@ def bordas(tl):
     for nome, arq in (("grama", "grama"), ("grama_escura", "grama_escura"),
                       ("terra", "terra"), ("pedra", "pedra"),
                       ("calcamento", "calcamento_musgo"),
-                      ("piso_loja", "piso_loja"), ("piso_esgoto", "piso_esgoto")):
+                      ("piso_loja", "piso_loja"), ("piso_esgoto", "piso_esgoto"),
+                      ("areia", "areia")):
         for lado, m in pecas.items():
             salvar(_peca(tl[arq], m), "mapa/borda_%s_%s.png" % (nome, lado))
-            salvar(_filete(tl[arq], m), "mapa/filete_%s_%s.png" % (nome, lado))
-            n += 2
+            n += 1
+            # a areia não tem sombrinha: ela se desmancha na água sem risco
+            if nome != "areia":
+                salvar(_filete(tl[arq], m), "mapa/filete_%s_%s.png" % (nome, lado))
+                n += 1
     return n
 
 
@@ -384,45 +388,57 @@ ALTURA = {
 }
 
 
-def _largura_tronco(img, de, ate):
-    """Largura do tronco: mediana, entre as alturas `de` e `ate` (fração a
-    partir do pé), do trecho opaco que passa pelo centro do tronco."""
-    a = img[..., 3] > 60
-    h, w = a.shape
-    # centro do tronco = coluna mais ocupada na faixa de baixo
-    faixa = a[int(h * (1 - ate)):int(h * (1 - de))]
-    cx = int(np.argmax(faixa.sum(0)))
-    larg = []
-    for linha in faixa:
-        if not linha[cx]:
-            continue
-        e = cx
-        while e > 0 and linha[e - 1]:
-            e -= 1
-        d = cx
-        while d < w - 1 and linha[d + 1]:
-            d += 1
-        larg.append(d - e + 1)
-    return float(np.median(larg)) if larg else float(w)
+def _corte_de_madeira(toco):
+    """Só o miolo claro (os anéis) do topo do toco que o Gemini desenhou."""
+    r, g, b, a = [toco[..., i].astype(np.int16) for i in range(4)]
+    claro = ((a > 200) & (r > 165) & (g > 115) & (r - b > 40)).astype(np.uint8)
+    claro[int(toco.shape[0] * 0.55):] = 0
+    n, rot, est, _ = cv2.connectedComponentsWithStats(claro, 8)
+    if n <= 1:
+        return None
+    i = 1 + int(np.argmax(est[1:, cv2.CC_STAT_AREA]))
+    x, y, w, h = est[i, :4]
+    return toco[y:y + h, x:x + w].copy()
+
+
+ALTURA_CORTE = 18      # px do arquivo, do chão até o corte (9 unidades)
 
 
 def tocos(brutos):
-    """O Gemini desenha os tocos grandes demais. Aqui cada toco é reduzido
-    até ficar exatamente da largura do tronco da sua árvore, na mesma
-    escala em que a árvore entra no jogo."""
+    """O toco é o PRÓPRIO pé da árvore, cortado, com o miolo de madeira do
+    toco do Gemini por cima. Assim o tronco que sobra tem exatamente a
+    largura e as raízes da árvore que estava ali."""
     for arv, toco in zip(EXTERNOS[0], EXTERNOS[1]):
         if arv not in brutos or toco not in brutos:
             continue
-        a, t = brutos[arv], brutos[toco]
-        tronco = _largura_tronco(a, 0.08, 0.20)       # acima das raízes
-        corpo = _largura_tronco(t, 0.55, 0.80)        # logo abaixo do corte
-        f_arv = ALTURA.get(arv, 32) * 2.0 / a.shape[0]
-        f = f_arv * tronco / max(corpo, 1.0)
-        o = escalar(t, f)
-        alt_u = o.shape[0] / 2.0
-        objeto(t, alt_u, nome=toco, sombra_rx=0.30)
-        print("   %-22s tronco %3.0f px  toco %3.0f px  -> %4.1f unidades de altura"
-              % (toco, tronco, corpo, alt_u))
+        a = brutos[arv]
+        inteira = escalar(a, ALTURA.get(arv, 32) * 2.0 / a.shape[0])
+        corte = min(ALTURA_CORTE, inteira.shape[0] // 3)
+        base = inteira[inteira.shape[0] - corte:].copy()
+        xs = np.where(base[0, :, 3] > 160)[0]
+        if len(xs) == 0:
+            continue
+        # o maior trecho contínuo da linha do corte é o tronco
+        trechos = np.split(xs, np.where(np.diff(xs) > 1)[0] + 1)
+        tr = max(trechos, key=len)
+        cx, larg = (tr[0] + tr[-1] + 1) / 2.0, len(tr)
+        alt = max(5, int(round(larg * 0.46)))
+        miolo = _corte_de_madeira(brutos[toco])
+        if miolo is None:          # toco cinza (árvore seca): miolo do carvalho
+            miolo = _corte_de_madeira(brutos["arvore_toco"])
+        topo = escalar(miolo, tam=(larg, alt))
+        sobra = alt // 2 + 1
+        img = np.zeros((corte + sobra, inteira.shape[1], 4), np.uint8)
+        colar(img, base, 0, sobra)
+        x0 = int(round(cx - larg / 2.0))
+        aro = np.zeros(img.shape[:2], np.uint8)
+        cv2.ellipse(aro, (int(cx), sobra), (larg // 2 + 1, alt // 2 + 1), 0, 0, 360, 255, -1)
+        img[aro > 0] = (52, 30, 26, 255)           # contorno do corte
+        colar(img, topo, x0, sobra - alt // 2)
+        raizes = max(np.ptp(np.where(row > 160)[0]) for row in base[..., 3] if (row > 160).any())
+        objeto(img, img.shape[0] / 2.0, nome=toco,
+               sombra_rx=0.55 * (raizes + 1) / img.shape[1])
+        print("   %-22s tronco %2d px de largura" % (toco, larg))
 
 
 def props(arquivo, nomes, padrao=32, linhas=8):

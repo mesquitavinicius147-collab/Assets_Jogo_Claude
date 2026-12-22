@@ -38,9 +38,7 @@ func _ready() -> void:
 
 ## Árvores não são todas iguais: cada tile sorteia (sempre igual) uma
 ## espécie. Todas dão madeira do mesmo jeito.
-const ARVORES := ["mapa/arvore.png", "mapa/arvore_pinheiro.png", "mapa/arvore.png",
-	"mapa/arvore_pinheiro.png", "mapa/arvore.png", "mapa/arvore_betula.png",
-	"mapa/arvore_pinheiro.png", "mapa/arvore_outono.png", "mapa/arvore.png",
+const ARVORES := ["mapa/arvore.png", "mapa/arvore_pinheiro.png",
 	"mapa/arvore_macieira.png"]
 
 func _sprite_base() -> String:
