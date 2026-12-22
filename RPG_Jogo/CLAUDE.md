@@ -191,7 +191,14 @@ Feito:
   combate e cura, 12 fundos de batalha, retratos com expressão no diálogo.
 - Efeitos de clique, de abrir/fechar menu e de encontro com monstro.
 
+- Acabamento do chão (22/dez/2026): bordas refeitas (preenchimento em
+  `borda_*`, sombrinha em `filete_*`, todas as sombrinhas desenhadas antes),
+  pedrinhas e terra sem emenda (`tornar_continuo_corte`), e transição entre
+  calçamento/terra e grama/grama escura.
+
 Próximos passos:
+- Montanha/penhasco: falta um conjunto com topo, face alta, laterais e
+  cantos (hoje o alto da montanha usa a textura de piso `pedra`).
 0. **FEITO em 22/dez/2026: mapas no editor do Godot (primeira etapa).**
    O desenho dos mapas saiu do código. Como funciona agora:
    - `scripts/mapa.gd` ficou só com as REGRAS (colisão, coleta, porta, dia e

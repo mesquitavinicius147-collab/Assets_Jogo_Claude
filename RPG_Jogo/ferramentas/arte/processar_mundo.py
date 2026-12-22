@@ -15,7 +15,7 @@ import numpy as np
 import cv2
 from PIL import Image
 from gemini_lib import (folha, tirar_magenta, tirar_preto, celulas, limpar, escalar,
-                        caber, colar, salvar, sombra, tornar_continuo, mascara_magenta)
+                        caber, colar, salvar, sombra, tornar_continuo, tornar_continuo_corte, mascara_magenta)
 
 T = 64
 rng = np.random.default_rng(23)
@@ -34,6 +34,8 @@ TILES = [
 CONTINUO = {"grama", "grama_flores", "grama_pedrinhas", "grama_escura", "grama_escura_folhas",
             "terra_batida", "terra_pedrinhas", "areia", "agua", "agua2", "pedra", "lama",
             "cascalho", "agua_esgoto", "chao_caverna", "piso_esgoto_musgo", "tapete"}
+# pedrinhas e torrões: a emenda é cortada por entre eles
+PEDRINHAS = {"calcamento_musgo", "terra", "terra_batida", "pedra"}
 
 
 def tiles():
@@ -66,7 +68,9 @@ def tiles():
             t = np.dstack([t, np.full(t.shape[:2], 255, np.uint8)])
             t = escalar(t, tam=(T, T))
             t[..., 3] = 255
-            if nome in CONTINUO:
+            if nome in PEDRINHAS:
+                t = tornar_continuo_corte(t)
+            elif nome in CONTINUO:
                 t = tornar_continuo(t)
             saida[nome] = t
             if nome == "grama_escura" or nome == "grama_escura_folhas":
@@ -95,58 +99,63 @@ def tiles():
 
 
 # ================================================================ BORDAS
-def _ruido(n):
-    acc = np.zeros((n, n), np.float32)
-    for o in (4, 8, 16):
-        g = rng.random((o + 1, o + 1)).astype(np.float32)
-        acc += cv2.resize(g, (n, n), interpolation=cv2.INTER_CUBIC) / o
-    acc -= acc.min()
-    return acc / max(1e-6, acc.max())
+PROF = 17       # quanto a borda avança no bloco vizinho (em px do arquivo)
 
 
-def _mascara_lado(prof=34.0):
-    y = np.arange(T, dtype=np.float32)[:, None].repeat(T, 1)
-    base = np.clip(1.0 - y / prof, 0, 1)
-    m = np.clip(base * 1.25 + (_ruido(T) - 0.5) * 0.85, 0, 1)
-    m = (m > 0.46).astype(np.float32)
-    m[0:3] = 1
-    return m
+def _perfil(sorteio):
+    """Profundidade da borda ao longo do lado. Começa e termina em PROF,
+    para um bloco emendar no outro sem degrau."""
+    x = np.linspace(0, 1, T)
+    d = np.zeros(T)
+    for freq, amp in ((2, 4.0), (3, 2.5), (7, 1.5)):
+        d += amp * np.sin(np.pi * freq * x) * sorteio.uniform(-1, 1)
+    return PROF + d + sorteio.uniform(-0.8, 0.8, T) * np.sin(np.pi * x)
 
 
-def _mascara_quina(prof=32.0):
+def _mascara_lado(sorteio):
+    y = np.arange(T)[:, None]
+    return (y < _perfil(sorteio)[None, :]).astype(np.float32)
+
+
+def _mascara_quina():
     yy, xx = np.mgrid[0:T, 0:T].astype(np.float32)
-    base = np.clip(1.0 - np.sqrt(xx * xx + yy * yy) / prof, 0, 1)
-    m = np.clip(base * 1.3 + (_ruido(T) - 0.5) * 0.45, 0, 1)
-    m = (m > 0.48).astype(np.float32)
-    m[0:2, 0:2] = 1
-    return m
+    return (np.sqrt((xx + 0.5) ** 2 + (yy + 0.5) ** 2) < PROF).astype(np.float32)
 
 
 def _peca(tile, m):
-    """A textura invasora com um filete escuro na beirada, como nos
-    tilesets de referência (a grama tem 'lábio' sobre a terra)."""
-    a = tile.copy().astype(np.float32)
-    mb = (m > 0).astype(np.uint8)
-    dentro = cv2.erode(mb, np.ones((3, 3), np.uint8), iterations=2)
-    filete = (mb > 0) & (dentro == 0)
-    a[filete, :3] *= 0.62
-    a[..., 3] = m * 255
-    # suaviza 1 px de alfa para a borda não serrilhar em movimento
-    a[..., 3] = cv2.GaussianBlur(a[..., 3], (3, 3), 0.6)
-    return a.astype(np.uint8)
+    """A textura que invade, só o preenchimento."""
+    a = tile.copy()
+    a[..., 3] = (cv2.GaussianBlur(m * 255, (3, 3), 0.6)).astype(np.uint8)
+    return a
+
+
+def _filete(tile, m):
+    """A sombrinha da beirada, em peça separada: o jogo desenha todas as
+    sombras ANTES de todos os preenchimentos, então elas só aparecem no
+    contorno de fora e nunca riscam por cima de outra borda."""
+    larga = cv2.copyMakeBorder(m, 2, 2, 2, 2, cv2.BORDER_REPLICATE)
+    fora = cv2.dilate(larga, np.ones((5, 5), np.uint8))[2:-2, 2:-2]
+    a = tile.copy()
+    a[..., :3] = (a[..., :3] * 0.62).astype(np.uint8)
+    a[..., 3] = (np.clip(fora, 0, 1) * 150).astype(np.uint8)
+    return a
 
 
 def bordas(tl):
-    ml, mq = _mascara_lado(), _mascara_quina()
-    pecas = {"cima": ml, "baixo": ml[::-1], "esq": ml.T, "dir": ml.T[:, ::-1],
+    sorteio = np.random.default_rng(7)
+    l = _mascara_lado(sorteio)
+    mq = _mascara_quina()
+    pecas = {"cima": l, "baixo": l[::-1], "esq": l.T, "dir": l.T[:, ::-1],
              "qce": mq, "qcd": mq[:, ::-1], "qbe": mq[::-1], "qbd": mq[::-1, ::-1]}
     n = 0
     for nome, arq in (("grama", "grama"), ("grama_escura", "grama_escura"),
                       ("terra", "terra"), ("pedra", "pedra"),
+                      ("calcamento", "calcamento_musgo"),
                       ("piso_loja", "piso_loja"), ("piso_esgoto", "piso_esgoto")):
         for lado, m in pecas.items():
             salvar(_peca(tl[arq], m), "mapa/borda_%s_%s.png" % (nome, lado))
-            n += 1
+            salvar(_filete(tl[arq], m), "mapa/filete_%s_%s.png" % (nome, lado))
+            n += 2
     return n
 
 

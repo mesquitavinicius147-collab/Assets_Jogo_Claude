@@ -86,11 +86,11 @@ const TERRENO := {
 	"mapa/cascalho.png":        ["", 2],
 	"mapa/lama.png":            ["", 2],
 	"mapa/ponte.png":           ["", 2],
-	"mapa/calcamento_musgo.png": ["", 3],
+	"mapa/calcamento_musgo.png": ["calcamento", 4],
 	"mapa/terra_batida.png":    ["terra", 3],
 	"mapa/terra.png":           ["terra", 3],
-	"mapa/grama_escura.png":    ["grama", 5],
-	"mapa/grama.png":           ["grama", 5],
+	"mapa/grama_escura.png":    ["grama_escura", 5],
+	"mapa/grama.png":           ["grama", 6],
 }
 
 ## Letras que são terreno por si (a água não é piso, mas é terreno).
@@ -536,8 +536,9 @@ func _bordas_de(x: int, y: int) -> Array:
 			var viz: Array = _terreno_em(nx, ny)
 			if str(viz[0]) == "" or int(viz[1]) <= int(meu[1]):
 				continue
-			saida.append("mapa/borda_%s_%s.png" % [str(viz[0]), str(d[2])])
-	return saida
+			saida.append([int(viz[1]), "mapa/borda_%s_%s.png" % [str(viz[0]), str(d[2])]])
+	saida.sort_custom(func(a, b): return a[0] < b[0])
+	return saida.map(func(a): return a[1])
 
 
 func _tex(caminho: String) -> Texture2D:
@@ -664,6 +665,9 @@ func _draw() -> void:
 				var tx := _tex(spr)
 				if tx != null and tx.get_height() <= 40:
 					_desenhar_no_tile(tx, p)
+			# primeiro todas as sombrinhas, depois todos os preenchimentos
+			for b in bordas_grade[y][x]:
+				draw_texture(_tex(str(b).replace("/borda_", "/filete_")), p)
 			for b in bordas_grade[y][x]:
 				draw_texture(_tex(str(b)), p)
 	for e in _enfeites:

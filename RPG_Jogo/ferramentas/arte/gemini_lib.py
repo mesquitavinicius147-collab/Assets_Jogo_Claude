@@ -184,6 +184,42 @@ def sombra(w, h, cx, cy, rx, ry, alfa=95):
     return s
 
 
+def _caminho(erro):
+    """Caminho de menor diferença, de cima a baixo (programação dinâmica)."""
+    h, w = erro.shape
+    acc = erro.copy()
+    for y in range(1, h):
+        ant = acc[y - 1]
+        esq = np.r_[np.inf, ant[:-1]]
+        dire = np.r_[ant[1:], np.inf]
+        acc[y] += np.minimum(np.minimum(esq, ant), dire)
+    cam = np.zeros(h, int)
+    cam[-1] = int(np.argmin(acc[-1]))
+    for y in range(h - 2, -1, -1):
+        a = max(0, cam[y + 1] - 1)
+        cam[y] = a + int(np.argmin(acc[y, a:cam[y + 1] + 2]))
+    return cam
+
+
+def tornar_continuo_corte(rgba, faixa=0.34):
+    """Tile sem emenda para pedrinhas: em vez de misturar (que borra e
+    deixa "fantasma"), corta por entre as pedras. Um eixo por vez."""
+    out = rgba.astype(np.float32)
+    for eixo in (1, 0):
+        img = out if eixo == 1 else out.swapaxes(0, 1)
+        h, w = img.shape[:2]
+        rol = np.roll(img, w // 2, 1)          # bordas contínuas, emenda no meio
+        erro = ((img - rol)[..., :3] ** 2).sum(-1)
+        n = int(w * faixa)
+        e = _caminho(erro[:, :n])              # entra o original
+        d = w - n + _caminho(erro[:, w - n:])  # volta para o deslocado
+        x = np.arange(w)[None, :]
+        m = ((x >= e[:, None]) & (x < d[:, None])).astype(np.float32)[..., None]
+        res = img * m + rol * (1 - m)
+        out = res if eixo == 1 else res.swapaxes(0, 1)
+    return out.astype(np.uint8)
+
+
 def tornar_continuo(rgba, borda=0.30):
     """Tile sem emenda: mistura a imagem com ela mesma deslocada meia
     volta. O centro fica o original; as bordas vêm do centro do deslocado,
