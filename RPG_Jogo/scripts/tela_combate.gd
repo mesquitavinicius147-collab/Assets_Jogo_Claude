@@ -34,10 +34,11 @@ const BASE_Y := 458.0
 # Linha do CHÃO de cada posto: o sprite sobe a própria altura a partir
 # daqui, então monstro grande e monstro pequeno pisam no mesmo chão.
 # Tudo fica logo acima das janelas (BASE_Y = 458), sem subir na paisagem.
-const POS_INIMIGO_UNICO := Vector2(352.0, 424.0)
-const POS_INIMIGOS := [Vector2(262.0, 404.0), Vector2(392.0, 376.0),
-	Vector2(322.0, 436.0), Vector2(452.0, 408.0)]
-const POS_ALIADOS := [Vector2(822.0, 372.0), Vector2(868.0, 404.0), Vector2(914.0, 436.0)]
+# O jogador e os monstros dividem a mesma linha reta.
+const LINHA_CHAO := 424.0
+const CENTRO_INIMIGOS := 352.0
+const VAO_INIMIGOS := 130.0
+const POS_ALIADOS := [Vector2(822.0, LINHA_CHAO), Vector2(888.0, 392.0), Vector2(952.0, 444.0)]
 
 var motor = null
 var _atores: Dictionary = {}       # uid -> {no, sprite, barra, base}
@@ -65,14 +66,11 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	_anim += delta
-	# respiração dos sprites em batalha
+	# só quem se mexe de verdade (slime, morcego) troca de quadro
 	for uid in _atores:
 		var a: Dictionary = _atores[uid]
 		var sp: Sprite2D = a["sprite"]
-		if sp.vframes == Anim4D.LINHAS:
-			# parado em guarda, respirando
-			sp.offset.y = sin(_anim * 2.6 + float(a.get("fase", 0.0))) * 0.7
-		elif sp.hframes > 1:
+		if sp.vframes != Anim4D.LINHAS and sp.hframes > 1:
 			sp.frame = int(_anim * 1.8) % sp.hframes
 
 
@@ -226,8 +224,8 @@ func _montar_campo() -> void:
 	# fica por volta de 436: perto, mas sem grudar.
 	var inimigos: Array = motor.inimigos
 	for i in range(inimigos.size()):
-		_criar_ator(inimigos[i], POS_INIMIGOS[mini(i, POS_INIMIGOS.size() - 1)]
-			if inimigos.size() > 1 else POS_INIMIGO_UNICO, true)
+		var x := CENTRO_INIMIGOS + (float(i) - float(inimigos.size() - 1) * 0.5) * VAO_INIMIGOS
+		_criar_ator(inimigos[i], Vector2(x, LINHA_CHAO), true)
 
 	var aliados: Array = motor.aliados
 	for i in range(aliados.size()):

@@ -9,47 +9,45 @@ extends RefCounted
 
 const ABRIR := 0.34
 const FECHAR := 0.26
-const ESCALA_FECHADO := Vector2(0.90, 0.90)
 
 
-## Abre o menu: cresce um pouco a partir do centro e aparece aos poucos.
+## Abre o menu: aparece aos poucos, parado no lugar.
 static func abrir(c: CanvasItem, dur: float = ABRIR) -> void:
 	if c == null:
 		return
 	_parar(c)
 	c.visible = true
 	c.modulate.a = 0.0
-	if c is Control:
-		var ctl := c as Control
-		ctl.pivot_offset = ctl.size * 0.5
-		ctl.scale = ESCALA_FECHADO
-	var tw := c.create_tween().set_parallel(true)
+	var tw := c.create_tween()
 	tw.tween_property(c, "modulate:a", 1.0, dur).set_trans(Tween.TRANS_SINE)
-	if c is Control:
-		tw.tween_property(c, "scale", Vector2.ONE, dur) \
-			.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	c.set_meta("_tw_ui", tw)
 
 
-## Fecha o menu: encolhe, apaga e só então some de verdade.
+## Fecha o menu: apaga devagar e só então some de verdade.
 static func fechar(c: CanvasItem, dur: float = FECHAR) -> void:
 	if c == null or not c.visible:
 		return
 	_parar(c)
-	if c is Control:
-		var ctl := c as Control
-		ctl.pivot_offset = ctl.size * 0.5
-	var tw := c.create_tween().set_parallel(true)
+	var tw := c.create_tween()
 	tw.tween_property(c, "modulate:a", 0.0, dur).set_trans(Tween.TRANS_SINE)
-	if c is Control:
-		tw.tween_property(c, "scale", ESCALA_FECHADO, dur) \
-			.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
-	tw.chain().tween_callback(func() -> void:
+	tw.tween_callback(func() -> void:
 		c.visible = false
-		c.modulate.a = 1.0
-		if c is Control:
-			(c as Control).scale = Vector2.ONE)
+		c.modulate.a = 1.0)
 	c.set_meta("_tw_ui", tw)
+
+
+## Uma área do tamanho da tela base, sempre no MEIO da janela. O conteúdo
+## dos menus grandes entra nela.
+static func area_central(pai: Control) -> Control:
+	var a := Control.new()
+	a.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	a.set_anchors_preset(Control.PRESET_CENTER)
+	a.offset_left = -576.0
+	a.offset_top = -324.0
+	a.offset_right = 576.0
+	a.offset_bottom = 324.0
+	pai.add_child(a)
+	return a
 
 
 static func _parar(c: CanvasItem) -> void:

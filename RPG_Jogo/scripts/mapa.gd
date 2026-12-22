@@ -84,7 +84,7 @@ const TERRENO := {
 	"mapa/piso_madeira.png":    ["", 2],
 	"mapa/piso_pedra_casa.png": ["", 2],
 	"mapa/tapete.png":          ["", 2],
-	"mapa/areia.png":           ["", 2],
+	"mapa/areia.png":           ["areia", 2],
 	"mapa/cascalho.png":        ["", 2],
 	"mapa/lama.png":            ["", 2],
 	"mapa/ponte.png":           ["", 2],
@@ -124,13 +124,13 @@ const PISO := {
 const RECURSOS := {
 	"c": {"skill": "mining",      "nivel": 1,  "xp": 18, "item": "minerio_cobre",
 		"tempo": 1.3, "respawn": 32.0, "golpes": 4, "falha": 0.10,
-		"gasto": "mapa/rocha_cobre_vazia.png"},
+		"gasto": "mapa/rocha_ferro_vazia.png"},
 	"f": {"skill": "mining",      "nivel": 10, "xp": 35, "item": "minerio_ferro",
 		"tempo": 1.7, "respawn": 38.0, "golpes": 5, "falha": 0.10,
 		"gasto": "mapa/rocha_ferro_vazia.png"},
 	"o": {"skill": "mining",      "nivel": 25, "xp": 85, "item": "minerio_ouro",
 		"tempo": 2.2, "respawn": 46.0, "golpes": 5, "falha": 0.10,
-		"gasto": "mapa/rocha_ouro_vazia.png"},
+		"gasto": "mapa/rocha_ferro_vazia.png"},
 	"A": {"skill": "woodcutting", "nivel": 1,  "xp": 20, "item": "madeira",
 		"tempo": 1.4, "respawn": 34.0, "golpes": 4, "falha": 0.0,
 		"gasto": "mapa/arvore_toco.png"},
@@ -264,7 +264,7 @@ func carregar(nome: String) -> void:
 	_montar_bordas()
 	_montar_colisao()
 	_montar_extras()
-	queue_redraw()
+	_refazer_desenho()
 
 
 ## ---------------------------------------------------------------------------
@@ -303,11 +303,23 @@ func carregar_cena(caminho: String) -> void:
 				_ler_objeto(no as Node2D, no.call("dados_do_objeto"))
 
 	raiz.queue_free()
+	_liberar_portas()
 	_montar_chao()
 	_montar_bordas()
 	_montar_colisao()
 	_montar_extras()
-	queue_redraw()
+	_refazer_desenho()
+
+
+## O bloco em frente a cada porta nunca tem obstáculo, para ninguém sair
+## de um lugar e ficar preso numa árvore ou numa pedra.
+func _liberar_portas() -> void:
+	for t: Vector2i in portas_tile:
+		if str(portas_tile[t]) == "":
+			continue
+		var frente := t + Vector2i(0, 1)
+		solidos_extra.erase(frente)
+		pontos_recurso = pontos_recurso.filter(func(r): return r["tile"] != frente)
 
 
 ## O terreno pintado no TileMapLayer vira a grade de letras.
@@ -633,21 +645,65 @@ func _montar_extras() -> void:
 			"porta_x": px * t})
 
 
+## ---------------------------------------------------------------------------
+## O CHÃO É PINTADO UMA VEZ SÓ
+## ---------------------------------------------------------------------------
+## Redesenhar milhares de tiles e pedras o tempo todo deixava o jogo travado.
+## Agora o mapa inteiro é "fotografado" para uma imagem quando carrega (duas,
+## se houver água: os dois quadros da onda) e o jogo só mostra a foto.
+var _fotos: Array = []          # [Sprite2D, Sprite2D]
+var _estudios: Array = []       # os SubViewport que guardam as imagens
+
+
+func _refazer_desenho() -> void:
+	for n in _fotos + _estudios:
+		n.queue_free()
+	_fotos.clear()
+	_estudios.clear()
+	_onda = 0
+	_relogio_agua = 0.0
+	if Engine.is_editor_hint():
+		queue_redraw()      # no editor desenha direto
+		return
+	var px := tamanho_px()
+	var escala := minf(2.0, 4096.0 / maxf(px.x, px.y))
+	for quadro in (2 if _tem_agua else 1):
+		var estudio := SubViewport.new()
+		estudio.size = Vector2i(px * escala)
+		estudio.disable_3d = true
+		estudio.canvas_item_default_texture_filter = Viewport.DEFAULT_CANVAS_ITEM_TEXTURE_FILTER_NEAREST
+		estudio.render_target_update_mode = SubViewport.UPDATE_ONCE
+		var pintor := Node2D.new()
+		pintor.draw.connect(_pintar.bind(pintor, quadro))
+		estudio.add_child(pintor)
+		add_child(estudio)
+		estudio.canvas_transform = Transform2D(0.0, Vector2(escala, escala), 0.0, Vector2.ZERO)
+		_estudios.append(estudio)
+		var foto := Sprite2D.new()
+		foto.texture = estudio.get_texture()
+		foto.centered = false
+		foto.scale = Vector2.ONE / escala
+		foto.visible = quadro == 0
+		add_child(foto)
+		_fotos.append(foto)
+
+
 func _process(delta: float) -> void:
-	# a água ondula: alterna entre duas texturas devagar
-	if not _tem_agua:
+	# a água ondula: alterna entre as duas fotos devagar
+	if _fotos.size() < 2:
 		return
 	_relogio_agua += delta
 	if _relogio_agua >= 0.7:
 		_relogio_agua = 0.0
 		_onda = 1 - _onda
-		queue_redraw()
+		_fotos[0].visible = _onda == 0
+		_fotos[1].visible = _onda == 1
 
 
 ## Escolhe a textura de chão do tile, com variação e água animada.
-func _chao_de(x: int, y: int, chao: String) -> String:
+func _chao_de(x: int, y: int, chao: String, onda: int) -> String:
 	if chao == "mapa/agua.png":
-		return "mapa/agua2.png" if (_onda + int(_sorte(x, y, 3) * 2.0)) % 2 == 1 else chao
+		return "mapa/agua2.png" if (onda + int(_sorte(x, y, 3) * 2.0)) % 2 == 1 else chao
 	var v: Array = VARIACOES.get(chao, [])
 	if v.is_empty():
 		return chao
@@ -680,13 +736,19 @@ func _e_parede(ch: String) -> bool:
 
 
 ## Desenha a textura centrada no tile (objeto mais alto sobe para cima).
-func _desenhar_no_tile(tex: Texture2D, p: Vector2) -> void:
+func _desenhar_no_tile(tela: CanvasItem, tex: Texture2D, p: Vector2) -> void:
 	var t := float(TAM)
 	var tam := tex.get_size()
-	draw_texture(tex, p + Vector2(t, t) * 0.5 - tam * 0.5)
+	tela.draw_texture(tex, p + Vector2(t, t) * 0.5 - tam * 0.5)
 
 
 func _draw() -> void:
+	if Engine.is_editor_hint():
+		_pintar(self, 0)
+
+
+## Desenha o mapa todo na tela pedida. `onda` é o quadro da água.
+func _pintar(tela: CanvasItem, onda: int) -> void:
 	var t := float(TAM)
 	var esgoto := not externo and not casa
 	for y in range(grade.size()):
@@ -696,11 +758,11 @@ func _draw() -> void:
 			var p := Vector2(x * t, y * t)
 			var chao: String = str(chao_grade[y][x])
 			if chao != "":
-				draw_texture(_tex(_chao_de(x, y, chao)), p)
+				tela.draw_texture(_tex(_chao_de(x, y, chao, onda)), p)
 			if info.has("sprite") and not COM_NO_PROPRIO.has(ch) and not PISO.has(ch):
 				var spr := str(info["sprite"])
 				if ch == "~":
-					spr = _chao_de(x, y, spr)
+					spr = _chao_de(x, y, spr, onda)
 				elif ch == "w":
 					# só a parede que dá para o chão mostra a face; o resto é topo
 					spr = "mapa/parede_topo.png" if _e_parede(letra(x, y + 1)) else "mapa/parede_interna.png"
@@ -715,14 +777,15 @@ func _draw() -> void:
 					spr = "mapa/balcao.png" if (e and d) else ("mapa/balcao_esq.png" if d else "mapa/balcao_dir.png")
 				var tx: Texture2D = _tex(spr) if spr != "" else null
 				if tx != null and tx.get_height() <= 40:
-					_desenhar_no_tile(tx, p)
+					_desenhar_no_tile(tela, tx, p)
 			# primeiro todas as sombrinhas, depois todos os preenchimentos
 			for b in bordas_grade[y][x]:
-				draw_texture(_tex(str(b).replace("/borda_", "/filete_")), p)
+				if not "/borda_areia" in str(b):      # areia não tem contorno
+					tela.draw_texture(_tex(str(b).replace("/borda_", "/filete_")), p)
 			for b in bordas_grade[y][x]:
-				draw_texture(_tex(str(b)), p)
+				tela.draw_texture(_tex(str(b)), p)
 	if externo:
-		Montanha.new().desenhar(self, grade,
+		Montanha.new().desenhar(tela, grade,
 				largura, grade.size(), _entradas)
 	for e in _enfeites:
-		_desenhar_no_tile(_tex(str(e["sprite"])), Vector2(e["pos"]) - Vector2(t, t) * 0.5)
+		_desenhar_no_tile(tela, _tex(str(e["sprite"])), Vector2(e["pos"]) - Vector2(t, t) * 0.5)

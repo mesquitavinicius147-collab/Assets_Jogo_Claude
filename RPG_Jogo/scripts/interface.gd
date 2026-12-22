@@ -45,6 +45,7 @@ var _mapa_grande: Control
 var personagem: Control
 var loja: Control
 var loja_aberta: bool = false
+var bau_aberto: bool = false
 
 var painel_aberto: bool = false
 var dialogo_aberto: bool = false
@@ -229,8 +230,14 @@ func _construir() -> void:
 
 	# ---------- barra de menus no canto inferior direito
 	var barra_menus := PanelContainer.new()
+	# mesma folga da beirada que o minimapa tem lá em cima
 	barra_menus.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
-	barra_menus.position = Vector2(-284, -80)
+	barra_menus.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	barra_menus.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	barra_menus.offset_left = -14.0
+	barra_menus.offset_right = -14.0
+	barra_menus.offset_top = -14.0
+	barra_menus.offset_bottom = -14.0
 	add_child(barra_menus)
 	_hud.append(barra_menus)
 	var cx_barra := _dourar(barra_menus)
@@ -494,8 +501,13 @@ func _mostrar_hud(ligado: bool) -> void:
 			n.visible = ligado
 
 
+func definir_bau(aberto: bool) -> void:
+	bau_aberto = aberto
+	_revisar_hud()
+
+
 func _revisar_hud() -> void:
-	_mostrar_hud(not (painel_aberto or mapa_aberto or loja_aberta))
+	_mostrar_hud(not (painel_aberto or mapa_aberto or loja_aberta or bau_aberto))
 
 
 func alternar_painel(aba: String) -> void:

@@ -7,9 +7,6 @@ var id_npc: String = "bren"
 
 @onready var sprite: Sprite2D = $Sprite2D
 
-var jogador: Node2D = null
-var _olhando: Vector2 = Vector2.DOWN
-var _t: float = 0.0
 
 func configurar(id: String, pos: Vector2) -> void:
 	id_npc = id
@@ -19,20 +16,12 @@ func _ready() -> void:
 	var caminho: String = str(Dados.NPCS[id_npc]["sprite"])
 	Anim4D.preparar(sprite, caminho)
 	z_index = 4 + int(global_position.y / 16.0)
-	_t = randf() * 5.0
 
 
-## Parado, respirando. Quando você chega perto, ele vira para você.
-func _process(delta: float) -> void:
-	_t += delta
-	if jogador != null and is_instance_valid(jogador):
-		var v: Vector2 = jogador.global_position - global_position
-		if v.length() < 88.0:
-			_olhando = v
-		elif fmod(_t, 7.0) < delta:
-			_olhando = [Vector2.DOWN, Vector2.LEFT, Vector2.RIGHT, Vector2.DOWN][randi() % 4]
-	Anim4D.aplicar(sprite, _olhando, 0.0, 0)
-	Anim4D.respirar(sprite, _t)
+## Parado, ele não se mexe. Só vira (nas quatro direções) para o lado de
+## quem vem falar com ele, e fica assim.
+func virar_para(ponto: Vector2) -> void:
+	Anim4D.aplicar(sprite, ponto - global_position, 0.0, 0)
 
 func dados() -> Dictionary:
 	return Dados.NPCS[id_npc]

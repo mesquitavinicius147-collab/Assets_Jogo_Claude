@@ -25,7 +25,6 @@ var _anim: float = 0.0
 @onready var sprite: Sprite2D = $Sprite2D
 
 
-var _respiro: float = 0.0
 
 
 func _ready() -> void:
@@ -87,9 +86,8 @@ func _animar(delta: float) -> void:
 
 func _parar_animacao() -> void:
 	_anim = 0.0
-	_respiro += get_physics_process_delta_time()
 	Anim4D.aplicar(sprite, direcao_olhando, 0.0, 0)
-	Anim4D.respirar(sprite, _respiro)
+	sprite.scale = Vector2.ONE
 	var passo := 84.0 * get_physics_process_delta_time()
 	sprite.position.y = move_toward(sprite.position.y, 0.0, passo)
 

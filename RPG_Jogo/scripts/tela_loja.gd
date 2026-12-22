@@ -11,7 +11,6 @@ const PainelDourado = preload("res://scripts/painel_dourado.gd")
 
 signal fechado()
 
-const C_VEU := Color(0.030, 0.020, 0.012, 0.80)
 const C_PAINEL := Color(0.125, 0.082, 0.050, 0.99)
 const C_SUB := Color(0.200, 0.137, 0.086)
 const C_BORDA := Color(0.84, 0.66, 0.28)
@@ -34,13 +33,14 @@ var _moedas: Label
 var _bt_comprar: Button
 var _bt_vender: Button
 var _detalhe: PanelContainer
+var _centro: Control
 var _captura: Control
 var _item: String = ""
 var _lista: Array = []
 
 
 func _ready() -> void:
-	set_anchors_preset(Control.PRESET_FULL_RECT)
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	_construir()
 
@@ -84,20 +84,13 @@ func _bt(t: String, cb: Callable, tam: int = 14, cor: Color = C_TEXTO) -> Button
 
 # =============================================================== CONSTRUÇÃO
 func _construir() -> void:
-	var veu := ColorRect.new()
-	veu.color = C_VEU
-	veu.set_anchors_preset(Control.PRESET_FULL_RECT)
-	veu.position = Vector2.ZERO
-	veu.size = Vector2(1152, 648)
-	veu.mouse_filter = Control.MOUSE_FILTER_STOP
-	add_child(veu)
-
-	add_child(PainelDourado.novo(Vector2(246, 116), Vector2(660, 418), "LOJA DO OREN"))
+	_centro = EfeitosUI.area_central(self)
+	_centro.add_child(PainelDourado.novo(Vector2(246, 96), Vector2(660, 456), "LOJA DO OREN"))
 	var painel := PanelContainer.new()
-	painel.position = Vector2(246, 116 + PainelDourado.ALT_CABECALHO)
-	painel.custom_minimum_size = Vector2(660, 418 - PainelDourado.ALT_CABECALHO)
+	painel.position = Vector2(246, 96 + PainelDourado.ALT_CABECALHO)
+	painel.custom_minimum_size = Vector2(660, 456 - PainelDourado.ALT_CABECALHO)
 	painel.add_theme_stylebox_override("panel", PainelDourado.vazio(16))
-	add_child(painel)
+	_centro.add_child(painel)
 
 	var col := VBoxContainer.new()
 	col.add_theme_constant_override("separation", 8)
@@ -265,7 +258,7 @@ func _abrir_detalhe(slot) -> void:
 	_detalhe.add_theme_stylebox_override("panel", _caixa(Color(0.19, 0.20, 0.24, 0.99), 7, C_BORDA, 2))
 	_detalhe.position = Vector2(290, 206)
 	_detalhe.custom_minimum_size = Vector2(380, 0)
-	add_child(_detalhe)
+	_centro.add_child(_detalhe)
 
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 6)

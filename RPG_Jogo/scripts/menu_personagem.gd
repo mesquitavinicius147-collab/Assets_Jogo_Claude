@@ -14,7 +14,6 @@ const BarraStatus = preload("res://scripts/barra_status.gd")
 
 signal fechado()
 
-const C_VEU := Color(0.030, 0.020, 0.012, 0.80)
 const C_PAINEL := Color(0.125, 0.082, 0.050, 0.99)
 const C_SUB := Color(0.200, 0.137, 0.086)
 const C_BORDA := Color(0.84, 0.66, 0.28)
@@ -42,10 +41,11 @@ var _confirma: PanelContainer
 var _anim: float = 0.0
 var _item_detalhe: String = ""
 var _captura: Control = null
+var _centro: Control
 
 
 func _ready() -> void:
-	set_anchors_preset(Control.PRESET_FULL_RECT)
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	_construir()
 	set_process(true)
@@ -115,18 +115,13 @@ func _coluna(pai: Node, titulo: String, pos: Vector2, tam: Vector2) -> VBoxConta
 
 # =============================================================== CONSTRUÇÃO
 func _construir() -> void:
-	var veu := ColorRect.new()
-	veu.color = C_VEU
-	veu.set_anchors_preset(Control.PRESET_FULL_RECT)
-	veu.position = Vector2.ZERO
-	veu.size = Vector2(1152, 648)
-	veu.mouse_filter = Control.MOUSE_FILTER_STOP
-	add_child(veu)
+	_centro = EfeitosUI.area_central(self)
+	_centro.add_child(PainelDourado.novo(Vector2(8, 4), Vector2(1136, 640)))
 
 	var raiz := Control.new()
 	raiz.set_anchors_preset(Control.PRESET_FULL_RECT)
 	raiz.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(raiz)
+	_centro.add_child(raiz)
 
 	var titulo := _txt("PERSONAGEM", 20, C_TEXTO)
 	titulo.position = Vector2(30, 14)
@@ -402,7 +397,7 @@ func _abrir_detalhe(slot) -> void:
 	_detalhe.add_theme_stylebox_override("panel", _caixa(Color(0.19, 0.20, 0.24, 0.99), 7, C_BORDA, 2))
 	_detalhe.position = Vector2(386, 176)
 	_detalhe.custom_minimum_size = Vector2(380, 0)
-	add_child(_detalhe)
+	_centro.add_child(_detalhe)
 
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 7)
@@ -489,7 +484,7 @@ func _pedir_confirmacao() -> void:
 	_confirma.add_theme_stylebox_override("panel", _caixa(Color(0.22, 0.17, 0.18, 0.99), 7, C_DESTAQUE, 2))
 	_confirma.position = Vector2(404, 408)
 	_confirma.custom_minimum_size = Vector2(320, 0)
-	add_child(_confirma)
+	_centro.add_child(_confirma)
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 10)
 	_confirma.add_child(v)
@@ -538,7 +533,7 @@ func _animar_destruicao(id: String, onde: Vector2) -> void:
 	ic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	ic.position = onde
 	ic.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(ic)
+	_centro.add_child(ic)
 
 	var tw := create_tween()
 	for i in range(4):
@@ -565,7 +560,7 @@ func _animar_destruicao(id: String, onde: Vector2) -> void:
 	p.scale_amount_min = 0.18
 	p.scale_amount_max = 0.42
 	p.color = Color(0.92, 0.86, 0.72, 0.95)
-	add_child(p)
+	_centro.add_child(p)
 	p.emitting = true
 
 	await get_tree().create_timer(0.75).timeout

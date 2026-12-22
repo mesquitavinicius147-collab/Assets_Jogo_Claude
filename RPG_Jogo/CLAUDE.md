@@ -120,20 +120,21 @@ Regras do recorte:
 - A folha de itens veio com 13 linhas: a 2ª é uma variação das espadas
   (salva como `itens/<espada>_2.png`).
 - Props externos (10 linhas): a linha 2 são os tocos de cada árvore e a
-  linha 3 os pares rocha com minério / mesma rocha extraída
-  (`rocha_<minério>_vazia`). O Gemini desenha tocos largos demais: o
-  script mede a largura do tronco da árvore e reduz o toco até ficar
-  igual (`tocos()` em `processar_mundo.py`). Cada espécie de árvore deixa
-  o próprio toco (`<árvore>_toco.png`).
+  linha 3 os pares rocha com minério / mesma rocha extraída. O toco do jogo
+  é o próprio pé da árvore cortado, com o miolo de madeira do toco do
+  Gemini por cima, então tem a largura exata do tronco (`tocos()` em
+  `processar_mundo.py`). Rocha esgotada de qualquer minério usa
+  `rocha_ferro_vazia` (as vazias de cobre e ouro ainda mostram pepitas).
 - O kit de UI tem as duas abas grudadas: o script separa `aba_sel`/`aba`.
 - Sombra é sempre desenhada pelo Claude (elipse), nunca a do Gemini.
 
 Personagens e monstros (`anim4d.gd`):
 - Folha 9 colunas x 4 linhas. Linha 0 frente, 1 esquerda, 2 direita,
   3 costas. Coluna 0 parado, 1-4 andando, 5-8 correndo.
-- A animação é sintetizada da pose parada: pernas que abrem e fecham
-  (lado), perna que sobe (frente/costas), corpo que sobe no meio do passo;
-  slime pula (achata/estica), morcego bate asa e voa, mago sombrio flutua.
+- A animação é sintetizada da pose parada SEM cortar o desenho do corpo:
+  levanta um pé de cada vez (só o pé), corpo sobe no meio do passo e, na
+  corrida de lado, inclina. Quem está parado não se mexe (sem respiração).
+  Slime pula (achata/estica), morcego bate asa e voa, mago sombrio flutua.
 - O pé fica 16 unidades abaixo do centro do quadro (centro do tile).
 - Ordem dos personagens na folha: jogador, soldado (Bren), maga (Sera),
   curandeira (Lia), arqueira (Torin), mercador (Oren), ferreiro, aldeão.
@@ -160,10 +161,15 @@ Personagens e monstros (`anim4d.gd`):
   madeira escura com aro de ouro, fita azul no título, espaços de item de
   pergaminho, botões de madeira. Textos sempre escritos pela engine.
 - Ícone de mana é um cristal, nunca uma gota.
-- Efeitos (`efeitos_ui.gd`): todo botão afunda e brilha no clique; menus
-  abrem crescendo e fecham encolhendo (0,34 s / 0,26 s). Encontro com
+- Efeitos só no que se mexe (pedido do Samuel, o jogo estava travando).
+- Efeitos (`efeitos_ui.gd`): todo botão afunda e brilha no clique; todos os
+  menus (menos o do loot) ficam parados no centro e só aparecem e somem
+  (0,34 s / 0,26 s), sem fundo escuro e sem encolher. Encontro com
   monstro: faísca de impacto + 3 pulsos de luz com tranco de zoom enquanto
   a tela esmaece em 1,55 s; a batalha aparece por trás da cortina.
+- Batalha: jogador e monstros pisam na mesma linha reta.
+- Desempenho: o mapa é pintado UMA vez numa imagem (duas, pela água) em
+  `mapa.gd` (`_refazer_desenho`). Nunca voltar a redesenhar o chão por quadro.
 - Fundo de batalha: dragão → covil; perto de 7+ árvores → floresta; mundo
   de dia → campo, de noite → campo à noite; esgoto → esgoto.
 
@@ -193,9 +199,9 @@ Feito:
   golpes, dia e noite, combate, loja, tela de vitória com loot, menu de
   personagem (habilidades + equipamento + inventário), HUD, minimapa.
 - **Toda a arte do jogo veio das folhas do Gemini** (dez/2026): personagens
-  e monstros animados em 4 direções (andar e correr), NPCs que respiram e
-  viram para o jogador, chão com variação e água animada, árvores de 5
-  espécies, casas inteiras, móveis, itens, ícones, UI do kit, VFX de
+  e monstros animados em 4 direções (andar e correr), NPCs parados que viram
+  para quem fala com eles (e bloqueiam a passagem), chão com variação e água animada, árvores (na
+  Vila1 só carvalho, pinheiro e macieira), casas inteiras, móveis, itens, ícones, UI do kit, VFX de
   combate e cura, 12 fundos de batalha, retratos com expressão no diálogo.
 - Efeitos de clique, de abrir/fechar menu e de encontro com monstro.
 
@@ -244,7 +250,7 @@ Próximos passos:
      A partir daqui quem edita a Vila1 é o Samuel, no editor.
    - Guia do Samuel: `mapas/COMO_DESENHAR_UM_MAPA.md`.
    - A Vila1 tem: 6 casas (pesca na beira do rio, com cais e barco), entrada
-     de caverna encravada no penhasco noroeste, rio com ponte, 201 árvores,
+     de caverna encravada no penhasco noroeste, rio com ponte, cerca de 100 árvores,
      7 cobre + 5 ferro, 2 baús simples, 5 NPCs e a MESMA distribuição de
      monstros do mapa antigo (12 fácil / 10 médio / 7 difícil / 1 dragão).
    - A folha de entrada de caverna foi recortada: `entrada_caverna`,
@@ -256,8 +262,9 @@ Próximos passos:
      o `mapas_texto.gd`. O mapa `mundo` antigo foi substituído pela Vila1.
    - Mapa de dentro da caverna (a boca já está lá, com `destino` vazio).
    - O mapa a leste da ponte (a `ObjSaida` já está lá, com `destino` vazio).
-   - As folhas novas de `Assets/Props/` (baús retos; tocos e rochas
-     mineradas) continuam sem reprocessar.
+   - Das folhas novas de `Assets/Props/` só árvores, tocos, muda e rochas
+     foram reprocessados. O resto (baús retos, demais objetos) não: rodar o
+     `processar_mundo.py` inteiro muda cerca de 50 desenhos.
    - 32 peças de casa (horta, fazenda, forja, pesca, igreja) ainda sem uso.
 
 1. Cadastrar em `dados.gd` os itens novos que já têm ícone (96 em
@@ -269,6 +276,10 @@ Próximos passos:
 4. NPC ferreiro (`personagens/npc_ferreiro.png`) existe, sem NPC no jogo.
 5. Fundos de mina, montanha, masmorra, lago, cemitério, neve e ruínas
    esperam essas regiões existirem.
+
+Regras de mapa (dez/2026): nada de árvore em cima das pedras da borda; o
+bloco logo à frente de cada porta fica sempre livre (o jogo garante); baús
+com clareira em volta; nada desenhado fora do mapa; areia sem contorno.
 
 Pendências:
 - Samuel relatou "muitos erros" ao rodar uma versão antiga no computador

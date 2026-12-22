@@ -153,14 +153,24 @@ func _sorte(a: float, b: float, s: int) -> float:
 func _pedra(lista: Array, centro: Vector2, escala: float, luz: float, chave: int) -> void:
 	var r: Rect2 = lista[int(_sorte(centro.x, centro.y, chave) * lista.size()) % lista.size()]
 	var tam := r.size * 0.5 * escala
-	tela.draw_texture_rect_region(atlas, Rect2((centro - tam * 0.5).round(), tam.round()),
-			r, Color(luz, luz * 0.975, luz * 0.92))
+	var destino := Rect2((centro - tam * 0.5).round(), tam.round())
+	# nada passa da beirada do mapa: o que sobraria fora é cortado
+	var dentro := destino.intersection(Rect2(0, 0, largura * T, altura * T))
+	if not dentro.has_area():
+		return
+	var fator := r.size / destino.size
+	var fonte := Rect2(r.position + (dentro.position - destino.position) * fator,
+			dentro.size * fator)
+	tela.draw_texture_rect_region(atlas, dentro, fonte, Color(luz, luz * 0.975, luz * 0.92))
 
 
 func _paredao(col: Dictionary) -> void:
 	for gx: int in col:
 		for f: Vector3 in col[gx]:
-			tela.draw_rect(Rect2(gx, f.x, 2, f.y - f.x), Color8(56, 50, 62))
+			var faixa := Rect2(gx, f.x, 2, f.y - f.x).intersection(
+					Rect2(0, 0, largura * T, altura * T))
+			if faixa.has_area():
+				tela.draw_rect(faixa, Color8(56, 50, 62))
 	var pedras: Array = []
 	var x := -48.0
 	var i := 0
@@ -277,6 +287,8 @@ func _pe_da_montanha(col: Dictionary) -> void:
 
 func _capim(p: Vector2, quantos: int) -> void:
 	var cores := [Color8(98, 146, 50), Color8(112, 164, 56), Color8(78, 122, 46)]
+	if not Rect2(5, 7, largura * T - 10, altura * T - 10).has_point(p):
+		return
 	for i in quantos:
 		var base := p + Vector2(_sorte(p.x, p.y, 30 + i) * 10.0 - 5.0, _sorte(p.x, p.y, 40 + i) * 3.0)
 		var alt := 3.0 + _sorte(p.x, p.y, 50 + i) * 4.0

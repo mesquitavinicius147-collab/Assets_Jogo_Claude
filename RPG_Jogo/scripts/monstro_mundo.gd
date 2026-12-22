@@ -267,6 +267,5 @@ func _animar(delta: float) -> void:
 		Anim4D.aplicar(sprite, _olhando, _anim, 2 if correndo else 1)
 		sprite.scale = sprite.scale.lerp(Vector2.ONE, 0.3)
 	else:
-		_anim += delta
 		Anim4D.aplicar(sprite, _olhando, 0.0, 0)
-		Anim4D.respirar(sprite, _anim, 0.025)
+		sprite.scale = Vector2.ONE

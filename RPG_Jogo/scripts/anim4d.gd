@@ -44,9 +44,3 @@ static func aplicar(sp: Sprite2D, dir: Vector2, fase: float, modo: int) -> void:
 	elif modo == 2:
 		c = 5 + (int(fase) % 4)
 	sp.frame_coords = Vector2i(c, l)
-
-
-## Respiração de quem está parado: o peito sobe e desce de leve.
-static func respirar(sp: Sprite2D, t: float, forca: float = 0.018) -> void:
-	var s := sin(t * 2.4) * forca
-	sp.scale = sp.scale.lerp(Vector2(1.0 - s * 0.5, 1.0 + s), 0.25)

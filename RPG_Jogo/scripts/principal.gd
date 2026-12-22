@@ -45,7 +45,7 @@ var em_combate: bool = false
 var coletando = null
 var trocando_mapa: bool = false
 var _volta_mapa: String = ""    # de onde entrei na casa
-var _volta_pos: Vector2 = Vector2.ZERO
+var _volta_pos: Vector2 = Vector2.ZERO   # o bloco livre em frente à porta
 var _porta_travada: bool = false
 var _tempo_coleta: float = 0.0
 var _total_coleta: float = 1.0
@@ -194,7 +194,12 @@ func _carregar_mapa(nome: String, primeira: bool = false) -> void:
 			var no2 = CenaNpc.new()
 			no2.add_child(_sprite_de(str(Dados.NPCS[str(n["id"])]["sprite"])))
 			no2.configurar(str(n["id"]), n["pos"])
-			no2.jogador = jogador
+			# NPC também é obstáculo: não dá para atravessar
+			var corpo := StaticBody2D.new()
+			corpo.collision_layer = 1
+			corpo.collision_mask = 0
+			corpo.add_child(_colisor(Vector2(20, 14), Vector2(0, 9)))
+			no2.add_child(corpo)
 			add_child(no2)
 			npcs.append(no2)
 
@@ -412,7 +417,8 @@ func _checar_porta() -> void:
 		_sair_da_casa()
 	else:
 		_volta_mapa = mapa.nome_mapa
-		_volta_pos = jogador.global_position
+		# na volta você aparece um bloco à frente da porta, nunca em cima dela
+		_volta_pos = mapa.centro_do_tile(t + Vector2i(0, 1))
 		await _mudar_para(destino, Vector2.ZERO, "Entrando...")
 
 
@@ -530,6 +536,7 @@ func _interagir() -> void:
 		_parar_coleta(); return
 	match _tipo_alvo:
 		"npc":
+			_alvo_atual.virar_para(jogador.global_position)
 			# o mercador abre a loja em vez do diálogo de contratação
 			if bool(Dados.NPCS[_alvo_atual.id_npc].get("loja", false)):
 				ui.abrir_loja()
@@ -615,12 +622,14 @@ func _abrir_bau(b) -> void:
 	var tela = TelaBau.new()
 	bau_aberto_tela = tela
 	ui.add_child(tela)
+	ui.definir_bau(true)
 	tela.fechou.connect(_fechou_bau.bind(b))
 	tela.abrir(chave)
 
 
 func _fechou_bau(b) -> void:
 	bau_aberto_tela = null
+	ui.definir_bau(false)
 	jogador.travado = false
 	_atualizar_sprite_bau(b)
 

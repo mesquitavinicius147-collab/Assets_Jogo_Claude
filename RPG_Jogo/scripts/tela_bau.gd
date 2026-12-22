@@ -29,19 +29,14 @@ var _pronto: bool = false
 
 func _ready() -> void:
 	modulate.a = 0.0
-	set_anchors_preset(Control.PRESET_FULL_RECT)
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	z_index = 80
 
 
 func abrir(ch: String) -> void:
 	chave = ch
-	var veu := ColorRect.new()
-	veu.color = Color(0.010, 0.020, 0.040, 0.80)
-	veu.position = Vector2.ZERO
-	veu.size = Vector2(1152, 648)
-	veu.mouse_filter = Control.MOUSE_FILTER_STOP
-	add_child(veu)
+	var centro_tela := EfeitosUI.area_central(self)
 
 	var n: int = (Estado.conteudo_bau(chave) as Array).size()
 	var linhas: int = maxi(2, int(ceil(float(n) / float(COLUNAS))))
@@ -50,14 +45,14 @@ func abrir(ch: String) -> void:
 	var pos := Vector2((1152.0 - LARG) * 0.5, (648.0 - altura) * 0.5)
 
 	_moldura = PainelDourado.novo(pos, Vector2(LARG, altura), "BAÚ")
-	add_child(_moldura)
+	centro_tela.add_child(_moldura)
 
 	_caixa = PanelContainer.new()
 	_caixa.position = pos + Vector2(0.0, PainelDourado.ALT_CABECALHO)
 	_caixa.size = Vector2(LARG, altura - PainelDourado.ALT_CABECALHO)
 	_caixa.custom_minimum_size = _caixa.size
 	_caixa.add_theme_stylebox_override("panel", PainelDourado.vazio(14))
-	add_child(_caixa)
+	centro_tela.add_child(_caixa)
 
 	var col := VBoxContainer.new()
 	col.add_theme_constant_override("separation", 10)
@@ -87,12 +82,8 @@ func abrir(ch: String) -> void:
 	col.add_child(_rodape)
 
 	_atualizar()
-	pivot_offset = get_viewport_rect().size * 0.5
-	scale = EfeitosUI.ESCALA_FECHADO
-	var tw := create_tween().set_parallel(true)
+	var tw := create_tween()
 	tw.tween_property(self, "modulate:a", 1.0, EfeitosUI.ABRIR)
-	tw.tween_property(self, "scale", Vector2.ONE, EfeitosUI.ABRIR) \
-		.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	await tw.finished
 	_pronto = true
 
@@ -148,11 +139,9 @@ func _sair() -> void:
 	if not _pronto:
 		return
 	_pronto = false
-	# some devagar, encolhendo, antes de devolver o controle
-	pivot_offset = size * 0.5
-	var tw := create_tween().set_parallel(true)
+	# some devagar antes de devolver o controle
+	var tw := create_tween()
 	tw.tween_property(self, "modulate:a", 0.0, EfeitosUI.FECHAR)
-	tw.tween_property(self, "scale", EfeitosUI.ESCALA_FECHADO, EfeitosUI.FECHAR)
 	await tw.finished
 	fechou.emit()
 	queue_free()
