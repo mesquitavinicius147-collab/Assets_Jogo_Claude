@@ -196,6 +196,10 @@ Feito:
   pedrinhas e terra sem emenda (`tornar_continuo_corte`), e transição entre
   calçamento/terra e grama/grama escura.
 
+- Editor do Godot = jogo: `mapa_cena.gd` (@tool) desenha o chão com bordas
+  e montanha e mostra cada peça com a figura certa e as casas no tamanho
+  real. `mapa.gd` também roda no editor (não depender de autoload no desenho).
+
 Próximos passos:
 - Montanha/penhasco: usa a folha `Assets/Tilesets/PENHASCO.jpeg` (3x5,
   prompt em `GERAR_PENHASCO.md`), recortada por `penhascos()` em
