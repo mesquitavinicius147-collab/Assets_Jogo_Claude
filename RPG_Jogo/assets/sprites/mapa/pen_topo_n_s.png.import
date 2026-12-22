@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://et65u2yb1bd6"
-path="res://.godot/imported/crista_dir.png-be5a388c9fd34ff575edd844bcdd2459.ctex"
+uid="uid://ddv37pw8wjcxp"
+path="res://.godot/imported/pen_topo_n_s.png-ee1d791965e4be5e106200f7e5e351fd.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/mapa/crista_dir.png"
-dest_files=["res://.godot/imported/crista_dir.png-be5a388c9fd34ff575edd844bcdd2459.ctex"]
+source_file="res://assets/sprites/mapa/pen_topo_n_s.png"
+dest_files=["res://.godot/imported/pen_topo_n_s.png-ee1d791965e4be5e106200f7e5e351fd.ctex"]
 
 [params]
 

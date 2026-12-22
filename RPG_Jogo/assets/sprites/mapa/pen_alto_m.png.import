@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dtrl0nk5bqstu"
-path="res://.godot/imported/montanha_topo.png-8a402260ce41ea7c23e983f3c5bec87a.ctex"
+uid="uid://mck3pv5fdsx2"
+path="res://.godot/imported/pen_alto_m.png-58a9be2e5b2aa2f0af10cc5aaf21c590.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/mapa/montanha_topo.png"
-dest_files=["res://.godot/imported/montanha_topo.png-8a402260ce41ea7c23e983f3c5bec87a.ctex"]
+source_file="res://assets/sprites/mapa/pen_alto_m.png"
+dest_files=["res://.godot/imported/pen_alto_m.png-58a9be2e5b2aa2f0af10cc5aaf21c590.ctex"]
 
 [params]
 

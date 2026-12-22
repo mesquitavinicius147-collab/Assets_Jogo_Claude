@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://4xejdvfe1ta0"
-path="res://.godot/imported/crista_esq.png-42f29b0c16585079b1b65129123d1324.ctex"
+uid="uid://b2uinfrpkbw28"
+path="res://.godot/imported/pen_baixo_e.png-02cf6ef1a9d1951c3c9db4c292aa9775.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/mapa/crista_esq.png"
-dest_files=["res://.godot/imported/crista_esq.png-42f29b0c16585079b1b65129123d1324.ctex"]
+source_file="res://assets/sprites/mapa/pen_baixo_e.png"
+dest_files=["res://.godot/imported/pen_baixo_e.png-02cf6ef1a9d1951c3c9db4c292aa9775.ctex"]
 
 [params]
 

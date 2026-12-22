@@ -197,10 +197,10 @@ Feito:
   calçamento/terra e grama/grama escura.
 
 Próximos passos:
-- Montanha/penhasco: há uma versão PROVISÓRIA montada das texturas
-  atuais (`penhascos()` em `processar_mundo.py`: paredão de 2 blocos,
-  topo e cristas). A definitiva espera a folha
-  `Assets/Tilesets/PENHASCO.png` (prompt em `GERAR_PENHASCO.md`, 3x5).
+- Montanha/penhasco: usa a folha `Assets/Tilesets/PENHASCO.jpeg` (3x5,
+  prompt em `GERAR_PENHASCO.md`), recortada por `penhascos()` em
+  `processar_mundo.py` (peças `mapa/pen_*`). Os cantos internos da folha
+  ainda não são usados.
 0. **FEITO em 22/dez/2026: mapas no editor do Godot (primeira etapa).**
    O desenho dos mapas saiu do código. Como funciona agora:
    - `scripts/mapa.gd` ficou só com as REGRAS (colisão, coleta, porta, dia e

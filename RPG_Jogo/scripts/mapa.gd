@@ -1,3 +1,4 @@
+@tool
 extends Node2D
 ##============================================================================
 ## MAPA — as REGRAS do mundo: o que bloqueia, o que se colhe, o que a porta
@@ -8,6 +9,7 @@ extends Node2D
 ## texto, vivem em mapas_texto.gd e continuam funcionando (carregar).
 ##============================================================================
 const MapasTexto = preload("res://scripts/mapas_texto.gd")
+const TAM := 32    # o mesmo de Dados.TAM_TILE (o editor não carrega o Dados)
 const MAPAS := MapasTexto.MAPAS
 
 const LEGENDA := {
@@ -290,23 +292,7 @@ func carregar_cena(caminho: String) -> void:
 		padrao = "."
 	_zerar()
 
-	# ---- terreno: o que você pintou
-	for y in range(altura):
-		var fila: Array = []
-		for x in range(largura):
-			fila.append(padrao)
-		grade.append(fila)
-	var camada: TileMapLayer = raiz.get_node_or_null("Chao")
-	if camada != null:
-		for c in camada.get_used_cells():
-			if c.x < 0 or c.y < 0 or c.x >= largura or c.y >= altura:
-				continue
-			var d: TileData = camada.get_cell_tile_data(c)
-			if d == null:
-				continue
-			var l := str(d.get_custom_data("letra"))
-			if l != "":
-				grade[c.y][c.x] = l
+	_ler_terreno(raiz, padrao)
 
 	# ---- peças arrastadas
 	var caixa := raiz.get_node_or_null("Objetos")
@@ -321,6 +307,52 @@ func carregar_cena(caminho: String) -> void:
 	_montar_colisao()
 	_montar_extras()
 	queue_redraw()
+
+
+## O terreno pintado no TileMapLayer vira a grade de letras.
+func _ler_terreno(raiz: Node, padrao: String) -> void:
+	for y in range(altura):
+		var fila: Array = []
+		for x in range(largura):
+			fila.append(padrao)
+		grade.append(fila)
+	var camada: TileMapLayer = raiz.get_node_or_null("Chao")
+	if camada == null:
+		return
+	for c in camada.get_used_cells():
+		if c.x < 0 or c.y < 0 or c.x >= largura or c.y >= altura:
+			continue
+		var d: TileData = camada.get_cell_tile_data(c)
+		if d == null:
+			continue
+		var l := str(d.get_custom_data("letra"))
+		if l != "":
+			grade[c.y][c.x] = l
+
+
+## Prévia do chão dentro do editor: desenha igual ao jogo, sem colisão.
+func desenhar_previa(raiz: Node) -> void:
+	largura = int(raiz.get("largura"))
+	altura = int(raiz.get("altura"))
+	externo = bool(raiz.get("externo"))
+	casa = bool(raiz.get("casa"))
+	var padrao := str(raiz.get("chao_padrao"))
+	_zerar()
+	_ler_terreno(raiz, padrao if padrao != "" else ".")
+	_montar_chao()
+	_montar_bordas()
+	_montar_extras()
+	queue_redraw()
+
+
+## No editor não há Dados: carrega direto, em metade do tamanho (arte 2x).
+func _tex_editor(caminho: String) -> Texture2D:
+	var t := load("res://assets/sprites/" + caminho) as Texture2D
+	if t == null:
+		return null
+	var it := ImageTexture.create_from_image(t.get_image())
+	it.set_size_override(Vector2i(t.get_width() / 2, t.get_height() / 2))
+	return it
 
 
 ## Traduz uma peça do editor para o que o jogo já sabe usar.
@@ -372,7 +404,7 @@ func _ler_predio(tl: Vector2i, d: Dictionary) -> void:
 	var destino := str(d.get("destino", ""))
 	if destino != "":
 		portas_tile[tl] = destino
-	var tt := float(Dados.TAM_TILE)
+	var tt := float(TAM)
 	_fachadas_cena.append({
 		"largura_tiles": float(d.get("largura_tiles", 7.0)),
 		"sprite": str(d["sprite"]),
@@ -405,16 +437,16 @@ func solido_do_mapa(x: int, y: int) -> bool:
 
 
 func tile_em(pos: Vector2) -> Vector2i:
-	return Vector2i(int(floor(pos.x / Dados.TAM_TILE)), int(floor(pos.y / Dados.TAM_TILE)))
+	return Vector2i(int(floor(pos.x / TAM)), int(floor(pos.y / TAM)))
 
 
 func centro_do_tile(t: Vector2i) -> Vector2:
-	return Vector2(t.x * Dados.TAM_TILE + Dados.TAM_TILE * 0.5,
-			t.y * Dados.TAM_TILE + Dados.TAM_TILE * 0.5)
+	return Vector2(t.x * TAM + TAM * 0.5,
+			t.y * TAM + TAM * 0.5)
 
 
 func tamanho_px() -> Vector2:
-	return Vector2(largura * Dados.TAM_TILE, altura * Dados.TAM_TILE)
+	return Vector2(largura * TAM, altura * TAM)
 
 
 func fundo_batalha() -> String:
@@ -444,10 +476,10 @@ func _montar_colisao() -> void:
 				x += 1
 			var larg := x - inicio
 			var forma := RectangleShape2D.new()
-			forma.size = Vector2(larg * Dados.TAM_TILE, Dados.TAM_TILE)
+			forma.size = Vector2(larg * TAM, TAM)
 			var cs := CollisionShape2D.new()
 			cs.shape = forma
-			cs.position = Vector2((inicio + larg * 0.5) * Dados.TAM_TILE, (y + 0.5) * Dados.TAM_TILE)
+			cs.position = Vector2((inicio + larg * 0.5) * TAM, (y + 0.5) * TAM)
 			_corpo.add_child(cs)
 			formas += 1
 	print("[mapa] %s: %d formas de colisão" % [nome_mapa, formas])
@@ -543,7 +575,8 @@ func _bordas_de(x: int, y: int) -> Array:
 
 func _tex(caminho: String) -> Texture2D:
 	if not _texturas.has(caminho):
-		_texturas[caminho] = Dados.carregar_textura(caminho)
+		_texturas[caminho] = _tex_editor(caminho) if Engine.is_editor_hint() \
+				else Dados.carregar_textura(caminho)
 	return _texturas[caminho]
 
 
@@ -588,7 +621,7 @@ func _montar_extras() -> void:
 		for x in range(int(b[0]), int(b[2]) + 1):
 			if letra(x, int(b[3])) == porta:
 				px = float(x) + 0.5
-		var t := float(Dados.TAM_TILE)
+		var t := float(TAM)
 		fachadas.append({
 			"largura_tiles": 7.3 if ch == "H" else 9.4,
 			"sprite": "mapa/casa_jogador_fachada.png" if ch == "H" else "mapa/casa_loja_fachada.png",
@@ -623,25 +656,20 @@ func _chao_de(x: int, y: int, chao: String) -> String:
 	return chao
 
 
-## A montanha a céu aberto: as duas fileiras de baixo são o paredão de
-## frente; o resto é o topo.
+## A montanha a céu aberto (peças da folha PENHASCO): as duas fileiras de
+## baixo são o paredão de frente; o resto é o topo, com beirada de pedras.
 func _montanha(x: int, y: int) -> String:
+	var esq := letra(x - 1, y) == "#"
+	var dir := letra(x + 1, y) == "#"
+	var lado := "m" if esq and dir else ("d" if esq else ("e" if dir else "s"))
+	var nome := "topo"
 	if letra(x, y + 1) != "#":
-		# paredão de um bloco só (sem montanha em cima) usa a peça inteira
-		return "mapa/penhasco_base.png" if letra(x, y - 1) == "#" else "mapa/penhasco.png"
-	if letra(x, y + 2) != "#":
-		return "mapa/penhasco_alto.png"
-	return "mapa/montanha_topo.png"
-
-
-## Fileira de pedras nas beiradas que não têm montanha ao lado.
-func _desenhar_cristas(x: int, y: int, p: Vector2) -> void:
-	if letra(x - 1, y) != "#":
-		draw_texture(_tex("mapa/crista_esq.png"), p)
-	if letra(x + 1, y) != "#":
-		draw_texture(_tex("mapa/crista_dir.png"), p)
-	if letra(x, y - 1) != "#":
-		draw_texture(_tex("mapa/crista_cima.png"), p)
+		nome = "base" if letra(x, y - 1) == "#" else "baixo"
+	elif letra(x, y + 2) != "#":
+		nome = "alto"
+	elif letra(x, y - 1) != "#":
+		nome = "topo_n"
+	return "mapa/pen_%s_%s.png" % [nome, lado]
 
 
 func _e_parede(ch: String) -> bool:
@@ -650,13 +678,13 @@ func _e_parede(ch: String) -> bool:
 
 ## Desenha a textura centrada no tile (objeto mais alto sobe para cima).
 func _desenhar_no_tile(tex: Texture2D, p: Vector2) -> void:
-	var t := float(Dados.TAM_TILE)
+	var t := float(TAM)
 	var tam := tex.get_size()
 	draw_texture(tex, p + Vector2(t, t) * 0.5 - tam * 0.5)
 
 
 func _draw() -> void:
-	var t := float(Dados.TAM_TILE)
+	var t := float(TAM)
 	var esgoto := not externo and not casa
 	for y in range(grade.size()):
 		for x in range(largura):
@@ -685,8 +713,6 @@ func _draw() -> void:
 				var tx := _tex(spr)
 				if tx != null and tx.get_height() <= 40:
 					_desenhar_no_tile(tx, p)
-				if ch == "#" and externo:
-					_desenhar_cristas(x, y, p)
 			# primeiro todas as sombrinhas, depois todos os preenchimentos
 			for b in bordas_grade[y][x]:
 				draw_texture(_tex(str(b).replace("/borda_", "/filete_")), p)

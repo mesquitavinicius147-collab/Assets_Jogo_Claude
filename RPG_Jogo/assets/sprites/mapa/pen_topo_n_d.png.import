@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://c3roc2vair7mg"
-path="res://.godot/imported/penhasco_alto.png-c321c46328f143d30dec117bd06093d9.ctex"
+uid="uid://d7eb06ibmtfw"
+path="res://.godot/imported/pen_topo_n_d.png-bc662ff9cdcd0b5af724e5db091337ec.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/mapa/penhasco_alto.png"
-dest_files=["res://.godot/imported/penhasco_alto.png-c321c46328f143d30dec117bd06093d9.ctex"]
+source_file="res://assets/sprites/mapa/pen_topo_n_d.png"
+dest_files=["res://.godot/imported/pen_topo_n_d.png-bc662ff9cdcd0b5af724e5db091337ec.ctex"]
 
 [params]
 
