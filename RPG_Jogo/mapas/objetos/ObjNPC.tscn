@@ -1,0 +1,12 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/objetos/obj_npc.gd" id="1_82ti1"]
+[ext_resource type="Texture2D" path="res://assets/sprites/personagens/npc_soldado.png" id="2_8fi7q"]
+
+[node name="ObjNPC" type="Node2D" unique_id=153889082]
+script = ExtResource("1_82ti1")
+
+[node name="Previa" type="Sprite2D" parent="." unique_id=629314854]
+texture_filter = 1
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("2_8fi7q")

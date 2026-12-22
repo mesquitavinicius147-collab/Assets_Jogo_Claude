@@ -1,0 +1,12 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/objetos/obj_inicio.gd" id="1_ech2w"]
+[ext_resource type="Texture2D" path="res://assets/sprites/personagens/jogador.png" id="2_hcb04"]
+
+[node name="ObjInicio" type="Node2D" unique_id=1579862789]
+script = ExtResource("1_ech2w")
+
+[node name="Previa" type="Sprite2D" parent="." unique_id=1542799558]
+texture_filter = 1
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("2_hcb04")

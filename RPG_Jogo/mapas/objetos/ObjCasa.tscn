@@ -1,0 +1,12 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/objetos/obj_casa.gd" id="1_vxwx2"]
+[ext_resource type="Texture2D" path="res://assets/sprites/mapa/casa_jogador_fachada.png" id="2_xqpo7"]
+
+[node name="ObjCasa" type="Node2D" unique_id=2122180318]
+script = ExtResource("1_vxwx2")
+
+[node name="Previa" type="Sprite2D" parent="." unique_id=435400906]
+texture_filter = 1
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("2_xqpo7")

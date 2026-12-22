@@ -1,0 +1,15 @@
+extends Node2D
+##  PONTO DE MONSTRO — aqui PODE nascer monstro. Nem todo ponto nasce em
+##  toda partida (o jogo sorteia uma parte), e a hora do dia decide quem.
+##    facil   slime de dia, morcego e aranha à noite
+##    medio   nada de dia; morcego, goblin e aranha à noite
+##    dificil nada de dia; lobo, esqueleto e mago sombrio à noite
+##    chefe   dragão a qualquer hora
+##    rato    rato a qualquer hora (esgoto)
+@export_enum("facil", "medio", "dificil", "chefe", "rato") var forca: String = "facil"
+
+const _GRUPO := {"facil": "x", "medio": "y", "dificil": "z", "chefe": "X", "rato": "r"}
+
+
+func dados_do_objeto() -> Dictionary:
+	return {"tipo": "monstro", "grupo": str(_GRUPO.get(forca, "x"))}

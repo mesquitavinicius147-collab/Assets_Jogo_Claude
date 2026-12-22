@@ -1,0 +1,12 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/objetos/obj_arvore.gd" id="1_luut0"]
+[ext_resource type="Texture2D" path="res://assets/sprites/mapa/arvore.png" id="2_xxvbt"]
+
+[node name="ObjArvore" type="Node2D" unique_id=251758660]
+script = ExtResource("1_luut0")
+
+[node name="Previa" type="Sprite2D" parent="." unique_id=2050567196]
+texture_filter = 1
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("2_xxvbt")

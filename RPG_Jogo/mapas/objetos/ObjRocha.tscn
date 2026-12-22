@@ -1,0 +1,12 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/objetos/obj_rocha.gd" id="1_5lygt"]
+[ext_resource type="Texture2D" path="res://assets/sprites/mapa/rocha_cobre.png" id="2_5h6vk"]
+
+[node name="ObjRocha" type="Node2D" unique_id=1237147253]
+script = ExtResource("1_5lygt")
+
+[node name="Previa" type="Sprite2D" parent="." unique_id=537305534]
+texture_filter = 1
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("2_5h6vk")

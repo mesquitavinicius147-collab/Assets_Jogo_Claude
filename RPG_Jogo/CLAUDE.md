@@ -192,47 +192,46 @@ Feito:
 - Efeitos de clique, de abrir/fechar menu e de encontro com monstro.
 
 Próximos passos:
-0. **PRÓXIMA TAREFA (decidida em 20/dez/2026): mapas no editor do Godot.**
-   Hoje os mapas são texto (letras em `mapa.gd`, `MAPAS`) e o Claude monta
-   bloco por bloco. Decisão: o Samuel passa a DESENHAR os mapas no Godot
-   (TileMapLayer), e o Claude só liga e confere. O Gemini NÃO faz mapas
-   prontos (imagem não tem colisão nem objetos interativos); ele continua
-   fazendo só as peças. Plano:
-   - TileSet com todos os blocos de `mapa/` e a colisão definida em cada
-     um (água, parede, penhasco bloqueiam; grama, piso, calçamento não).
-   - Bordas suaves entre terrenos continuam automáticas (terrain/autotile
-     do Godot ou o sistema atual de `bordas_grade`).
-   - Árvore, rocha, baú, porta, cama, balcão, casa (fachada), NPC, ponto de
-     monstro e entrada/saída viram cenas (.tscn) que o Samuel arrasta
-     para o mapa e já funcionam sozinhas.
-   - Converter os 4 mapas atuais (mundo, esgoto, casa_jogador, casa_loja)
-     para o formato novo, sem perder nada que existe hoje.
-   - Escrever um guia curto em português para o Samuel: como pintar um
-     mapa novo, como colocar as peças, como testar.
+0. **FEITO em 22/dez/2026: mapas no editor do Godot (primeira etapa).**
+   O desenho dos mapas saiu do código. Como funciona agora:
+   - `scripts/mapa.gd` ficou só com as REGRAS (colisão, coleta, porta, dia e
+     noite, bordas, fundo de batalha). Os mapas de texto antigos saíram para
+     `scripts/mapas_texto.gd` e continuam funcionando.
+   - `mapa.carregar_cena()` lê um mapa desenhado. `principal.gd` prefere
+     `res://mapas/<nome>.tscn`; se não existir, cai no texto antigo. É assim
+     que os dois sistemas convivem.
+   - Por dentro, a grade de letras CONTINUA sendo a representação: o TileSet
+     guarda a letra em custom data e o `carregar_cena` preenche a mesma
+     `grade`. Por isso chão, bordas, água e colisão não precisaram mudar.
+   - Colisão NÃO está no TileSet: continua na `LEGENDA` do `mapa.gd`. Casa e
+     entrada de caverna bloqueiam por `solidos_extra` (fora do desenho, para
+     o chão pintado continuar aparecendo embaixo).
+   - `mapas/tileset_mundo.tres` (19 terrenos), `mapas/objetos/*.tscn` (10
+     peças com campos no Inspetor), `mapas/Vila1.tscn` (o mapa inicial).
+   - `MAPA_INICIAL` em `principal.gd` manda em que mapa o jogo começa: hoje
+     "Vila1". Saída ou caverna com `destino` vazio não faz nada (não quebra).
+   - Ferramentas de nascimento (rodar só uma vez, não repetir):
+     `ferramentas/godot/construir.gd` (tileset + cenas de objeto),
+     `desenhar_vila1.py` (traça o mapa) e `montar_vila1.gd` (vira .tscn).
+     A partir daqui quem edita a Vila1 é o Samuel, no editor.
+   - Guia do Samuel: `mapas/COMO_DESENHAR_UM_MAPA.md`.
+   - A Vila1 tem: 6 casas (pesca na beira do rio, com cais e barco), entrada
+     de caverna encravada no penhasco noroeste, rio com ponte, 201 árvores,
+     7 cobre + 5 ferro, 2 baús simples, 5 NPCs e a MESMA distribuição de
+     monstros do mapa antigo (12 fácil / 10 médio / 7 difícil / 1 dragão).
+   - A folha de entrada de caverna foi recortada: `entrada_caverna`,
+     `entrada_mina`, `entrada_masmorra` + 16 peças (paredes com tocha, veios
+     de ouro e ferro, estalagmites, estalactites, cristais).
+
+   FALTA nesta frente:
+   - Converter `esgoto`, `casa_jogador` e `casa_loja` para cena e aposentar
+     o `mapas_texto.gd`. O mapa `mundo` antigo foi substituído pela Vila1.
+   - Mapa de dentro da caverna (a boca já está lá, com `destino` vazio).
+   - O mapa a leste da ponte (a `ObjSaida` já está lá, com `destino` vazio).
    - As folhas novas de `Assets/Props/` (baús retos; tocos e rochas
-     mineradas) já estão no repositório mas ainda NÃO foram reprocessadas
-     para o jogo: rodar `processar_mundo.py` nessa tarefa.
-   - As folhas 2 e 3 de casas JÁ foram recortadas (21/dez/2026). O jogo
-     tem agora 6 fachadas: `casa_jogador`, `casa_loja`, `casa_fazenda`,
-     `casa_forja`, `casa_pesca`, `casa_igreja`, mais `barco_remo` e 32
-     peças novas (horta, fazenda, forja, pesca, igreja). Nenhuma delas
-     está usada em mapa ainda: falta letra na `LEGENDA` / cena de objeto.
-   - A folha de entrada de caverna JÁ FOI GERADA (21/dez/2026):
-     `Assets/Tilesets/ENTRADA CAVERNA.jpeg` + `GERAR_ENTRADA_CAVERNA.md`.
-     Ainda NÃO foi recortada nem processada para o jogo. Conteúdo:
-     3 entradas em 3/4 (caverna natural com arco de pedra e 2 tochas,
-     mina com escoras de madeira e placa em branco, masmorra com arco
-     ogival e 2 braseiros de chama azul) e 16 peças em 8 colunas x 2
-     linhas. Linha 1 (objetos soltos): pedregulho, monte de pedras,
-     placa de madeira, tocha de chão, braseiro, carrinho de minério,
-     picareta com pá e caixote, escada de mão. Linha 2: parede cinza
-     com tocha (tile), parede marrom com tocha (tile), escuridão
-     (tile de chão), parede com veio de OURO (tile), parede com veio
-     de FERRO (tile), estalagmites (objeto), estalactites no topo
-     (tile), cristais azuis (objeto).
-     Observação: a folha chegou pelo aplicativo já reduzida para
-     2576x1449 (o original do Gemini é 2688x1512). Se a qualidade do
-     recorte sofrer, pedir o arquivo original ao Samuel.
+     mineradas) continuam sem reprocessar.
+   - 32 peças de casa (horta, fazenda, forja, pesca, igreja) ainda sem uso.
+
 1. Cadastrar em `dados.gd` os itens novos que já têm ícone (96 em
    `itens/`): nome, descrição, preço, atributos, drops de monstro.
 2. Usar a tela de título (`combate/titulo.png`) e o mapa do reino

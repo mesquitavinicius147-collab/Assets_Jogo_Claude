@@ -418,6 +418,82 @@ DECOR3 = [["ancora", "boia", "remos", "suporte_varas", "covo", "varal_peixes", "
           ["banco_igreja", "altar", "pulpito", "pia_batismal", "castical", "sino", "vitral", "orgao"]]
 
 
+# ================================================================ CAVERNA
+# Folha ENTRADA CAVERNA: 3 entradas no topo + 16 peças (8 colunas x 2 linhas).
+# As entradas funcionam como as fachadas de casa: a imagem inteira vai por
+# cima do bloco, com a boca alinhada à passagem do mapa.
+ENTRADAS = ("entrada_caverna", "entrada_mina", "entrada_masmorra")
+ESCALA_ENTRADA = 0.50          # ~6 tiles de largura, pouco menor que uma casa
+
+DECOR_CAVERNA = [
+    ["pedregulho_grande", "monte_pedras", "placa_vazia", "tocha_poste",
+     "braseiro", "carrinho_minerio", "picareta_caixote", "escada_mao"],
+    ["parede_penhasco_tocha", "parede_caverna_tocha", "escuridao",
+     "parede_veio_ouro", "parede_veio_ferro", "estalagmites",
+     "estalactites", "cristais_azuis"],
+]
+ALT_CAVERNA = {
+    "pedregulho_grande": 36, "monte_pedras": 20, "placa_vazia": 38,
+    "tocha_poste": 48, "braseiro": 42, "carrinho_minerio": 36,
+    "picareta_caixote": 32, "escada_mao": 58,
+    "estalagmites": 34, "cristais_azuis": 28,
+}
+SOMBRA_CAVERNA = {"pedregulho_grande", "monte_pedras", "braseiro",
+                  "carrinho_minerio", "picareta_caixote", "estalagmites",
+                  "cristais_azuis"}
+# peças que são ladrilho de 64x64; valor = costurar sem emenda
+LADRILHO_CAVERNA = {"parede_penhasco_tocha": False, "parede_caverna_tocha": False,
+                    "escuridao": True, "parede_veio_ouro": False,
+                    "parede_veio_ferro": False, "estalactites": False}
+
+
+def caverna():
+    rgba = tirar_magenta(folha("Tilesets/ENTRADA CAVERNA.jpeg"))
+    h = rgba.shape[0]
+    a = (rgba[..., 3] > 60).astype(np.uint8)
+    n, _, est, _ = cv2.connectedComponentsWithStats(a, 8)
+    alto = [i for i in range(1, n)
+            if est[i, cv2.CC_STAT_AREA] >= 25000 and est[i, cv2.CC_STAT_TOP] < h * 0.55]
+    alto.sort(key=lambda i: est[i, cv2.CC_STAT_LEFT])
+    if len(alto) != 3:
+        print("   ATENÇÃO: achei %d entradas no topo, esperava 3" % len(alto))
+    fundo = 0
+    for nome, i in zip(ENTRADAS, alto):
+        x, y, ww, hh = est[i, :4]
+        lim = limpar(rgba[y:y + hh, x:x + ww].copy(), 0.02)
+        salvar(escalar(lim, ESCALA_ENTRADA), "mapa/%s.png" % nome)
+        fundo = max(fundo, y + hh)
+
+    cel = celulas(rgba[fundo + 4:], 8, 2)
+    feitos = 0
+    for i, linha in enumerate(DECOR_CAVERNA):
+        for j, nome in enumerate(linha):
+            if nome in LADRILHO_CAVERNA:
+                c = cel[i][j]
+                al = c[..., 3] > 60
+                ys, xs = np.where(al)
+                if len(ys) == 0:
+                    print("   vazio:", nome)
+                    continue
+                q = c[ys.min():ys.max() + 1, xs.min():xs.max() + 1]
+                tile = escalar(q, tam=(T, T))
+                if nome != "estalactites":
+                    tile[..., 3] = 255
+                if LADRILHO_CAVERNA[nome]:
+                    tile = tornar_continuo(tile)
+                salvar(tile, "mapa/%s.png" % nome)
+                feitos += 1
+                continue
+            c = limpar(cel[i][j])
+            if c is None:
+                print("   vazio:", nome)
+                continue
+            objeto(c, ALT_CAVERNA[nome], nome=nome,
+                   sombra_rx=0.3 if nome in SOMBRA_CAVERNA else 0.0)
+            feitos += 1
+    return feitos
+
+
 # ================================================================ ITENS
 ITENS = [
     ["adaga_cobre", "espada", "espada_aco", "espada_prata", "cimitarra", "montante", "lamina_runica", "espada_dragao"],
@@ -678,6 +754,7 @@ if __name__ == "__main__":
     print("casas 1:", casas())
     print("casas 2:", casas2())
     print("casas 3:", casas3())
+    print("caverna:", caverna())
     print("itens:", itens())
     icones(); print("icones ok")
     print("kit:", len(kit()))

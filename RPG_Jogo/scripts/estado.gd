@@ -191,7 +191,7 @@ func esta_exausto() -> bool:
 ## quando você sai e volta do esgoto.
 ## Conteúdo de um baú. Na primeira vez sorteia, e guarda: voltar depois
 ## mostra exatamente o que ficou lá dentro.
-func conteudo_bau(chave: String, teste: bool = false) -> Array:
+func conteudo_bau(chave: String, teste: bool = false, simples: bool = false) -> Array:
 	if baus.has(chave):
 		return baus[chave]
 	var lista: Array = []
@@ -209,7 +209,8 @@ func conteudo_bau(chave: String, teste: bool = false) -> Array:
 			var q := rng.randi_range(int(entrada[1]), int(entrada[2]))
 			if q > 0:
 				lista.append({"id": str(entrada[0]), "qtd": q})
-		if rng.randf() < 0.35:
+		# baú "simples" só dá poção, comida, moeda e material
+		if not simples and rng.randf() < 0.35:
 			var pecas: Array = Dados.EQUIPAMENTOS.keys()
 			lista.append({"id": str(pecas[rng.randi() % pecas.size()]), "qtd": 1})
 	baus[chave] = lista

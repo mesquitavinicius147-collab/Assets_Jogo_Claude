@@ -1,149 +1,25 @@
 extends Node2D
 ##============================================================================
-## MAPAS  —  o mundo é desenhado em texto. Edite as letras e o jogo muda.
-##============================================================================
-##  SUPERFÍCIE
-##   .  grama        ,  grama escura   t  terra / caminho
-##   #  pedra        ~  água           A  árvore (cortável)
-##   c  cobre        f  ferro          o  ouro
-##   H  parede casa  h  piso de madeira  D  porta
-##   C  cama (dormir à noite)          E  escada para o esgoto
-##   P  início       B  baú
-##   1 Bren  2 Sera  3 Lia  4 Torin
-##   x fácil  y médio  z difícil  X chefe
+## MAPA — as REGRAS do mundo: o que bloqueia, o que se colhe, o que a porta
+## faz, como o chão combina com o vizinho, que monstro nasce a que hora.
 ##
-##  ESGOTO
-##   p  piso   g  água suja   n  cano   #  parede
-##   U  escada de volta       Q  chegada       x rato   B baú
+## O DESENHO do mapa não mora aqui. Vem de uma cena .tscn que o Samuel
+## pinta no editor do Godot (carregar_cena). Os mapas antigos, ainda em
+## texto, vivem em mapas_texto.gd e continuam funcionando (carregar).
 ##============================================================================
-
-const MAPAS := {
-	"mundo": {
-		"largura": 56, "altura": 38, "externo": true,
-		"fundo_dia": "combate/fundo_campo.png",
-		"fundo_noite": "combate/fundo_campo_noite.png",
-		"ascii": """
-########################################################
-##################################################.##,##
-##.##,#########################################....#...#
-#....,###,.#####################################.......#
-#.......#...#########################.#######.##.......#
-#.......fo#######ft###########################.#...,...#
-#.........######.#.#########X####.c###########c.,......#
-#.,......########.t#..#.###ot.#......##########........#
-#.........########...f###.c#.c........#########...z.,..#
-#,....,..,#.####.z...A.c............,.,##.##.#.,.,..z..#
-#..........#..c.....Az...A....A........y.,f,#..Az...,..#
-#.,.......fz,,.....A...................y,A.#,..y.....A.#
-#...,...B........AA.A..A..,.,.,z......,...c....,.......#
-#A........A..,..,......A,......,...A.y,.....,........,.#
-#........,,..,.,.,....................A.A,AAA.AAA.A...A#
-#.....A................HWHHHHW........A.,A,..A..A.A...A#
-#.,..................t.HHHHHHH....3AxA..A.A.A...A..AAAA#
-#.......xAx.....,A.1...HWHHHHW...t........A..A.A.A,A...#
-#....,.............xt..HHHHHHH.......A..AA...AAAAAAA.AA#
-#..........A...........HHHdHHH...txA.....ty.AA.AAAAA.A.#
-#..A...AA...A,............tt.....t,.,.A.AA.,AAAAAA...AA#
-#..............x....t.....Pt..tttt2....AA.AAA.AAA.AA.A.#
-#,.......xttttttttttttttttttttttttttttttA.A...A,AAAA...#
-#.....,..,..A..A,...t..tt.tLLLLLLLLL.x.........AAAy.t..#
-#.....,.A~~,A.A,,.A,....AEtLLYLLLYLLx.AAAAA.A.y,A..AAA,#
-#..,..~..~~.~~.~....,.xA..tLLLLLLLLLyx.A..A,A.A,AAAAAA.#
-#.......~~~~~~~~..,.......tLLLLLLLLLx.....,..A,AA......#
-#....A~~~~~~~~~~,~........tLLYLLLYLL,.A.A....AA...y...A#
-#....,~~~~~~~~~~~~~~....4.tLLLLLLLLL..AA..AA..y,A...A.A#
-#.A..~~~~~~~~~~~~~~..~A,..tLLLLeLLLLA.A....,.A..A.AA.,.#
-#.A.,.~~~~~~~~~~~~~~~~.A..,...,ttA.......A.AA.AA.A..A..#
-#..,A~~~~~~~~~~~~~~~~~.........tt.....,...AAAB...A.A.A.#
-#...,.~.~~~~~.~~~~~~~~.....,...tt.....A...A,,.A.A.AA,.A#
-#...,.~.~~.~~.~~~~.~.A.........tt.....AAA..A.AAAA.A.A,.#
-#......~..~....~,.~..,.........tt.,.,A..A..............#
-#..................A......,....tt........,..........A,.#
-#,....,.......,,.A,..,.......A,........................#
-########################################################
-""",
-	},
-	"esgoto": {
-		"largura": 42, "altura": 30, "externo": false,
-		"fundo_dia": "combate/fundo_esgoto.png",
-		"fundo_noite": "combate/fundo_esgoto.png",
-		"ascii": """
-##########################################
-#########################n################
-###n#############ppppprppppp##############
-###pppppppppp####pppppprpBpp##############
-###pppppppppp####pppppppppppn#npppprppp###
-###pppppppppp####pppppppppppppppppppppp###
-###pppUpppppppppppppppppppppppppppppppp###
-###pppQpppppBppppppppppppppp###pppppppp###
-###pppppppppppppppppppppppppppppppppppr###
-###pppppppppppppppppppppppprppppppppppp###
-##########pp###################pppppppp###
-##########pp###################pppppprp###
-##########pp#######ppppppppp####n#pp######
-####pppppppppppp###ppppppppr######pp######
-####pppppppppppp###ppppppppp######pp######
-####ppggpggggggp###ppprpppppppppppppppp###
-####pgpgpgpgpggpppppppppppppppppppppppp###
-####pgpggggggggppppppppBpppp#pppppppppp###
-####ppppprpppppp#############pppppppppp###
-####ppppppppppprppppppppppppppppppppppp###
-#############ppppppppppppppppppprpppppp###
-#############rp##############pppppppppp###
-######pppppppppppppp###pppppppppppppppp###
-######pppppppppppppp###pppppprpppppp#n####
-######pgppggpgggpggp###pppppprpppppp######
-######pgpggpgppppggppppppppppppppppp######
-######ppppppppppppprppppppprprrppppp######
-######pppppppppppppp###########n##########
-#######n##################################
-##########################################
-""",
-	},
-	"casa_jogador": {
-		"largura": 22, "altura": 16, "externo": false, "casa": true,
-		"ascii": """
-wwwwwwwwwwwwwwwwwwwwww
-wqqqqqqqwhhhhhhhhhhhhw
-wqFqqNqqwhh________hSw
-wqqqqqqqwhh________hSw
-wqjqMiqqwhh________hhw
-wqqqqqqqwhhhhhhhhhhhhw
-wwwwhwwwhhhhhhhhhhhhhw
-whhhhhhhhhhhhhhhhhhhhw
-whhhhhhhhhhhhhhhhhhhhw
-wwhhhhwwwwwwwwhhhhwwww
-whhhhhhhhhwhhhhhhhhhhw
-wCaahhhhhhwhhhhhhhTvhw
-whhhhhhhhhwhhhhhhhhhhw
-whhhhhhhhhwhhhhhhhhhhw
-whhhhhhhhhhhhhhhhhhhhw
-wwwwwwwwwwwwsswwwwwwww
-""",
-	},
-	"casa_loja": {
-		"largura": 18, "altura": 12, "externo": false, "casa": true,
-		"ascii": """
-wwwwwwwwwwwwwwwwww
-wkKkKkkkkkkkkKkKkw
-wjkkkkkkkkkkkkkkjw
-wkkkkkkk5kkkkkkkkw
-wkkkkkkkkkkkkkkkkw
-wkkJJJJJJJJJJJJkkw
-wkkkkkkkkkkkkkkkkw
-wkkkkkkkkkkkkkkkkw
-wkkkkkkkkkkkkkkkkw
-wjkkkkkkkkkkkkkkvw
-wkkkkkkkkkkkkkkkkw
-wwwwwwwwsswwwwwwww
-""",
-	},
-}
+const MapasTexto = preload("res://scripts/mapas_texto.gd")
+const MAPAS := MapasTexto.MAPAS
 
 const LEGENDA := {
 	".": {"sprite": "mapa/grama.png",        "solido": false},
 	",": {"sprite": "mapa/grama_escura.png", "solido": false},
 	"t": {"sprite": "mapa/terra.png",        "solido": false},
+	"G": {"sprite": "mapa/terra_batida.png", "solido": false},
+	"m": {"sprite": "mapa/calcamento_musgo.png", "solido": false},
+	"b": {"sprite": "mapa/areia.png",        "solido": false},
+	"R": {"sprite": "mapa/cascalho.png",     "solido": false},
+	"u": {"sprite": "mapa/lama.png",         "solido": false},
+	"l": {"sprite": "mapa/ponte.png",        "solido": false},
 	"#": {"sprite": "mapa/pedra.png",        "solido": true},
 	"~": {"sprite": "mapa/agua.png",         "solido": true},
 	"A": {"sprite": "mapa/arvore.png",       "solido": true,  "chao": "mapa/grama.png"},
@@ -206,6 +82,12 @@ const TERRENO := {
 	"mapa/piso_madeira.png":    ["", 2],
 	"mapa/piso_pedra_casa.png": ["", 2],
 	"mapa/tapete.png":          ["", 2],
+	"mapa/areia.png":           ["", 2],
+	"mapa/cascalho.png":        ["", 2],
+	"mapa/lama.png":            ["", 2],
+	"mapa/ponte.png":           ["", 2],
+	"mapa/calcamento_musgo.png": ["", 3],
+	"mapa/terra_batida.png":    ["terra", 3],
 	"mapa/terra.png":           ["terra", 3],
 	"mapa/grama_escura.png":    ["grama", 5],
 	"mapa/grama.png":           ["grama", 5],
@@ -226,6 +108,9 @@ const COM_NO_PROPRIO := ["c", "f", "o", "A", "B", "C", "T"]
 const PISO := {
 	".": "mapa/grama.png", ",": "mapa/grama_escura.png",
 	"t": "mapa/terra.png", "h": "mapa/piso_madeira.png",
+	"G": "mapa/terra_batida.png", "m": "mapa/calcamento_musgo.png",
+	"b": "mapa/areia.png", "R": "mapa/cascalho.png",
+	"u": "mapa/lama.png", "l": "mapa/ponte.png",
 	"D": "mapa/piso_madeira.png", "k": "mapa/piso_loja.png",
 	"p": "mapa/piso_esgoto.png", "Q": "mapa/piso_esgoto.png",
 	"q": "mapa/piso_pedra_casa.png",
@@ -285,6 +170,17 @@ var _corpo: StaticBody2D = null
 var objetos_altos: Array = []     # [{"pos": Vector2, "sprite": String}]
 ## Fachadas das casas no mundo: a imagem inteira da casa por cima do bloco.
 var fachadas: Array = []          # [{"sprite", "rect": Rect2, "porta_x": float}]
+## Blocos que bloqueiam sem serem terreno: o corpo da casa, o maciço de
+## rocha da entrada de caverna. Ficam fora do desenho, para o chão que você
+## pintou continuar aparecendo embaixo.
+var solidos_extra: Dictionary = {}   # Vector2i -> true
+## Portas de mapa desenhado: em que bloco pisar e para onde vai.
+var portas_tile: Dictionary = {}     # Vector2i -> nome do mapa ("" = voltar)
+var _fundo_dia: String = "combate/fundo_campo.png"
+var _fundo_noite: String = "combate/fundo_campo_noite.png"
+var _de_cena: bool = false
+var _fachadas_cena: Array = []     # casas/entradas vindas da cena
+var _altos_cena: Array = []        # enfeites vindos da cena
 var _tem_agua: bool = false
 var _onda: int = 0
 var _relogio_agua: float = 0.0
@@ -307,17 +203,29 @@ func _ready() -> void:
 	z_index = -100
 
 
+## Esvazia tudo que um mapa produz. Os dois jeitos de carregar usam isto.
+func _zerar() -> void:
+	pontos_monstro.clear(); pontos_npc.clear(); pontos_bau.clear()
+	pontos_recurso.clear(); pontos_cama.clear(); pontos_balcao.clear()
+	escadas.clear(); portas.clear(); grade.clear()
+	solidos_extra.clear(); portas_tile.clear()
+	_fachadas_cena.clear(); _altos_cena.clear()
+
+
+## ---------------------------------------------------------------------------
+## CARREGAR UM MAPA DE TEXTO (formato antigo, mapas ainda não convertidos)
+## ---------------------------------------------------------------------------
 func carregar(nome: String) -> void:
 	nome_mapa = nome
+	_de_cena = false
 	var cfg: Dictionary = MAPAS[nome]
 	largura = int(cfg["largura"])
 	altura = int(cfg["altura"])
 	externo = bool(cfg["externo"])
 	casa = bool(cfg.get("casa", false))
-	pontos_monstro.clear(); pontos_npc.clear(); pontos_bau.clear()
-	pontos_recurso.clear(); pontos_cama.clear(); pontos_balcao.clear(); escadas.clear()
-	portas.clear()
-	grade.clear()
+	_fundo_dia = str(cfg.get("fundo_dia", "combate/fundo_campo.png"))
+	_fundo_noite = str(cfg.get("fundo_noite", "combate/fundo_campo_noite.png"))
+	_zerar()
 	var linhas := str(cfg["ascii"]).strip_edges().split("\n")
 	for y in range(linhas.size()):
 		var linha: String = linhas[y]
@@ -357,6 +265,121 @@ func carregar(nome: String) -> void:
 	queue_redraw()
 
 
+## ---------------------------------------------------------------------------
+## CARREGAR UM MAPA DESENHADO  (res://mapas/*.tscn)
+## ---------------------------------------------------------------------------
+## A cena traz o terreno pintado no TileMapLayer "Chao" e as peças
+## arrastadas dentro do nó "Objetos". Daqui para a frente o jogo trata o
+## mapa exatamente como antes: as regras não mudam, só a origem do desenho.
+func carregar_cena(caminho: String) -> void:
+	var pack: PackedScene = load(caminho)
+	if pack == null:
+		push_error("Mapa não encontrado: " + caminho)
+		return
+	var raiz: Node2D = pack.instantiate()
+	nome_mapa = caminho.get_file().get_basename()
+	_de_cena = true
+	largura = int(raiz.get("largura"))
+	altura = int(raiz.get("altura"))
+	externo = bool(raiz.get("externo"))
+	casa = bool(raiz.get("casa"))
+	_fundo_dia = str(raiz.get("fundo_dia"))
+	_fundo_noite = str(raiz.get("fundo_noite"))
+	var padrao := str(raiz.get("chao_padrao"))
+	if padrao == "":
+		padrao = "."
+	_zerar()
+
+	# ---- terreno: o que você pintou
+	for y in range(altura):
+		var fila: Array = []
+		for x in range(largura):
+			fila.append(padrao)
+		grade.append(fila)
+	var camada: TileMapLayer = raiz.get_node_or_null("Chao")
+	if camada != null:
+		for c in camada.get_used_cells():
+			if c.x < 0 or c.y < 0 or c.x >= largura or c.y >= altura:
+				continue
+			var d: TileData = camada.get_cell_tile_data(c)
+			if d == null:
+				continue
+			var l := str(d.get_custom_data("letra"))
+			if l != "":
+				grade[c.y][c.x] = l
+
+	# ---- peças arrastadas
+	var caixa := raiz.get_node_or_null("Objetos")
+	if caixa != null:
+		for no in caixa.get_children():
+			if no is Node2D and no.has_method("dados_do_objeto"):
+				_ler_objeto(no as Node2D, no.call("dados_do_objeto"))
+
+	raiz.queue_free()
+	_montar_chao()
+	_montar_bordas()
+	_montar_colisao()
+	_montar_extras()
+	queue_redraw()
+
+
+## Traduz uma peça do editor para o que o jogo já sabe usar.
+func _ler_objeto(no: Node2D, d: Dictionary) -> void:
+	var tl := tile_em(no.position)
+	var pos := centro_do_tile(tl)
+	match str(d.get("tipo", "")):
+		"inicio":
+			spawn_jogador = pos
+		"recurso":
+			pontos_recurso.append({"pos": pos, "tile": tl,
+				"letra": str(d["letra"]), "especie": str(d.get("especie", ""))})
+		"bau":
+			pontos_bau.append({"pos": pos, "teste": bool(d.get("teste", false)),
+				"simples": bool(d.get("simples", true))})
+		"npc":
+			pontos_npc.append({"pos": pos, "id": str(d["id"])})
+		"monstro":
+			pontos_monstro.append({"pos": pos, "grupo": str(d["grupo"])})
+		"enfeite":
+			_altos_cena.append({"pos": pos, "sprite": str(d["sprite"])})
+			if bool(d.get("bloqueia", false)):
+				solidos_extra[tl] = true
+		"saida":
+			var bl := int(d.get("bl", 2))
+			var ba := int(d.get("ba", 2))
+			for dy in range(ba):
+				for dx in range(bl):
+					portas_tile[Vector2i(tl.x + dx, tl.y + dy)] = str(d.get("destino", ""))
+		"casa":
+			_ler_predio(tl, d)
+
+
+## Casa ou entrada de caverna: a imagem inteira por cima, o bloco atrás
+## sólido, e a porta no bloco onde você pôs o nó.
+func _ler_predio(tl: Vector2i, d: Dictionary) -> void:
+	var bl := int(d.get("bl", 6))
+	var ba := int(d.get("ba", 4))
+	var x0 := tl.x - int(bl / 2)
+	var y0 := tl.y - ba + 1
+	for dy in range(ba):
+		for dx in range(bl):
+			var c := Vector2i(x0 + dx, y0 + dy)
+			if c == tl:
+				continue          # a porta fica livre
+			if c.x < 0 or c.y < 0 or c.x >= largura or c.y >= altura:
+				continue
+			solidos_extra[c] = true
+	var destino := str(d.get("destino", ""))
+	if destino != "":
+		portas_tile[tl] = destino
+	var tt := float(Dados.TAM_TILE)
+	_fachadas_cena.append({
+		"largura_tiles": float(d.get("largura_tiles", 7.0)),
+		"sprite": str(d["sprite"]),
+		"rect": Rect2(float(x0) * tt, float(y0) * tt, float(bl) * tt, float(ba) * tt),
+		"porta_x": (float(tl.x) + 0.5) * tt})
+
+
 func letra(x: int, y: int) -> String:
 	if y < 0 or y >= grade.size() or x < 0 or x >= largura:
 		return "#"
@@ -364,6 +387,8 @@ func letra(x: int, y: int) -> String:
 
 
 func solido(x: int, y: int) -> bool:
+	if solidos_extra.has(Vector2i(x, y)):
+		return true
 	return bool(LEGENDA.get(letra(x, y), {}).get("solido", false))
 
 
@@ -371,6 +396,8 @@ func solido(x: int, y: int) -> bool:
 ## cada um tem corpo próprio, que pode sumir junto com o sprite quando
 ## o recurso é colhido.
 func solido_do_mapa(x: int, y: int) -> bool:
+	if solidos_extra.has(Vector2i(x, y)):
+		return true
 	var ch := letra(x, y)
 	if COM_NO_PROPRIO.has(ch):
 		return false
@@ -391,10 +418,9 @@ func tamanho_px() -> Vector2:
 
 
 func fundo_batalha() -> String:
-	var cfg: Dictionary = MAPAS[nome_mapa]
 	if externo and Relogio.e_noite():
-		return str(cfg["fundo_noite"])
-	return str(cfg["fundo_dia"])
+		return _fundo_noite
+	return _fundo_dia
 
 
 ## Junta tiles sólidos em faixas horizontais para criar poucas formas grandes.
@@ -532,6 +558,9 @@ func _montar_extras() -> void:
 	fachadas.clear()
 	_enfeites.clear()
 	_tem_agua = false
+	# o que veio da cena desenhada entra de volta depois da varredura
+	objetos_altos.append_array(_altos_cena)
+	fachadas.append_array(_fachadas_cena)
 	var blocos := {}      # letra -> [x0, y0, x1, y1]
 	for y in range(grade.size()):
 		for x in range(largura):

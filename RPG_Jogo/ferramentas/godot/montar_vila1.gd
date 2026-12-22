@@ -1,0 +1,89 @@
+extends SceneTree
+## Transforma o plano (vila1_plano.json) na cena res://mapas/Vila1.tscn.
+## Rodar UMA vez. Depois disso quem edita a Vila1 é o Samuel, no editor.
+
+func _init() -> void:
+	var f := FileAccess.open("res://ferramentas/godot/vila1_plano.json", FileAccess.READ)
+	if f == null:
+		print("ERRO: plano não encontrado"); quit(1); return
+	var plano: Dictionary = JSON.parse_string(f.get_as_text())
+	f.close()
+
+	var ts: TileSet = load("res://mapas/tileset_mundo.tres")
+	# letra -> id da fonte no TileSet
+	var por_letra := {}
+	for i in range(ts.get_source_count()):
+		var sid := ts.get_source_id(i)
+		var src := ts.get_source(sid) as TileSetAtlasSource
+		var d := src.get_tile_data(Vector2i.ZERO, 0)
+		por_letra[str(d.get_custom_data("letra"))] = sid
+
+	var raiz := Node2D.new()
+	raiz.name = "Vila1"
+	raiz.set_script(load("res://scripts/mapa_cena.gd"))
+	raiz.set("largura", int(plano["largura"]))
+	raiz.set("altura", int(plano["altura"]))
+	raiz.set("externo", true)
+	raiz.set("casa", false)
+	raiz.set("chao_padrao", ".")
+	raiz.set("fundo_dia", "combate/fundo_campo.png")
+	raiz.set("fundo_noite", "combate/fundo_campo_noite.png")
+
+	var chao := TileMapLayer.new()
+	chao.name = "Chao"
+	chao.tile_set = ts
+	chao.scale = Vector2(0.5, 0.5)   # a arte é 2x; assim o editor mostra igual ao jogo
+	raiz.add_child(chao); chao.owner = raiz
+
+	var linhas: Array = plano["terreno"]
+	var faltando := {}
+	for y in range(linhas.size()):
+		var linha: String = str(linhas[y])
+		for x in range(linha.length()):
+			var l := linha[x]
+			if not por_letra.has(l):
+				faltando[l] = true
+				continue
+			chao.set_cell(Vector2i(x, y), int(por_letra[l]), Vector2i.ZERO)
+	if not faltando.is_empty():
+		print("  ATENÇÃO: letras sem peça no TileSet: ", faltando.keys())
+
+	var caixa := Node2D.new()
+	caixa.name = "Objetos"
+	raiz.add_child(caixa); caixa.owner = raiz
+
+	var cache := {}
+	var postos := 0
+	for o in plano["objetos"]:
+		var nome := str(o["cena"])
+		if not cache.has(nome):
+			cache[nome] = load("res://mapas/objetos/%s.tscn" % nome)
+		var no: Node2D = (cache[nome] as PackedScene).instantiate()
+		no.position = Vector2(float(o["x"]) * 32.0 + 16.0, float(o["y"]) * 32.0 + 16.0)
+		for chave in (o["props"] as Dictionary).keys():
+			no.set(str(chave), (o["props"] as Dictionary)[chave])
+		no.name = _apelido(nome, o)
+		caixa.add_child(no); no.owner = raiz
+		postos += 1
+
+	var pack := PackedScene.new()
+	var e := pack.pack(raiz)
+	if e != OK:
+		print("ERRO ao empacotar: ", e); quit(1); return
+	e = ResourceSaver.save(pack, "res://mapas/Vila1.tscn")
+	print("Vila1.tscn: %d blocos pintados, %d peças, erro=%d"
+		% [chao.get_used_cells().size(), postos, e])
+	quit()
+
+
+## Nome legível na árvore do editor, para o Samuel achar o que procura.
+func _apelido(cena: String, o: Dictionary) -> String:
+	var p: Dictionary = o["props"]
+	match cena:
+		"ObjCasa", "ObjEntrada": return str(p.get("modelo", cena))
+		"ObjNPC": return "npc_" + str(p.get("quem", ""))
+		"ObjMonstro": return "monstro_" + str(p.get("forca", ""))
+		"ObjRocha": return "rocha_" + str(p.get("minerio", ""))
+		"ObjArvore": return str(p.get("especie", "arvore"))
+		"ObjEnfeite": return str(p.get("sprite", "enfeite"))
+	return cena

@@ -1,0 +1,12 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/objetos/obj_entrada.gd" id="1_1qrew"]
+[ext_resource type="Texture2D" path="res://assets/sprites/mapa/entrada_caverna.png" id="2_gl36q"]
+
+[node name="ObjEntrada" type="Node2D" unique_id=1006966907]
+script = ExtResource("1_1qrew")
+
+[node name="Previa" type="Sprite2D" parent="." unique_id=620494997]
+texture_filter = 1
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("2_gl36q")

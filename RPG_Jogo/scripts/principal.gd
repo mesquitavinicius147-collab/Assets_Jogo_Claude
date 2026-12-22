@@ -7,6 +7,9 @@ extends Node2D
 ##============================================================================
 
 const MapaMundo = preload("res://scripts/mapa.gd")
+## Em que mapa o jogo começa. Se existir res://mapas/<nome>.tscn, o jogo
+## usa o mapa DESENHADO; se não existir, cai no mapa de texto antigo.
+const MAPA_INICIAL := "Vila1"
 const TelaBau = preload("res://scripts/tela_bau.gd")
 const CenaRecurso = preload("res://scripts/recurso.gd")
 const CenaNpc = preload("res://scripts/npc_mundo.gd")
@@ -91,7 +94,7 @@ func _ready() -> void:
 
 	Relogio.periodo_mudou.connect(_on_periodo_mudou)
 	_periodo_atual = Relogio.periodo()
-	_carregar_mapa("mundo", true)
+	_carregar_mapa(MAPA_INICIAL, true)
 	Estado.mensagem.emit("Bem-vindo! WASD anda, Shift corre, E interage, I abre o personagem.")
 
 
@@ -161,7 +164,12 @@ func _limpar_entidades() -> void:
 
 func _carregar_mapa(nome: String, primeira: bool = false) -> void:
 	_limpar_entidades()
-	mapa.carregar(nome)
+	# mapa desenhado tem prioridade; o de texto é o que ainda não foi convertido
+	var cena := "res://mapas/%s.tscn" % nome
+	if ResourceLoader.exists(cena):
+		mapa.carregar_cena(cena)
+	else:
+		mapa.carregar(nome)
 	jogador.global_position = mapa.spawn_jogador
 
 	var tam: Vector2 = mapa.tamanho_px()
@@ -176,7 +184,7 @@ func _carregar_mapa(nome: String, primeira: bool = false) -> void:
 		var no = CenaRecurso.new()
 		no.add_child(_sprite_de(str(MapaMundo.LEGENDA[r["letra"]]["sprite"])))
 		no.add_child(_corpo_solido())
-		no.configurar(str(r["letra"]), r["tile"], r["pos"])
+		no.configurar(str(r["letra"]), r["tile"], r["pos"], str(r.get("especie", "")))
 		add_child(no)
 		recursos.append(no)
 
@@ -199,6 +207,7 @@ func _carregar_mapa(nome: String, primeira: bool = false) -> void:
 		var chave := Estado.chave_bau(mapa.nome_mapa, mapa.tile_em(pos))
 		b.set_meta("chave", chave)
 		b.set_meta("teste", bool(info.get("teste", false)))
+		b.set_meta("simples", bool(info.get("simples", false)))
 		add_child(b)
 		baus.append(b)
 		_atualizar_sprite_bau(b)
@@ -380,14 +389,19 @@ func _checar_porta() -> void:
 		return
 	var t: Vector2i = mapa.tile_em(jogador.global_position)
 	var ch: String = mapa.letra(t.x, t.y)
+	# mapa desenhado: a porta é o bloco da casa, da entrada ou da saída
+	var em_porta: bool = mapa.portas_tile.has(t) or MapaMundo.PORTAS.has(ch)
 	if _porta_travada:
 		# só destrava quando o jogador sai de cima da porta
-		if not MapaMundo.PORTAS.has(ch):
+		if not em_porta:
 			_porta_travada = false
 		return
-	if not MapaMundo.PORTAS.has(ch):
+	if not em_porta:
 		return
-	var destino: String = str(MapaMundo.PORTAS[ch])
+	if mapa.portas_tile.has(t) and str(mapa.portas_tile[t]) == "":
+		return          # saída ainda sem mapa do outro lado: não faz nada
+	var destino: String = str(mapa.portas_tile[t]) if mapa.portas_tile.has(t) \
+		else str(MapaMundo.PORTAS[ch])
 	if destino == "":
 		_sair_da_casa()
 	else:
@@ -397,7 +411,7 @@ func _checar_porta() -> void:
 
 
 func _sair_da_casa() -> void:
-	var destino := _volta_mapa if _volta_mapa != "" else "mundo"
+	var destino := _volta_mapa if _volta_mapa != "" else MAPA_INICIAL
 	var pos := _volta_pos
 	_volta_mapa = ""
 	await _mudar_para(destino, pos, "Saindo...")
@@ -534,7 +548,7 @@ func _salvar_jogo() -> void:
 
 func _carregar_jogo() -> void:
 	if Estado.carregar():
-		_carregar_mapa("mundo", true)
+		_carregar_mapa(MAPA_INICIAL, true)
 
 
 func _fim_do_dialogo() -> void:
@@ -589,7 +603,7 @@ func _abrir_bau(b) -> void:
 		Estado.mensagem.emit("O baú já está vazio.")
 		return
 	# gera o conteúdo (se for a primeira vez) e abre o menu de retirada
-	Estado.conteudo_bau(chave, bool(b.get_meta("teste", false)))
+	Estado.conteudo_bau(chave, bool(b.get_meta("teste", false)), bool(b.get_meta("simples", false)))
 	jogador.travado = true
 	ui.mostrar_interacao(false)
 	var tela = TelaBau.new()
@@ -639,7 +653,7 @@ func _trocar_de_mapa() -> void:
 	trocando_mapa = true
 	jogador.travado = true
 	ui.mostrar_interacao(false)
-	var destino := "esgoto" if mapa.nome_mapa == "mundo" else "mundo"
+	var destino := "esgoto" if mapa.nome_mapa != "esgoto" else MAPA_INICIAL
 	# a troca acontece com a tela já apagada: você clareia já no lugar novo
 	await ui.escurecer("Descendo..." if destino == "esgoto" else "Subindo...")
 	_carregar_mapa(destino, true)
@@ -827,8 +841,8 @@ func _fim_do_combate(resultado: String, grupo: Array) -> void:
 			m.congelado = false
 
 	if resultado == "derrota":
-		if mapa.nome_mapa != "mundo":
-			_carregar_mapa("mundo", true)
+		if mapa.nome_mapa != MAPA_INICIAL:
+			_carregar_mapa(MAPA_INICIAL, true)
 		else:
 			jogador.global_position = mapa.spawn_jogador
 		Estado.mensagem.emit("Você acordou em casa.")

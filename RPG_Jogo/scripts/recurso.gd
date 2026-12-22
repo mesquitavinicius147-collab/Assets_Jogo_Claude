@@ -11,6 +11,8 @@ const MapaMundo = preload("res://scripts/mapa.gd")
 
 var letra: String = "c"
 var tile: Vector2i = Vector2i.ZERO
+## Espécie escolhida no editor. Vazia = o tile sorteia (mapas antigos).
+var especie: String = ""
 var esgotado: bool = false
 var golpes_restantes: int = 4
 
@@ -20,9 +22,10 @@ var _tempo_respawn: float = 0.0
 @onready var forma: CollisionShape2D = $Corpo/Forma
 
 
-func configurar(l: String, t: Vector2i, pos: Vector2) -> void:
+func configurar(l: String, t: Vector2i, pos: Vector2, esp: String = "") -> void:
 	letra = l
 	tile = t
+	especie = esp
 	global_position = pos
 
 
@@ -41,6 +44,8 @@ const ARVORES := ["mapa/arvore.png", "mapa/arvore_pinheiro.png", "mapa/arvore.pn
 	"mapa/arvore_macieira.png"]
 
 func _sprite_base() -> String:
+	if especie != "":
+		return "mapa/%s.png" % especie
 	if letra == "A":
 		return ARVORES[int(MapaMundo._sorte(tile.x, tile.y, 5) * ARVORES.size()) % ARVORES.size()]
 	return str(MapaMundo.LEGENDA[letra]["sprite"])
