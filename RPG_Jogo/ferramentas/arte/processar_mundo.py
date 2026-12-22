@@ -159,6 +159,50 @@ def bordas(tl):
     return n
 
 
+# ================================================================ MONTANHA
+def penhascos(tl):
+    """Montanha montada a partir das texturas do Gemini, enquanto não existe
+    uma folha própria de penhasco: paredão de 2 blocos, topo e cristas."""
+    face = tl["penhasco"].astype(np.float32)
+    labio, pedra = face[:15], face[15:]
+    alta = cv2.resize(pedra, (T, 2 * T - 15), interpolation=cv2.INTER_NEAREST)
+    alta = np.vstack([labio, alta])
+    y = np.arange(2 * T)
+    luz = np.interp(y, [0, 70, 112, 2 * T - 1], [1.0, 0.92, 0.72, 0.45])
+    alta[..., :3] *= luz[:, None, None]
+    salvar(alta[:T].astype(np.uint8), "mapa/penhasco_alto.png")
+    salvar(alta[T:].astype(np.uint8), "mapa/penhasco_base.png")
+
+    # topo: a mesma pedra, mais clara e calma (menos cara de piso repetido)
+    t = cv2.medianBlur(tl["pedra"], 5).astype(np.float32)
+    media = t[..., :3].mean((0, 1))
+    t[..., :3] = np.clip((media + (t[..., :3] - media) * 0.45) * 1.10, 0, 255)
+    salvar(t.astype(np.uint8), "mapa/montanha_topo.png")
+
+    # cristas: fileira de pedras na beirada, com contorno escuro por fora
+    sorteio = np.random.default_rng(11)
+    rocha = face[:T].copy()
+    m = (np.arange(T)[:, None] < (_perfil(sorteio) - 3)[None, :]).astype(np.float32)
+    borda = rocha.copy()
+    borda[..., :3] = np.clip(borda[..., :3] * 1.12, 0, 255)
+    borda[..., 3] = m * 255
+    dentro = cv2.dilate(m, np.ones((5, 1), np.uint8), anchor=(0, 4))
+    sombra_int = (dentro > 0) & (m == 0)          # sombra para o lado de dentro
+    borda[sombra_int] = (40, 34, 34, 120)
+    borda[:3, :, :3] = (38, 32, 34)
+    borda[:3, :, 3] = 255
+    borda = borda.astype(np.uint8)
+    salvar(borda, "mapa/crista_cima.png")
+    salvar(borda.swapaxes(0, 1).copy(), "mapa/crista_esq.png")
+    salvar(borda.swapaxes(0, 1)[:, ::-1].copy(), "mapa/crista_dir.png")
+
+    # sombra que o paredão joga no chão
+    s = np.zeros((T, T, 4), np.uint8)
+    s[..., :3] = (14, 10, 20)
+    s[..., 3] = np.clip(110 - np.arange(T) * 5, 0, 255)[:, None]
+    salvar(s, "mapa/sombra_penhasco.png")
+
+
 # ================================================================ OBJETOS
 def objeto(img, alt_u, larg_max_u=None, chao_u=16, nome=None, sombra_rx=0.0):
     """Coloca um objeto em pé num tile: alt_u = altura em unidades.

@@ -522,8 +522,8 @@ func _bordas_de(x: int, y: int) -> Array:
 	# borda só em chão e água; em cima de móvel ou parede não faz sentido
 	if not (PISO.has(ch) or TERRENO_LETRA.has(ch)):
 		return []
-	# parede do esgoto é parede: nada escorre por cima dela
-	if ch == "#" and not externo:
+	# parede e paredão: nada escorre por cima deles
+	if ch == "#":
 		return []
 	var meu: Array = _terreno_em(x, y)
 	var saida: Array = []
@@ -623,6 +623,27 @@ func _chao_de(x: int, y: int, chao: String) -> String:
 	return chao
 
 
+## A montanha a céu aberto: as duas fileiras de baixo são o paredão de
+## frente; o resto é o topo.
+func _montanha(x: int, y: int) -> String:
+	if letra(x, y + 1) != "#":
+		# paredão de um bloco só (sem montanha em cima) usa a peça inteira
+		return "mapa/penhasco_base.png" if letra(x, y - 1) == "#" else "mapa/penhasco.png"
+	if letra(x, y + 2) != "#":
+		return "mapa/penhasco_alto.png"
+	return "mapa/montanha_topo.png"
+
+
+## Fileira de pedras nas beiradas que não têm montanha ao lado.
+func _desenhar_cristas(x: int, y: int, p: Vector2) -> void:
+	if letra(x - 1, y) != "#":
+		draw_texture(_tex("mapa/crista_esq.png"), p)
+	if letra(x + 1, y) != "#":
+		draw_texture(_tex("mapa/crista_dir.png"), p)
+	if letra(x, y - 1) != "#":
+		draw_texture(_tex("mapa/crista_cima.png"), p)
+
+
 func _e_parede(ch: String) -> bool:
 	return ch == "w" or ch == "#" or ch == "n" or ch == "W" or ch == "Y"
 
@@ -655,9 +676,8 @@ func _draw() -> void:
 				elif ch == "#":
 					if esgoto:
 						spr = "mapa/esgoto_topo.png" if _e_parede(letra(x, y + 1)) else "mapa/parede_esgoto.png"
-					elif externo and letra(x, y + 1) != "#":
-						# a beira da montanha mostra o paredão de frente
-						spr = "mapa/penhasco.png"
+					elif externo:
+						spr = _montanha(x, y)
 				elif ch == "J":
 					var e := letra(x - 1, y) == "J"
 					var d := letra(x + 1, y) == "J"
@@ -665,10 +685,14 @@ func _draw() -> void:
 				var tx := _tex(spr)
 				if tx != null and tx.get_height() <= 40:
 					_desenhar_no_tile(tx, p)
+				if ch == "#" and externo:
+					_desenhar_cristas(x, y, p)
 			# primeiro todas as sombrinhas, depois todos os preenchimentos
 			for b in bordas_grade[y][x]:
 				draw_texture(_tex(str(b).replace("/borda_", "/filete_")), p)
 			for b in bordas_grade[y][x]:
 				draw_texture(_tex(str(b)), p)
+			if externo and ch != "#" and y > 0 and letra(x, y - 1) == "#":
+				draw_texture(_tex("mapa/sombra_penhasco.png"), p)
 	for e in _enfeites:
 		_desenhar_no_tile(_tex(str(e["sprite"])), Vector2(e["pos"]) - Vector2(t, t) * 0.5)

@@ -197,8 +197,10 @@ Feito:
   calçamento/terra e grama/grama escura.
 
 Próximos passos:
-- Montanha/penhasco: falta um conjunto com topo, face alta, laterais e
-  cantos (hoje o alto da montanha usa a textura de piso `pedra`).
+- Montanha/penhasco: há uma versão PROVISÓRIA montada das texturas
+  atuais (`penhascos()` em `processar_mundo.py`: paredão de 2 blocos,
+  topo e cristas). A definitiva espera a folha
+  `Assets/Tilesets/PENHASCO.png` (prompt em `GERAR_PENHASCO.md`, 3x5).
 0. **FEITO em 22/dez/2026: mapas no editor do Godot (primeira etapa).**
    O desenho dos mapas saiu do código. Como funciona agora:
    - `scripts/mapa.gd` ficou só com as REGRAS (colisão, coleta, porta, dia e
