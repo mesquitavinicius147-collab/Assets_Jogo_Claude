@@ -12,6 +12,7 @@ centro do tile: assim o Sprite2D centrado já pisa no lugar certo.
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np
+import cv2
 from gemini_lib import folha, tirar_magenta, celulas, limpar, escalar, colar, salvar, sombra
 
 PE = 32            # px, do centro do quadro até a sola (16 unidades x 2)
@@ -30,80 +31,85 @@ def _desloca(img, dx, dy):
     return out
 
 
-def _cisalha(reg, s, frente):
-    """Abre as pernas: a metade da direita vai para um lado e a da
-    esquerda para o outro, mais forte quanto mais perto do pé."""
-    h, w = reg.shape[:2]
-    cx = w // 2
-    a = reg.copy(); a[:, cx:] = 0
-    b = reg - a
-    out = np.zeros_like(reg)
-    for parte, sinal in ((a, -1), (b, 1)):
-        for y in range(h):
-            t = (y + 1) / h
-            d = int(round(sinal * s * t * frente))
-            colar(out, parte[y:y + 1], d, y)
+def _pes(pose, frac, perto=None):
+    """Separa os pés/patas: pedaços SOLTOS na faixa de baixo do desenho.
+    Devolve máscaras ordenadas da esquerda para a direita."""
+    h = pose.shape[0]
+    # centro do corpo = centro da cabeça (a arma não engana)
+    xs_cabeca = np.where(pose[:int(h * 0.3), :, 3] > 60)[1]
+    eixo = float(np.median(xs_cabeca)) if len(xs_cabeca) else pose.shape[1] / 2.0
+    topo = h - max(6, int(round(h * frac)))
+    m = (pose[topo:, :, 3] > 60).astype(np.uint8)
+    n, rot, est, cen = cv2.connectedComponentsWithStats(m, 8)
+    achados = []
+    for i in range(1, n):
+        x, y, w, hh, area = est[i]
+        if w < 5 or hh < 4 or area < 24 or y + hh < m.shape[0] - 8:
+            continue          # rabo, capa: não é pé
+        if perto is not None and abs(cen[i][0] - eixo) > h * perto:
+            continue          # longe do corpo: é ponta de espada ou de arco
+        mascara = np.zeros(pose.shape[:2], bool)
+        mascara[topo:] = rot == i
+        # leva junto o contorno esmaecido, para não sobrar risco no chão
+        borda = cv2.dilate(mascara.astype(np.uint8), np.ones((3, 3), np.uint8)) > 0
+        borda &= (pose[..., 3] > 0) & ((pose[..., 3] <= 60) | mascara)
+        borda[:topo] = False
+        achados.append((cen[i][0], borda, area))
+    maior = max((a[2] for a in achados), default=0)
+    achados = [a for a in achados if a[2] >= maior * 0.4]
+    return [a[1] for a in sorted(achados, key=lambda a: a[0])]
+
+
+def _levanta(pose, mascaras, altura):
+    """Sobe os pés marcados. O pé sobe POR CIMA da canela, então nunca
+    abre vão nem parte a perna no meio."""
+    out = pose.copy()
+    for m in mascaras:
+        out[m, 3] = 0
+    for m in mascaras:
+        pe = np.zeros_like(pose)
+        pe[m] = pose[m]
+        colar(out, pe, 0, -altura)
+    return out
+
+
+def _inclina(img, px):
+    """Inclina o corpo inteiro para a frente, linha a linha e sem cortes:
+    o topo anda `px` e a sola fica onde está."""
+    h, w = img.shape[:2]
+    m = abs(px)
+    out = np.zeros((h, w + 2 * m, 4), np.uint8)
+    for y in range(h):
+        d = int(round(px * (1 - y / max(1, h - 1))))
+        out[y, m + d:m + d + w] = img[y]
     return out
 
 
 def quadro_bipede(pose, d, fase, corre):
-    """pose = recorte com o pé na última linha. fase 0..3."""
-    h, w = pose.shape[:2]
-    corte = int(h * 0.70)
-    corpo = pose.copy(); corpo[corte:] = 0
-    pernas = pose.copy(); pernas[:corte] = 0
-    lev = 6 if corre else 3
-    s = 7 if corre else 4
-    sobe = (4 if corre else 2) if fase in (1, 3) else 0
-    inclina = 0
-    if d in (1, 2) and corre:
-        inclina = -2 if d == 1 else 2
-    out = np.zeros_like(pose)
+    """pose = recorte com o pé na última linha. fase 0..3:
+    pé esquerdo no ar, corpo no alto, pé direito no ar, corpo no alto."""
+    img, ar = pose, 0
     if fase in (0, 2):
-        lado = 1 if fase == 0 else -1
-        if d in (0, 3):
-            # frente/costas: uma perna sobe
-            cx = w // 2
-            esq = pernas.copy(); esq[:, cx:] = 0
-            dirr = pernas - esq
-            if lado > 0:
-                pernas_q = _desloca(esq, 0, -lev); colar(pernas_q, dirr, 0, 0)
-            else:
-                pernas_q = _desloca(dirr, 0, -lev); colar(pernas_q, esq, 0, 0)
-        else:
-            frente = -1 if d == 1 else 1
-            pernas_q = _cisalha(pernas, s, frente * lado)
-        colar(out, pernas_q, 0, 0)
-        colar(out, corpo, inclina, 0)
+        pes = _pes(pose, 0.14, perto=0.22)
+        if len(pes) >= 2:
+            img = _levanta(pose, [pes[0] if fase == 0 else pes[-1]], 6 if corre else 4)
+        else:                       # túnica comprida: só o balanço do corpo
+            ar = 1
     else:
-        # no meio do passo o corpo todo sobe: sem vão entre tronco e perna
-        colar(out, pernas, 0, -sobe)
-        colar(out, corpo, inclina, -sobe)
-    return out, 0
+        ar = 4 if corre else 2
+    if corre and d in (1, 2):
+        img = _inclina(img, -4 if d == 1 else 4)
+    return img, ar
 
 
 def quadro_quad(pose, d, fase, corre):
-    """Quatro patas: de lado as patas da frente e de trás abrem e fecham;
-    de frente/costas o corpo balança."""
-    h, w = pose.shape[:2]
-    corte = int(h * 0.62)
-    corpo = pose.copy(); corpo[corte:] = 0
-    pernas = pose.copy(); pernas[:corte] = 0
-    s = 7 if corre else 4
-    sobe = (3 if corre else 2) if fase in (1, 3) else 0
-    out = np.zeros_like(pose)
+    """Quatro patas: as patas alternam (1ª e 3ª, depois 2ª e 4ª)."""
     if fase in (0, 2):
-        lado = 1 if fase == 0 else -1
-        if d in (1, 2):
-            frente = -1 if d == 1 else 1
-            colar(out, _cisalha(pernas, s, frente * lado), 0, 0)
-        else:
-            colar(out, _desloca(pernas, lado * (2 if corre else 1), 0), 0, 0)
-        colar(out, corpo, 0, 0)
-    else:
-        colar(out, pernas, 0, -sobe)
-        colar(out, corpo, 0, -sobe)
-    return out, 0
+        patas = _pes(pose, 0.14)
+        if len(patas) >= 2:
+            return _levanta(pose, patas[fase // 2::2], 6 if corre else 4), 0
+        return pose, 1
+    return pose, 4 if corre else 2
 
 
 def quadro_slime(pose, d, fase, corre):
@@ -132,16 +138,12 @@ def quadro_voa(pose, d, fase, corre):
 
 
 def quadro_flutua(pose, d, fase, corre):
-    """Mago sombrio: a túnica balança e ele flutua."""
-    h, w = pose.shape[:2]
-    corte = int(h * 0.65)
-    corpo = pose.copy(); corpo[corte:] = 0
-    barra = pose.copy(); barra[:corte] = 0
-    bal = {0: 2, 1: 0, 2: -2, 3: 0}[fase] * (2 if corre else 1)
-    out = np.zeros_like(pose)
-    colar(out, _desloca(barra, bal, 0), 0, 0)
-    colar(out, corpo, 0, 0)
-    return out, 6
+    """Mago sombrio: flutua para cima e para baixo, o corpo inteiro."""
+    bal = {0: 0, 1: 3, 2: 5, 3: 3}[fase]
+    img = pose
+    if corre and d in (1, 2):
+        img = _inclina(pose, -4 if d == 1 else 4)
+    return img, 6 + bal
 
 
 ESTILOS = {"bip": quadro_bipede, "quad": quadro_quad, "slime": quadro_slime,
