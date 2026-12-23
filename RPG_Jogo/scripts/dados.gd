@@ -35,7 +35,7 @@ const ITENS := {
 	"maca":          {"nome": "Maçã",             "sprite": "itens/maca.png",          "empilha": true,  "valor": 4,  "cura": 10},
 	"pao":           {"nome": "Pão",              "sprite": "itens/pao.png",           "empilha": true,  "valor": 8,  "cura": 15},
 	"peixe":         {"nome": "Peixe assado",     "sprite": "itens/peixe.png",         "empilha": true,  "valor": 14, "cura": 25},
-	"espada":        {"nome": "Espada de ferro",  "sprite": "itens/espada.png",        "empilha": false, "valor": 120},
+	"espada":        {"nome": "Espada de ferro",  "sprite": "itens/espada.png",        "empilha": false, "equipa": "arma", "valor": 120},
 	"cristal":       {"nome": "Cristal arcano",   "sprite": "itens/cristal.png",       "empilha": true,  "valor": 80},
 	"moeda":         {"nome": "Moeda",            "sprite": "itens/moeda.png",         "empilha": true,  "valor": 1},
 	"capacete_couro": {"nome": "Elmo de couro", "sprite": "itens/capacete_couro.png", "empilha": false, "valor": 60, "equipa": "capacete"},
