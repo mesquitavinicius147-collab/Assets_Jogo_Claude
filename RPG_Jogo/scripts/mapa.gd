@@ -176,6 +176,7 @@ var fachadas: Array = []          # [{"sprite", "rect": Rect2, "porta_x": float}
 ## rocha da entrada de caverna. Ficam fora do desenho, para o chão que você
 ## pintou continuar aparecendo embaixo.
 var solidos_extra: Dictionary = {}   # Vector2i -> true
+var passagem: Dictionary = {}        # Vector2i -> true: piso de ponte/cais sobre a água
 ## Portas de mapa desenhado: em que bloco pisar e para onde vai.
 var portas_tile: Dictionary = {}     # Vector2i -> nome do mapa ("" = voltar)
 var _fundo_dia: String = "combate/fundo_campo.png"
@@ -194,6 +195,15 @@ const VARIACOES := {
 	"mapa/piso_esgoto.png": [["mapa/piso_esgoto_musgo.png", 0.25], ["mapa/grade_esgoto.png", 0.03]],
 	"mapa/piso_madeira.png": [["mapa/piso_madeira2.png", 0.35]],
 }
+## Pontes e cais: arraste um enfeite com este nome. "blocos" é onde dá para
+## andar (a partir do bloco do nó); "muretas" têm colisão e "frente" é a altura
+## da mureta que passa na frente do personagem (em unidades, do centro do bloco).
+const PONTES := {
+	"ponte_madeira": {"blocos": Rect2i(-2, -1, 5, 2), "frente": 8.0,
+		"muretas": [Rect2(-82, -42, 164, 4), Rect2(-82, 6, 164, 4)]},
+	"cais_pesca": {"blocos": Rect2i(-1, -1, 4, 2), "frente": 16.0,
+		"muretas": [Rect2(-36, -50, 116, 4), Rect2(-36, 14, 116, 4), Rect2(78, -50, 4, 68)]},
+}
 ## Enfeites soltos na grama do mundo (não bloqueiam a passagem).
 const ENFEITES := ["mapa/tufo.png", "mapa/arbusto_flores.png", "mapa/cogumelos.png",
 	"mapa/pedrinhas.png", "mapa/samambaia.png", "mapa/cogumelos_vermelhos.png",
@@ -210,7 +220,7 @@ func _zerar() -> void:
 	pontos_monstro.clear(); pontos_npc.clear(); pontos_bau.clear()
 	pontos_recurso.clear(); pontos_cama.clear(); pontos_balcao.clear()
 	escadas.clear(); portas.clear(); grade.clear()
-	solidos_extra.clear(); portas_tile.clear()
+	solidos_extra.clear(); portas_tile.clear(); passagem.clear()
 	_fachadas_cena.clear(); _altos_cena.clear()
 
 
@@ -304,11 +314,23 @@ func carregar_cena(caminho: String) -> void:
 
 	raiz.queue_free()
 	_liberar_portas()
+	_chao_das_pontes()
 	_montar_chao()
 	_montar_bordas()
 	_montar_colisao()
 	_montar_extras()
 	_refazer_desenho()
+
+
+## Os blocos "l" são as tábuas antigas. Onde o mapa tem ponte ou cais novo,
+## o chão volta a ser o que está acima (água e areia) e o desenho vai por cima.
+func _chao_das_pontes() -> void:
+	if not _altos_cena.any(func(o): return PONTES.has(str(o["sprite"]).get_file().get_basename())):
+		return
+	for y in range(1, grade.size()):
+		for x in range(largura):
+			if grade[y][x] == "l":
+				grade[y][x] = grade[y - 1][x]
 
 
 ## O bloco em frente a cada porta nunca tem obstáculo, para ninguém sair
@@ -353,6 +375,7 @@ func desenhar_previa(raiz: Node) -> void:
 	_zerar()
 	_ler_terreno(raiz, padrao if padrao != "" else ".")
 	_guardar_entradas(raiz)
+	_chao_das_pontes()
 	_montar_chao()
 	_montar_bordas()
 	_montar_extras()
@@ -388,6 +411,11 @@ func _ler_objeto(no: Node2D, d: Dictionary) -> void:
 			pontos_monstro.append({"pos": pos, "grupo": str(d["grupo"])})
 		"enfeite":
 			_altos_cena.append({"pos": pos, "sprite": str(d["sprite"])})
+			if PONTES.has(str(d["sprite"]).get_file().get_basename()):
+				var area: Rect2i = PONTES[str(d["sprite"]).get_file().get_basename()]["blocos"]
+				for dy in range(area.size.y):
+					for dx in range(area.size.x):
+						passagem[tl + area.position + Vector2i(dx, dy)] = true
 			if bool(d.get("bloqueia", false)):
 				solidos_extra[tl] = true
 		"saida":
@@ -435,6 +463,8 @@ func letra(x: int, y: int) -> String:
 func solido(x: int, y: int) -> bool:
 	if solidos_extra.has(Vector2i(x, y)):
 		return true
+	if passagem.has(Vector2i(x, y)):
+		return false
 	return bool(LEGENDA.get(letra(x, y), {}).get("solido", false))
 
 
@@ -444,6 +474,8 @@ func solido(x: int, y: int) -> bool:
 func solido_do_mapa(x: int, y: int) -> bool:
 	if solidos_extra.has(Vector2i(x, y)):
 		return true
+	if passagem.has(Vector2i(x, y)):
+		return false
 	var ch := letra(x, y)
 	if COM_NO_PROPRIO.has(ch):
 		return false

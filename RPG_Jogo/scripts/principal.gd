@@ -133,6 +133,25 @@ func _sprite_de(caminho: String, desloc: Vector2 = Vector2.ZERO) -> Sprite2D:
 	return s
 
 
+## Ponte ou cais: chão por baixo, mureta da frente por cima e colisão nas laterais.
+func _montar_ponte(nome: String, pos: Vector2) -> void:
+	var dados: Dictionary = MapaMundo.PONTES[nome]
+	for camada in ["fundo", "frente"]:
+		var no := Node2D.new()
+		no.add_child(_sprite_de("mapa/%s_%s.png" % [nome, camada]))
+		no.global_position = pos
+		no.z_index = 1 if camada == "fundo" else 4 + int((pos.y + float(dados["frente"])) / 16.0)
+		if camada == "fundo":
+			var corpo := StaticBody2D.new()
+			corpo.collision_layer = 1
+			corpo.collision_mask = 0
+			for r: Rect2 in dados["muretas"]:
+				corpo.add_child(_colisor(r.size, r.get_center()))
+			no.add_child(corpo)
+		add_child(no)
+		decoracoes.append(no)
+
+
 ## Corpo sólido próprio, para o que precisa sumir junto com o sprite.
 func _corpo_solido(nome: String = "Corpo") -> StaticBody2D:
 	var sb := StaticBody2D.new()
@@ -230,6 +249,10 @@ func _carregar_mapa(nome: String, primeira: bool = false) -> void:
 
 	# móveis altos e fachadas: nós próprios, ordenados pela altura na tela
 	for o in mapa.objetos_altos:
+		var ponte := str(o["sprite"]).get_file().get_basename()
+		if MapaMundo.PONTES.has(ponte):
+			_montar_ponte(ponte, o["pos"])
+			continue
 		var dn := Node2D.new()
 		dn.add_child(_sprite_de(str(o["sprite"])))
 		LuzFogo.acender(dn, str(o["sprite"]))

@@ -281,8 +281,9 @@ Regras de mapa (dez/2026): nada de árvore em cima das pedras da borda; o
 bloco logo à frente de cada porta fica sempre livre (o jogo garante); baús
 com clareira em volta; nada desenhado fora do mapa; areia sem contorno.
 Pontes e cais: o pedido ao Gemini está em `Assets/Tilesets/GERAR_PONTES.md`.
-Quando as imagens chegarem: meio caminhável, muretas com colisão; o cais sai
-da casa de pesca (não atravessa o rio), com o toco e a corda até o barco.
+Vila1 usa a ponte de madeira e o cais (nós `ponte_madeira` e `cais_pesca`,
+tabela PONTES em mapa.gd; arte por `ferramentas/arte/processar_pontes.py`).
+O cais não atravessa o rio. Pontes de pedra estão em Assets, ainda sem uso.
 
 Pendências:
 - Samuel relatou "muitos erros" ao rodar uma versão antiga no computador

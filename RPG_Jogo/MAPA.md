@@ -53,3 +53,9 @@ outros tempos (rochas, monstros) ainda serão padronizados.
   colada nas casas.
 
 - Enfeites de chão (arbustos, flores, samambaias, tufos e cogumelos): não bloqueiam a passagem e ficam fora da estrada e da frente das casas.
+
+## Pontes e cais
+
+- Na Vila1 as pontes são de madeira, estreitas: só o bastante para o personagem passar.
+- Anda-se pelo meio; as muretas e cordas das laterais têm colisão.
+- O cais sai da casa de pesca e não chega à outra margem. Em cima dele ficam o toco (com a corda do barco), um caixote e um barril.
