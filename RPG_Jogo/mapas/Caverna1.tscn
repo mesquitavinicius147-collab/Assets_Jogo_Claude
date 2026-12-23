@@ -48,7 +48,14 @@ position = Vector2(1968, 208)
 script = ExtResource("8_i5nn0")
 modelo = "entrada_chefe"
 destino = "tp:87,20"
+tranca = "selo_chefe"
 blocos_largura = 5
+
+[node name="estatua_dragao" type="Node2D" parent="Objetos" instance=ExtResource("9_kktm2")]
+position = Vector2(1904, 208)
+script = ExtResource("10_gdrm1")
+sprite = "estatua_dragao_vazia"
+bloqueia = true
 
 [node name="ponte_pedra" type="Node2D" parent="Objetos" unique_id=43673896 instance=ExtResource("9_kktm2")]
 position = Vector2(1008, 592)

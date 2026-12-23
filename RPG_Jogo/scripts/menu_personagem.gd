@@ -446,7 +446,8 @@ func _abrir_detalhe(slot) -> void:
 		ll.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		ll.custom_minimum_size = Vector2(352, 0)
 		v.add_child(ll)
-	v.add_child(_txt("Valor de venda: %d moedas" % int(d.get("valor", 0)), 12, C_SUAVE))
+	if not bool(d.get("chave", false)):
+		v.add_child(_txt("Valor de venda: %d moedas" % int(d.get("valor", 0)), 12, C_SUAVE))
 
 	var botoes := HBoxContainer.new()
 	botoes.add_theme_constant_override("separation", 8)
@@ -455,7 +456,10 @@ func _abrir_detalhe(slot) -> void:
 		botoes.add_child(_bt("  Usar  ", _usar_detalhe, 14))
 	if d.has("equipa") and str(slot.tipo) == "inventario":
 		botoes.add_child(_bt("  Equipar  ", _equipar_detalhe, 14))
-	botoes.add_child(_bt("  Lixeira  ", _pedir_confirmacao, 14, Color(1, 0.62, 0.58)))
+	if bool(d.get("chave", false)):
+		botoes.add_child(_bt("  Soltar  ", _soltar_detalhe, 14))
+	else:
+		botoes.add_child(_bt("  Lixeira  ", _pedir_confirmacao, 14, Color(1, 0.62, 0.58)))
 	botoes.add_child(_bt("  Fechar  ", _fechar_detalhe, 14))
 
 
@@ -467,6 +471,13 @@ func _clique_fora(evento: InputEvent) -> void:
 
 func _usar_detalhe() -> void:
 	Estado.usar_item(_item_detalhe)
+	_fechar_detalhe()
+	atualizar()
+
+
+func _soltar_detalhe() -> void:
+	if Estado.remover_item(_item_detalhe, 1):
+		Estado.item_solto.emit(_item_detalhe)
 	_fechar_detalhe()
 	atualizar()
 

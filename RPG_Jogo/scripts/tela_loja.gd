@@ -174,7 +174,7 @@ func atualizar() -> void:
 	else:
 		for slot in Estado.inventario:
 			var id: String = str(slot.get("id", ""))
-			if id == "" or id == "moeda":
+			if id == "" or id == "moeda" or bool(Dados.ITENS[id].get("chave", false)):
 				continue
 			_lista.append({"id": id, "qtd": int(slot["qtd"])})
 

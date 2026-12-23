@@ -12,6 +12,7 @@ signal equipe_mudou()
 signal equipamento_mudou()
 signal stamina_mudou()
 signal mensagem(texto: String)
+signal item_solto(id: String)     # o menu pediu: quem põe no chão é o principal
 
 const SLOTS_INVENTARIO := 28
 const CAMINHO_SAVE := "user://save_rpg.json"
@@ -29,6 +30,8 @@ var baus: Dictionary = {}        # chave -> [{"id", "qtd"}] ainda lá dentro
 var loja_estoque: Dictionary = {}
 var loja_dia: int = -1
 var mortes: int = 0
+var marcos: Dictionary = {}      # feitos que ficam: "selo_chefe" = porta do chefe aberta
+var itens_chao: Dictionary = {}  # mapa -> [{"id", "x", "y"}] soltos no chão
 var monstros_derrotados: int = 0
 
 func _ready() -> void:
@@ -48,6 +51,8 @@ func novo_jogo() -> void:
 	moedas = 25
 	quartos_total = 2
 	baus.clear()
+	marcos.clear()
+	itens_chao.clear()
 	loja_estoque.clear()
 	loja_dia = -1
 	mortes = 0
@@ -201,6 +206,9 @@ func conteudo_bau(chave: String, teste: bool = false, simples: bool = false) -> 
 				lista.append({"id": str(id), "qtd": 1})
 		lista.append({"id": "pocao_vida", "qtd": 5})
 		lista.append({"id": "pocao_mana", "qtd": 5})
+		# para testar a porta do chefe (até o jogo ter como conseguir e juntar)
+		for id in ["selo_frag_vento", "selo_frag_agua", "selo_frag_fogo", "selo_dragao"]:
+			lista.append({"id": id, "qtd": 1})
 	else:
 		# a chave vira semente: o mesmo baú rende sempre o mesmo achado
 		var rng := RandomNumberGenerator.new()
@@ -315,6 +323,8 @@ func vender(id: String) -> Array:
 		return [false, "Você não tem esse item."]
 	if id == "moeda":
 		return [false, "Moeda não se vende."]
+	if bool(Dados.ITENS.get(id, {}).get("chave", false)):
+		return [false, "Isso não se vende."]
 	var ganho := preco_venda(id)
 	remover_item(id, 1)
 	moedas += ganho
@@ -494,6 +504,7 @@ func salvar() -> void:
 		"inventario": inventario, "equipe": equipe, "quartos_total": quartos_total,
 		"mortes": mortes, "monstros_derrotados": monstros_derrotados,
 		"equipado": equipado, "hora": Relogio.hora, "dias": Relogio.dias,
+		"marcos": marcos, "itens_chao": itens_chao,
 		"baus": baus, "loja_estoque": loja_estoque, "loja_dia": loja_dia,
 	}
 	var f := FileAccess.open(CAMINHO_SAVE, FileAccess.WRITE)
@@ -556,6 +567,20 @@ func carregar() -> bool:
 		for k in antigo.keys():
 			if not baus.has(str(k)):
 				baus[str(k)] = []
+	marcos.clear()
+	var mc = d.get("marcos", {})
+	if typeof(mc) == TYPE_DICTIONARY:
+		for k in mc.keys():
+			marcos[str(k)] = bool(mc[k])
+	itens_chao.clear()
+	var ic = d.get("itens_chao", {})
+	if typeof(ic) == TYPE_DICTIONARY:
+		for k in ic.keys():
+			var soltos: Array = []
+			for item in ic[k]:
+				if typeof(item) == TYPE_DICTIONARY and Dados.ITENS.has(str(item.get("id", ""))):
+					soltos.append({"id": str(item["id"]), "x": float(item.get("x", 0)), "y": float(item.get("y", 0))})
+			itens_chao[str(k)] = soltos
 	loja_estoque.clear()
 	var le = d.get("loja_estoque", {})
 	if typeof(le) == TYPE_DICTIONARY:

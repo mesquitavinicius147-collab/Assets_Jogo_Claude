@@ -240,6 +240,15 @@ Próximos passos:
   (mapa acordado e batalha) e `dragao_dormindo`. Regra: nada sobre bordas e nada
   sobre nada (`MAPA.md`), conferido por `conferir_objetos.py`.
 
+- **Porta do chefe trancada (23/dez/2026):** `ObjEntrada.tranca = "selo_chefe"`.
+  A estátua do dragão (enfeite `estatua_dragao_vazia` na Caverna1) recebe o
+  `selo_dragao` com E; o feito fica em `Estado.marcos` (salvo) e a porta abre.
+  Itens com `"chave": true` não vendem nem têm lixeira: têm "Soltar" no menu e
+  voltam com E (`Estado.itens_chao`, salvo). Arte:
+  `Assets/Tilesets/ESTATUA_DRAGAO.jpeg` (`processar_estatua.py`).
+  A DECIDIR pelo Samuel: como conseguir os 3 fragmentos e como juntá-los. Por
+  enquanto os 3 e o selo pronto estão no baú de testes da casa.
+
 0. **FEITO em 22/dez/2026: mapas no editor do Godot (primeira etapa).**
    O desenho dos mapas saiu do código. Como funciona agora:
    - `scripts/mapa.gd` ficou só com as REGRAS (colisão, coleta, porta, dia e

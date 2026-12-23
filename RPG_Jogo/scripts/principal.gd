@@ -19,6 +19,8 @@ const CenaMonstro = preload("res://scripts/monstro_mundo.gd")
 const CenaInterface = preload("res://scripts/interface.gd")
 const CenaCombate = preload("res://scripts/tela_combate.gd")
 
+const AVISO_TRANCADA := "A porta está trancada com uma magia de escudo poderosa."
+const AVISO_ABERTA := "A porta está destrancada e a magia foi desfeita."
 const RESPAWN_MONSTRO := 25.0
 const DENSIDADE_MONSTROS := 0.45     # fração dos pontos do mapa que nasce
 const RAIO_GRUPO := 86.0             # monstros encostados entram na mesma luta
@@ -41,6 +43,8 @@ var baus: Array = []
 var bau_aberto_tela = null      # TelaBau na tela, se houver
 var camas: Array = []
 var balcoes: Array = []
+var estatuas: Array = []     # estátua do dragão (abre a porta do chefe)
+var soltos: Array = []       # itens largados no chão
 
 var em_combate: bool = false
 var coletando = null
@@ -96,6 +100,7 @@ func _ready() -> void:
 	camera.make_current()
 
 	Relogio.periodo_mudou.connect(_on_periodo_mudou)
+	Estado.item_solto.connect(_soltar_no_chao)
 	_periodo_atual = Relogio.periodo()
 	_carregar_mapa(MAPA_INICIAL, true)
 	Estado.mensagem.emit("Bem-vindo! WASD anda, Shift corre, E interage, I abre o personagem.")
@@ -178,7 +183,7 @@ func _colisor(tam: Vector2, desloc: Vector2) -> CollisionShape2D:
 
 
 func _limpar_entidades() -> void:
-	for lista in [monstros, recursos, npcs, baus, camas, balcoes, decoracoes]:
+	for lista in [monstros, recursos, npcs, baus, camas, balcoes, decoracoes, estatuas, soltos]:
 		for n in lista:
 			if is_instance_valid(n):
 				n.queue_free()
@@ -269,7 +274,11 @@ func _carregar_mapa(nome: String, primeira: bool = false) -> void:
 		dn.global_position = o["pos"]
 		dn.z_index = 4 + int(Vector2(o["pos"]).y / 16.0)
 		add_child(dn)
-		decoracoes.append(dn)
+		if str(o["sprite"]).get_file().begins_with("estatua_dragao"):
+			estatuas.append(dn)
+			_atualizar_estatua(dn)
+		else:
+			decoracoes.append(dn)
 	for f in mapa.fachadas:
 		var r: Rect2 = f["rect"]
 		var tex := Dados.carregar_textura(str(f["sprite"]))
@@ -297,6 +306,9 @@ func _carregar_mapa(nome: String, primeira: bool = false) -> void:
 		bal.global_position = pos
 		add_child(bal)
 		balcoes.append(bal)
+
+	for item in Estado.itens_chao.get(mapa.nome_mapa, []):
+		_criar_solto(item)
 
 	_povoar_monstros()
 	ui.preparar_minimapa(mapa)
@@ -457,6 +469,10 @@ func _checar_porta() -> void:
 		return          # saída ainda sem mapa do outro lado: não faz nada
 	var destino: String = str(mapa.portas_tile[t]) if mapa.portas_tile.has(t) \
 		else str(MapaMundo.PORTAS[ch])
+	if mapa.trancas.has(t) and not Estado.marcos.get(mapa.trancas[t], false):
+		_porta_travada = true      # avisa uma vez; só de novo se sair e voltar
+		Estado.mensagem.emit(AVISO_TRANCADA)
+		return
 	# "tp:x,y": porta que leva a outro canto do mesmo mapa
 	if destino.begins_with("tp:"):
 		var xy := destino.substr(3).split(",")
@@ -539,12 +555,15 @@ func _procurar_interacao() -> void:
 	var tipo := ""
 	var menor := ALCANCE_INTERACAO
 	for par in [[recursos, "recurso"], [npcs, "npc"], [baus, "bau"],
-			[camas, "cama"], [balcoes, "loja"]]:
+			[camas, "cama"], [balcoes, "loja"], [soltos, "solto"], [estatuas, "estatua"]]:
 		for alvo in par[0]:
 			if not is_instance_valid(alvo):
 				continue
 			var d: float = jogador.global_position.distance_to(alvo.global_position)
 			if str(par[1]) == "recurso" and not alvo.disponivel():
+				continue
+			# selo já encaixado: a estátua não pede mais nada
+			if str(par[1]) == "estatua" and Estado.marcos.get("selo_chefe", false):
 				continue
 			if d < menor:
 				menor = d
@@ -624,6 +643,10 @@ func _interagir() -> void:
 			_abrir_bau(_alvo_atual)
 		"cama":
 			_dormir()
+		"estatua":
+			_usar_estatua(_alvo_atual)
+		"solto":
+			_pegar_solto(_alvo_atual)
 		"loja":
 			ui.abrir_loja()
 		"recurso":
@@ -686,6 +709,65 @@ func _parar_coleta() -> void:
 	coletando = null
 	jogador.travado = false
 	ui.mostrar_progresso(-1.0)
+
+
+# ------------------------------------------- ESTÁTUA DO DRAGÃO, ITENS NO CHÃO
+func _atualizar_estatua(e) -> void:
+	var nome := "selo" if Estado.marcos.get("selo_chefe", false) else "vazia"
+	var sp: Sprite2D = e.get_node("Sprite2D")
+	sp.texture = Dados.carregar_textura("mapa/estatua_dragao_%s.png" % nome)
+	sp.hframes = 1
+
+
+func _usar_estatua(e) -> void:
+	if not Estado.remover_item("selo_dragao", 1):
+		Estado.mensagem.emit(AVISO_TRANCADA)
+		return
+	Estado.marcos["selo_chefe"] = true
+	_atualizar_estatua(e)
+	Estado.mensagem.emit(AVISO_ABERTA)
+
+
+## Larga o item aos pés do jogador, sem empilhar um em cima do outro.
+func _soltar_no_chao(id: String) -> void:
+	var base: Vector2 = jogador.global_position + Vector2(0, 8)
+	var pos := base
+	for passo in [Vector2.ZERO, Vector2(22, 0), Vector2(-22, 0), Vector2(0, 20),
+			Vector2(22, 20), Vector2(-22, 20), Vector2(44, 0), Vector2(-44, 0)]:
+		var p: Vector2 = base + passo
+		var t: Vector2i = mapa.tile_em(p)
+		if not mapa.solido(t.x, t.y) and soltos.all(func(s): return s.global_position.distance_to(p) > 16.0):
+			pos = p
+			break
+	var item := {"id": id, "x": pos.x, "y": pos.y}
+	if not Estado.itens_chao.has(mapa.nome_mapa):
+		Estado.itens_chao[mapa.nome_mapa] = []
+	Estado.itens_chao[mapa.nome_mapa].append(item)
+	_criar_solto(item)
+	Estado.mensagem.emit("Você soltou: %s." % str(Dados.ITENS[id]["nome"]))
+
+
+func _criar_solto(item: Dictionary) -> void:
+	var n := Node2D.new()
+	var s := Sprite2D.new()
+	s.texture = Dados.carregar_textura(str(Dados.ITENS[str(item["id"])]["sprite"]))
+	s.scale = Vector2(0.7, 0.7)
+	n.add_child(s)
+	n.global_position = Vector2(float(item["x"]), float(item["y"]))
+	n.z_index = 4     # no chão: sempre por baixo de quem passa
+	n.set_meta("item", item)
+	add_child(n)
+	soltos.append(n)
+
+
+func _pegar_solto(n) -> void:
+	var item: Dictionary = n.get_meta("item")
+	if not Estado.adicionar_item(str(item["id"]), 1):
+		return        # mochila cheia: continua no chão
+	Estado.itens_chao[mapa.nome_mapa].erase(item)
+	soltos.erase(n)
+	n.queue_free()
+	Estado.mensagem.emit("Pegou: %s." % str(Dados.ITENS[str(item["id"])]["nome"]))
 
 
 # ------------------------------------------------------- BAÚ, CAMA, ESCADA

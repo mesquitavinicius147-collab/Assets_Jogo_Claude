@@ -57,6 +57,8 @@ tem que ser olhada a olho.
 - Todas as pedras (parede, chão, rochas de minério) na mesma cor, a das pedras da montanha.
 - Primeira caverna: cobre e ferro. Segunda: ferro e ouro. A Vila1 não tem minério.
 - 8 a 10 morcegos nas cavernas. Na sala do chefe, só o dragão filhote.
+- A porta do chefe começa trancada por magia; a estátua do dragão fica à esquerda
+  dela, embaixo da tocha, e destranca ao receber o Selo do Dragão.
 - A porta do chefe é embutida na parede, como o arco da Vila1, e as tochas ficam no alto.
 - A sala do chefe fica no MESMO mapa; porta e escada teletransportam, sempre um bloco à frente e no centro.
 - O dragão dorme acorrentado e só luta depois que o jogador fala com ele.

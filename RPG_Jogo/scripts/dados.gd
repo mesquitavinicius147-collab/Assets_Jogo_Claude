@@ -57,6 +57,12 @@ const ITENS := {
 	"manto_viajante": {"nome": "Manto azul do viajante", "sprite": "itens/manto_viajante.png", "empilha": false, "valor": 150, "equipa": "armadura"},
 	"botas_vento": {"nome": "Botas do vento", "sprite": "itens/botas_vento.png", "empilha": false, "valor": 130, "equipa": "botas"},
 	"anel_mestre": {"nome": "Anel do mestre", "sprite": "itens/anel_mestre.png", "empilha": false, "valor": 350, "equipa": "acessorio"},
+	# --- Selo do dragão: abre a porta do chefe. "chave" = não vende nem joga fora;
+	#     dá para soltar no chão e pegar de volta.
+	"selo_frag_vento": {"nome": "Fragmento do Selo (Vento)", "sprite": "itens/selo_frag_vento.png", "empilha": false, "valor": 0, "chave": true},
+	"selo_frag_agua":  {"nome": "Fragmento do Selo (Água)",  "sprite": "itens/selo_frag_agua.png",  "empilha": false, "valor": 0, "chave": true},
+	"selo_frag_fogo":  {"nome": "Fragmento do Selo (Fogo)",  "sprite": "itens/selo_frag_fogo.png",  "empilha": false, "valor": 0, "chave": true},
+	"selo_dragao":     {"nome": "Selo do Dragão",            "sprite": "itens/selo_dragao.png",     "empilha": false, "valor": 0, "chave": true},
 	# --- itens de desenvolvedor: quebram o jogo de propósito, para testar ---
 	"espada_dev":    {"nome": "Lâmina do Criador", "sprite": "itens/espada_dev.png",    "empilha": false, "valor": 0,
 		"equipa": "arma", "desc": "Forjada fora das regras. Dano absurdo."},
@@ -108,6 +114,10 @@ const LORE := {
 	"minerio_cobre": "Veio avermelhado, macio de trabalhar. O primeiro metal que qualquer ferreiro aprende a domar.",
 	"minerio_ferro": "Pesado e teimoso. Precisa de fogo alto, mas vira equipamento que aguenta pancada.",
 	"minerio_ouro": "Raro nas pedras da montanha. Vale mais na bolsa do mercador do que na ponta de uma espada.",
+	"selo_frag_vento": "Um terço de um círculo de pedra. A asa verde ainda parece bater.",
+	"selo_frag_agua": "Um terço de um círculo de pedra. O dragão azul é frio ao toque.",
+	"selo_frag_fogo": "Um terço de um círculo de pedra. A marca vermelha é morna.",
+	"selo_dragao": "O círculo de pedra inteiro. Há um encaixe desse tamanho numa estátua de dragão.",
 	"madeira": "Tora cortada das árvores do campo. Serve para quase tudo: móveis, paredes, um quarto novo.",
 	"pocao_vida": "Água de ervas vermelhas fervidas devagar. Fecha corte, não cura tolice.",
 	"pocao_mana": "Destilado azul de flores de brejo. Devolve a concentração que o feitiço levou.",
@@ -535,6 +545,8 @@ const RARIDADE := {
 	"espada_prata": "epico",     "capacete_coroa": "epico",
 	"manto_viajante": "epico",   "botas_vento": "epico",     "anel_mestre": "lendario",
 	"espada_dev": "lendario",    "armadura_dev": "lendario",
+	"selo_frag_vento": "epico",  "selo_frag_agua": "epico",
+	"selo_frag_fogo": "epico",   "selo_dragao": "lendario",
 }
 
 const NOME_RARIDADE := {

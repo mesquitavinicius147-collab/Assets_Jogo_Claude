@@ -199,6 +199,7 @@ var solidos_extra: Dictionary = {}   # Vector2i -> true
 var passagem: Dictionary = {}        # Vector2i -> true: piso de ponte/cais sobre a água
 ## Portas de mapa desenhado: em que bloco pisar e para onde vai.
 var portas_tile: Dictionary = {}     # Vector2i -> nome do mapa ("" = voltar)
+var trancas: Dictionary = {}         # Vector2i -> marco que destranca a porta
 var _fundo_dia: String = "combate/fundo_campo.png"
 var _fundo_noite: String = "combate/fundo_campo_noite.png"
 var _de_cena: bool = false
@@ -244,6 +245,7 @@ func _zerar() -> void:
 	pontos_recurso.clear(); pontos_cama.clear(); pontos_balcao.clear()
 	escadas.clear(); portas.clear(); grade.clear()
 	solidos_extra.clear(); portas_tile.clear(); passagem.clear()
+	trancas.clear()
 	_fachadas_cena.clear(); _altos_cena.clear()
 
 
@@ -478,6 +480,8 @@ func _ler_predio(tl: Vector2i, d: Dictionary) -> void:
 	var destino := str(d.get("destino", ""))
 	if destino != "":
 		portas_tile[tl] = destino
+	if str(d.get("tranca", "")) != "":
+		trancas[tl] = str(d["tranca"])
 	var tt := float(TAM)
 	_fachadas_cena.append({
 		"largura_tiles": float(d.get("largura_tiles", 7.0)),   # 0 = tamanho natural
