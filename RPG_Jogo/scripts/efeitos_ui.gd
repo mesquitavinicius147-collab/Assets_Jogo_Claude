@@ -77,6 +77,40 @@ static func clique(b: Control) -> void:
 	b.set_meta("_tw_clique", tw)
 
 
+## Centraliza todo texto e toda fileira dentro de uma moldura.
+static func centralizar(n: Node) -> void:
+	if n is Label:
+		(n as Label).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	elif n is HBoxContainer:
+		(n as HBoxContainer).alignment = BoxContainer.ALIGNMENT_CENTER
+	for c in n.get_children():
+		centralizar(c)
+
+
+## Janelinha de item: qualquer clique na tela a fecha. Chame em _input com as
+## janelas abertas. Devolve true quando é hora de fechar. Clique num botão da
+## própria janela passa direto, para o botão funcionar.
+static func clique_fecha(evento: InputEvent, vp: Viewport, janelas: Array) -> bool:
+	if not (evento is InputEventMouseButton):
+		return false
+	if evento.button_index != MOUSE_BUTTON_LEFT and evento.button_index != MOUSE_BUTTON_RIGHT:
+		return false
+	var dentro := false
+	for j in janelas:
+		if j != null and is_instance_valid(j) \
+				and (j as Control).get_global_rect().has_point(evento.position):
+			dentro = true
+	if dentro:
+		# solto dentro da janela, fora de um botão: fecha também
+		return not evento.pressed and not (vp.gui_get_hovered_control() is BaseButton)
+	if not evento.pressed:
+		return false
+	# o segundo clique de um duplo clique passa, para equipar continuar valendo
+	if not evento.double_click:
+		vp.set_input_as_handled()
+	return true
+
+
 ## Liga o efeito de clique em todo botão que aparecer no jogo, inclusive
 ## os criados depois (loja, baú, combate...).
 static func ligar_cliques(arvore: SceneTree) -> void:

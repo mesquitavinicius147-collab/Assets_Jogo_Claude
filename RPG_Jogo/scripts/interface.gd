@@ -78,15 +78,15 @@ func _process(delta: float) -> void:
 # ------------------------------------------------------------- utilitários
 ## Veste um PanelContainer com a moldura da casa e devolve a coluna onde o
 ## conteúdo entra. A moldura é filha, então acompanha o tamanho sozinha.
-func _dourar(p: PanelContainer, titulo: String = "") -> VBoxContainer:
+func _dourar(p: PanelContainer, titulo: String = "", lado: int = 28) -> VBoxContainer:
 	p.add_theme_stylebox_override("panel", PainelDourado.vazio(0))
 	p.add_child(PainelDourado.novo(Vector2.ZERO, Vector2.ZERO, titulo))
 	var m := MarginContainer.new()
 	var topo := int(PainelDourado.ALT_CABECALHO) if titulo != "" else 16
 	m.add_theme_constant_override("margin_top", topo)
-	m.add_theme_constant_override("margin_left", 18)
-	m.add_theme_constant_override("margin_right", 18)
-	m.add_theme_constant_override("margin_bottom", 16)
+	m.add_theme_constant_override("margin_left", lado)
+	m.add_theme_constant_override("margin_right", lado)
+	m.add_theme_constant_override("margin_bottom", lado if titulo != "" else 20)
 	p.add_child(m)
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 8)
@@ -240,7 +240,7 @@ func _construir() -> void:
 	barra_menus.offset_bottom = -14.0
 	add_child(barra_menus)
 	_hud.append(barra_menus)
-	var cx_barra := _dourar(barra_menus)
+	var cx_barra := _dourar(barra_menus, "", 18)
 	var fila := HBoxContainer.new()
 	fila.add_theme_constant_override("separation", 6)
 	cx_barra.add_child(fila)
@@ -260,9 +260,10 @@ func _construir() -> void:
 	add_child(_painel)
 	var pcol := _dourar(_painel, "EQUIPE")
 	_painel_titulo = _txt("", 14, C_SUAVE); pcol.add_child(_painel_titulo)
+	_painel_titulo.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	var rol := ScrollContainer.new()
 	rol.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	rol.custom_minimum_size = Vector2(0, 432)
+	rol.custom_minimum_size = Vector2(0, 418)
 	pcol.add_child(rol)
 	_painel_conteudo = VBoxContainer.new()
 	_painel_conteudo.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -277,10 +278,12 @@ func _construir() -> void:
 	mapa_completo.visible = false
 	add_child(mapa_completo)
 	var mc := _dourar(mapa_completo, "MAPA")
-	mc.add_child(_txt("arraste para olhar em volta     M ou Esc fecha", 12, C_SUAVE))
+	var dica := _txt("arraste para olhar em volta     M ou Esc fecha", 12, C_SUAVE)
+	dica.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	mc.add_child(dica)
 	_mapa_grande = Minimapa.new()
-	_mapa_grande.custom_minimum_size = Vector2(914, 518)
-	_mapa_grande.size = Vector2(914, 518)
+	_mapa_grande.custom_minimum_size = Vector2(884, 486)
+	_mapa_grande.size = Vector2(884, 486)
 	_mapa_grande.completo = true
 	_mapa_grande.mouse_filter = Control.MOUSE_FILTER_STOP
 	mc.add_child(_mapa_grande)
@@ -392,6 +395,7 @@ func mostrar_aviso(txt: String) -> void:
 	var l := _txt(txt, 13, C_TEXTO)
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	l.custom_minimum_size = Vector2(268, 0)
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	p.add_child(l)
 	_avisos.add_child(p)
 	while _avisos.get_child_count() > 5:
@@ -549,6 +553,7 @@ func _painel_equipe() -> void:
 	_painel_titulo.text = "EQUIPE     %d de %d quartos ocupados" % [Estado.equipe.size(), Estado.quartos_total]
 	if Estado.equipe.is_empty():
 		_painel_conteudo.add_child(_txt("Você ainda não contratou ninguém.\nProcure pessoas pelo mapa e aperte E para conversar.", 14, C_SUAVE))
+		EfeitosUI.centralizar(_painel_conteudo)
 		return
 	for n in Estado.equipe:
 		var d: Dictionary = Dados.NPCS[n["id"]]
@@ -612,6 +617,10 @@ func _painel_equipe() -> void:
 		var n_fixo: Dictionary = n
 		col.add_child(_bt("Linha: %s" % ("frente" if str(n["linha"]) == "frente" else "trás"),
 			_trocar_linha.bind(n_fixo), 12))
+		EfeitosUI.centralizar(col)
+		for c in col.get_children():
+			if c is BarraStatus or c is Button:
+				(c as Control).size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 		_painel_conteudo.add_child(caixa)
 
 
@@ -671,7 +680,7 @@ func abrir_dialogo_npc(npc) -> void:
 
 	var lf := _txt("\"%s\"" % fala(arq, "vitoria" if ja else "saudacao"), 15, Color(0.88, 0.88, 0.82))
 	lf.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	lf.custom_minimum_size = Vector2(566, 0)
+	lf.custom_minimum_size = Vector2(536, 0)
 	_dialogo_corpo.add_child(lf)
 
 	if ja:
@@ -703,6 +712,7 @@ func abrir_dialogo_npc(npc) -> void:
 		botoes.add_child(_bt("Contratar (%d moedas)" % npc.custo(),
 			_confirmar_recrutamento.bind(str(npc.id_npc), arq), 14))
 	botoes.add_child(_bt("Sair da conversa", fechar_dialogo, 14))
+	EfeitosUI.centralizar(_dialogo_corpo)
 	# a caixa cresce para CIMA a partir da beira da tela, nunca sai dela
 	await get_tree().process_frame
 	_dialogo.reset_size()
@@ -721,7 +731,7 @@ func abrir_fala(nome: String, texto: String, botao: String, acao: Callable) -> v
 	_dialogo_corpo.add_child(_txt(nome, 17, C_TEXTO))
 	var lf := _txt(texto, 15, Color(0.88, 0.88, 0.82))
 	lf.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	lf.custom_minimum_size = Vector2(566, 0)
+	lf.custom_minimum_size = Vector2(536, 0)
 	_dialogo_corpo.add_child(lf)
 	var botoes := HBoxContainer.new(); botoes.add_theme_constant_override("separation", 8)
 	_dialogo_corpo.add_child(botoes)
@@ -729,6 +739,7 @@ func abrir_fala(nome: String, texto: String, botao: String, acao: Callable) -> v
 		fechar_dialogo()
 		acao.call(), 14))
 	botoes.add_child(_bt("Recuar", fechar_dialogo, 14))
+	EfeitosUI.centralizar(_dialogo_corpo)
 	await get_tree().process_frame
 	_dialogo.reset_size()
 	var alt_tela := get_viewport().get_visible_rect().size.y

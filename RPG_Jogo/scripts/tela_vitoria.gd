@@ -89,12 +89,12 @@ func montar(xp: int, ouro: int, itens: Array, derrotados: int) -> void:
 		ix + 56.0, py + Y_CAIXA + 82.0, 194.0, false).horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 
 	# ---------------------------------------------------------- ouro
-	var ox := px + 348.0
+	var ox := px + 416.0
 	_icone("ui/ic_ouro.png", ox, iy, 42.0)
 	_rotulo("OURO:", 13, ROTULO, ox + 56.0, iy - 2.0, 200.0, false)
 	_rotulo("%s G" % _milhar(ouro), 23, OURO_CLARO, ox + 56.0, iy + 16.0, 220.0, false, 30.0)
 	_rotulo("Monstros derrotados:  %d" % derrotados, 11, ROTULO,
-		ox, py + Y_CAIXA + 82.0, 250.0, false)
+		px + 324.0, py + Y_CAIXA + 82.0, LARG - 348.0, true)
 
 	# ---------------------------------------------------------- itens
 	if itens.is_empty():

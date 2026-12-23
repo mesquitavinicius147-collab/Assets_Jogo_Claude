@@ -77,11 +77,12 @@ func _draw() -> void:
 	draw_colored_polygon(forma, Color(1.00, 0.88, 0.54))
 	draw_polyline(contorno, Color(0.26, 0.18, 0.05), 1.6)
 
-	# dia, pequeno acima
+	# dia, no meio da barra
 	var fonte := ThemeDB.fallback_font
 	var txt := "DIA %d" % Relogio.dias
 	var lw := fonte.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x
-	draw_string_outline(fonte, Vector2(LARGURA * 0.5 - lw * 0.5, 10.0), txt,
+	var linha := KitUI.base_texto(fonte, 11, y + ALTURA * 0.5)
+	draw_string_outline(fonte, Vector2(LARGURA * 0.5 - lw * 0.5, linha), txt,
 		HORIZONTAL_ALIGNMENT_LEFT, -1, 11, 4, Color(0, 0, 0, 0.8))
-	draw_string(fonte, Vector2(LARGURA * 0.5 - lw * 0.5, 10.0), txt,
+	draw_string(fonte, Vector2(LARGURA * 0.5 - lw * 0.5, linha), txt,
 		HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color(1.00, 0.88, 0.54))

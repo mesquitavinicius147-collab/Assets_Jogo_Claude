@@ -54,11 +54,13 @@ func _draw() -> void:
 		var f := ThemeDB.fallback_font
 		var lt := f.get_string_size(titulo, HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x
 		# fita azul do kit atravessando o topo da moldura
-		KitUI.faixa(self, Vector2(r.position.x + r.size.x * 0.5, y - 4.0), lt + 110.0, 40.0)
+		var centro := Vector2(r.position.x + r.size.x * 0.5, y - 4.0)
+		KitUI.faixa(self, centro, lt + 110.0, 40.0)
 		var px := r.position.x + (r.size.x - lt) * 0.5
-		draw_string_outline(f, Vector2(px, y + 5.0), titulo,
+		var base := KitUI.base_texto(f, 15, centro.y - 20.0 + 40.0 * KitUI.MIOLO_FITA)
+		draw_string_outline(f, Vector2(px, base), titulo,
 			HORIZONTAL_ALIGNMENT_LEFT, -1, 15, 4, Color(0.03, 0.04, 0.09))
-		draw_string(f, Vector2(px, y + 5.0), titulo,
+		draw_string(f, Vector2(px, base), titulo,
 			HORIZONTAL_ALIGNMENT_LEFT, -1, 15, OURO_CLARO)
 
 

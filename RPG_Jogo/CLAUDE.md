@@ -173,6 +173,19 @@ Personagens e monstros (`anim4d.gd`):
 - Fundo de batalha: dragão → covil; perto de 7+ árvores → floresta; mundo
   de dia → campo, de noite → campo à noite; esgoto → esgoto.
 
+### Regras dos menus (decisão do Samuel, 23/dez/2026)
+
+Valem para TODOS os menus, atuais e novos:
+- **Palavra com moldura atrás fica dentro dela e centralizada** (fita, botão,
+  placa, janela, aviso). Use `KitUI.base_texto` no desenho e
+  `EfeitosUI.centralizar` nos contêineres.
+- **Nada em cima das bordas:** conteúdo (slot, texto, barra, desenho) nunca
+  pisa na moldura. Conferir a largura do conteúdo contra o miolo do painel.
+- Slot de equipamento vazio mostra a **silhueta** da peça (preto transparente),
+  sem nome escrito; equipado, a silhueta some e a peça fica no meio.
+- Janelinha de detalhe de item **não tem botão "Fechar"**: qualquer clique a
+  fecha (`EfeitosUI.clique_fecha`).
+
 ### Regra de tamanho de portas (decisão do Samuel)
 
 **Toda entrada, porta, portal, boca de caverna, escada de acesso etc. tem o

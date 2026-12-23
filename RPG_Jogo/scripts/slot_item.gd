@@ -15,6 +15,15 @@ const COR_FUNDO := Color(0.235, 0.165, 0.100)
 const COR_FUNDO_EQUIP := Color(0.170, 0.115, 0.070)
 const COR_BORDA := Color(0.46, 0.38, 0.19)
 const COR_SELETOR := Color(1.00, 0.88, 0.54)
+## Desenho apagado que diz o que vai em cada espaço de equipamento vazio.
+const SILHUETAS := {
+	"capacete": "capacete_ferro", "arma": "espada", "escudo": "escudo_madeira",
+	"armadura": "armadura_ferro", "botas": "botas_couro", "luvas": "luvas_couro",
+	"acessorio1": "anel_rubi", "acessorio2": "amuleto_vida",
+}
+const COR_SILHUETA := Color(0.0, 0.0, 0.0, 0.30)
+## Folga até a beirada do espaço: o desenho nunca pisa na moldura.
+const FOLGA := 9.0
 
 var tipo: String = "inventario"      # "inventario" ou "equipamento"
 var slot_equip: String = ""
@@ -104,21 +113,22 @@ func _draw() -> void:
 	# espaço rebaixado de pergaminho, do UI KIT
 	KitUI.desenhar(self, "slot_sel" if _hover else "slot", r, 0.45)
 	if _tex != null:
-		var escala: float = minf((size.x - 10.0) / float(_tex.get_width()),
-			(size.y - 10.0) / float(_tex.get_height()))
-		var tam := Vector2(_tex.get_width(), _tex.get_height()) * escala
-		draw_texture_rect(_tex, Rect2((size - tam) * 0.5, tam), false)
-	elif tipo == "equipamento" and slot_equip != "":
-		var fonte := ThemeDB.fallback_font
-		var nome: String = str(Dados.NOMES_SLOT.get(slot_equip, ""))
-		var lw := fonte.get_string_size(nome, HORIZONTAL_ALIGNMENT_LEFT, -1, 9).x
-		draw_string(fonte, Vector2(size.x * 0.5 - lw * 0.5, size.y * 0.5 + 3.0), nome,
-			HORIZONTAL_ALIGNMENT_LEFT, -1, 9, Color(0.50, 0.40, 0.27))
+		_desenhar_no_meio(_tex, Color.WHITE)
+	elif tipo == "equipamento" and SILHUETAS.has(slot_equip):
+		var molde := str(Dados.ITENS[SILHUETAS[slot_equip]]["sprite"])
+		_desenhar_no_meio(Dados.carregar_textura(molde), COR_SILHUETA)
 	if quantidade > 1:
 		var fonte2 := ThemeDB.fallback_font
 		var txt := str(quantidade)
 		var lw2 := fonte2.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x
-		var p := Vector2(size.x - lw2 - 3.0, size.y - 3.0)
+		var p := Vector2(size.x - lw2 - 7.0, size.y - 7.0)
 		draw_string_outline(fonte2, p, txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, 4, Color(0, 0, 0, 0.9))
 		draw_string(fonte2, p, txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color(0.95, 0.96, 0.98))
 
+
+
+func _desenhar_no_meio(t: Texture2D, cor: Color) -> void:
+	var escala: float = minf((size.x - FOLGA * 2.0) / float(t.get_width()),
+		(size.y - FOLGA * 2.0) / float(t.get_height()))
+	var tam := Vector2(t.get_width(), t.get_height()) * escala
+	draw_texture_rect(t, Rect2(((size - tam) * 0.5).round(), tam), false, cor)

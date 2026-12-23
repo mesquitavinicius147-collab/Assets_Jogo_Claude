@@ -159,7 +159,9 @@ func _construir() -> void:
 	var h1 := _rotulo("HP", 12, COR_ROTULO, true)
 	h1.custom_minimum_size = Vector2(230, 0)
 	cab.add_child(h1)
-	cab.add_child(_rotulo("MP", 12, COR_ROTULO, true))
+	var h2 := _rotulo("MP", 12, COR_ROTULO, true)
+	h2.custom_minimum_size = Vector2(120, 0)
+	cab.add_child(h2)
 
 	# três linhas fixas (jogador + até 2 NPCs)
 	_linhas_nome.clear(); _linhas_hp.clear(); _linhas_mp.clear()
@@ -174,9 +176,15 @@ func _construir() -> void:
 		lh.custom_minimum_size = Vector2(230, 0)
 		lin.add_child(lh)
 		var lm := _rotulo("", 19, COR_MP, true)
+		lm.custom_minimum_size = Vector2(120, 0)
 		lin.add_child(lm)
 		_linhas_hp.append(lh)
 		_linhas_mp.append(lm)
+
+	# --- faixa de resultado
+	# regra dos menus: palavra com moldura atrás fica no meio dela
+	for janela in [_janela_menu, jn, js]:
+		EfeitosUI.centralizar(janela)
 
 	# --- faixa de resultado
 	_banner = _rotulo("", 46, Color(1, 0.94, 0.62), true)
@@ -558,8 +566,8 @@ func _limpar_menu() -> void:
 
 func _botao(txt: String, cb: Callable, ativo: bool = true) -> void:
 	var b := Button.new()
-	b.text = "  " + txt
-	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	b.text = txt
+	b.alignment = HORIZONTAL_ALIGNMENT_CENTER
 	b.disabled = not ativo
 	b.focus_mode = Control.FOCUS_NONE
 	b.add_theme_font_size_override("font_size", 17)

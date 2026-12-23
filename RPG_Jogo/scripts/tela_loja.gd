@@ -34,7 +34,6 @@ var _bt_comprar: Button
 var _bt_vender: Button
 var _detalhe: PanelContainer
 var _centro: Control
-var _captura: Control
 var _item: String = ""
 var _lista: Array = []
 
@@ -141,6 +140,7 @@ func _construir() -> void:
 
 	var rodape := HBoxContainer.new()
 	rodape.add_theme_constant_override("separation", 8)
+	rodape.alignment = BoxContainer.ALIGNMENT_CENTER
 	col.add_child(rodape)
 	var ic := TextureRect.new()
 	ic.texture = Dados.carregar_textura("itens/moeda.png")
@@ -230,13 +230,12 @@ func _fechar_detalhe() -> void:
 	if _detalhe != null and is_instance_valid(_detalhe):
 		_detalhe.queue_free()
 	_detalhe = null
-	if _captura != null and is_instance_valid(_captura):
-		_captura.queue_free()
-	_captura = null
 
 
-func _clique_fora(evento: InputEvent) -> void:
-	if evento is InputEventMouseButton and evento.pressed:
+func _input(evento: InputEvent) -> void:
+	if not visible or _detalhe == null or not is_instance_valid(_detalhe):
+		return
+	if EfeitosUI.clique_fecha(evento, get_viewport(), [_detalhe]):
 		_fechar_detalhe()
 
 
@@ -247,12 +246,6 @@ func _abrir_detalhe(slot) -> void:
 		return
 	_item = id
 	var d: Dictionary = Dados.ITENS[id]
-
-	_captura = Control.new()
-	_captura.set_anchors_preset(Control.PRESET_FULL_RECT)
-	_captura.mouse_filter = Control.MOUSE_FILTER_STOP
-	_captura.gui_input.connect(_clique_fora)
-	add_child(_captura)
 
 	_detalhe = PanelContainer.new()
 	_detalhe.add_theme_stylebox_override("panel", _caixa(Color(0.19, 0.20, 0.24, 0.99), 7, C_BORDA, 2))
@@ -308,7 +301,7 @@ func _abrir_detalhe(slot) -> void:
 			bs.add_child(_txt("  esgotado  ", 15, C_DESTAQUE))
 	else:
 		bs.add_child(_bt("  Vender  ", _negociar.bind(id), 15, C_VERDE))
-	bs.add_child(_bt("  Fechar  ", _fechar_detalhe, 15))
+	EfeitosUI.centralizar(_detalhe)
 
 
 func _fechar() -> void:

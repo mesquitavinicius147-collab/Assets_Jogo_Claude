@@ -51,7 +51,7 @@ func abrir(ch: String) -> void:
 	_caixa.position = pos + Vector2(0.0, PainelDourado.ALT_CABECALHO)
 	_caixa.size = Vector2(LARG, altura - PainelDourado.ALT_CABECALHO)
 	_caixa.custom_minimum_size = _caixa.size
-	_caixa.add_theme_stylebox_override("panel", PainelDourado.vazio(14))
+	_caixa.add_theme_stylebox_override("panel", PainelDourado.vazio(18))
 	centro_tela.add_child(_caixa)
 
 	var col := VBoxContainer.new()

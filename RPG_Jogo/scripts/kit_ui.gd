@@ -40,6 +40,10 @@ static func estilo(nome: String, conteudo: float = -1.0) -> StyleBoxTexture:
 	s.content_margin_right = c
 	s.content_margin_top = c * 0.8
 	s.content_margin_bottom = c * 0.8
+	# botão: a borda dourada é grossa nos lados, a palavra precisa de folga
+	if nome.begins_with("botao"):
+		s.content_margin_left = c + 6.0
+		s.content_margin_right = c + 6.0
 	return s
 
 
@@ -64,6 +68,16 @@ static func desenhar(ci: CanvasItem, nome: String, r: Rect2, fino: float = 1.0,
 			var dst := Rect2(xs_dst[j], ys_dst[i], xs_dst[j + 1] - xs_dst[j], ys_dst[i + 1] - ys_dst[i])
 			if dst.size.x > 0.5 and dst.size.y > 0.5:
 				ci.draw_texture_rect_region(t, dst, src, cor)
+
+
+## Linha de base para o texto ficar no MEIO (na altura) de `cy`. Regra dos
+## menus: palavra com moldura atrás fica centrada nela (CLAUDE.md, seção 7).
+static func base_texto(fonte: Font, tam: int, cy: float) -> float:
+	return cy + (fonte.get_ascent(tam) - fonte.get_descent(tam)) * 0.5
+
+
+## Meio da parte lisa da fita, em fração da altura (embaixo ficam os rabichos).
+const MIOLO_FITA := 0.34
 
 
 ## Faixa de título (fita azul) centrada em `centro`, com a largura do texto.

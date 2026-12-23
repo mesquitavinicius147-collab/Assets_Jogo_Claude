@@ -40,7 +40,6 @@ var _detalhe: PanelContainer
 var _confirma: PanelContainer
 var _anim: float = 0.0
 var _item_detalhe: String = ""
-var _captura: Control = null
 var _centro: Control
 
 
@@ -116,43 +115,41 @@ func _coluna(pai: Node, titulo: String, pos: Vector2, tam: Vector2) -> VBoxConta
 # =============================================================== CONSTRUÇÃO
 func _construir() -> void:
 	_centro = EfeitosUI.area_central(self)
-	_centro.add_child(PainelDourado.novo(Vector2(8, 4), Vector2(1136, 640)))
+	_centro.add_child(PainelDourado.novo(Vector2(0, 0), Vector2(1152, 648), "PERSONAGEM"))
 
 	var raiz := Control.new()
 	raiz.set_anchors_preset(Control.PRESET_FULL_RECT)
 	raiz.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_centro.add_child(raiz)
 
-	var titulo := _txt("PERSONAGEM", 20, C_TEXTO)
-	titulo.position = Vector2(30, 14)
-	raiz.add_child(titulo)
 	var dica := _txt("arraste os itens para os slots     I ou Esc fecha", 12, C_SUAVE)
-	dica.position = Vector2(190, 20)
+	dica.position = Vector2(40, 24)
 	raiz.add_child(dica)
 	var fechar := _bt("  X  ", _fechar, 14)
-	fechar.position = Vector2(1086, 12)
+	fechar.position = Vector2(1072, 16)
 	raiz.add_child(fechar)
 
 	# ---------------- esquerda: habilidades
-	_col_hab = _coluna(raiz, "HABILIDADES", Vector2(22, 46), Vector2(300, 576))
+	_col_hab = _coluna(raiz, "HABILIDADES", Vector2(26, 50), Vector2(292, 574))
 
 	# ---------------- centro: equipamento
-	var centro := _coluna(raiz, "EQUIPAMENTO", Vector2(334, 46), Vector2(372, 576))
+	var centro := _coluna(raiz, "EQUIPAMENTO", Vector2(330, 50), Vector2(372, 574))
 	var area := Control.new()
-	area.custom_minimum_size = Vector2(352, 392)
+	area.custom_minimum_size = Vector2(312, 392)
+	area.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	centro.add_child(area)
 
 	var esq: Array = Dados.SLOTS_ESQUERDA
 	var dir: Array = Dados.SLOTS_DIREITA
 	for i in range(esq.size()):
-		_criar_slot_equip(area, str(esq[i]), Vector2(6, 16 + i * 92))
+		_criar_slot_equip(area, str(esq[i]), Vector2(8, 32 + i * 88))
 	for i in range(dir.size()):
-		_criar_slot_equip(area, str(dir[i]), Vector2(282, 16 + i * 92))
+		_criar_slot_equip(area, str(dir[i]), Vector2(240, 32 + i * 88))
 
 	_bonecos = Sprite2D.new()
 	Anim4D.preparar(_bonecos, "personagens/jogador.png")
 	_bonecos.scale = Vector2(3.4, 3.4)
-	_bonecos.position = Vector2(176, 178)
+	_bonecos.position = Vector2(156, 196)
 	area.add_child(_bonecos)
 
 	var linha2 := ColorRect.new()
@@ -164,7 +161,7 @@ func _construir() -> void:
 	centro.add_child(_resumo)
 
 	# ---------------- direita: inventário
-	var inv := _coluna(raiz, "INVENTÁRIO", Vector2(718, 46), Vector2(412, 576))
+	var inv := _coluna(raiz, "INVENTÁRIO", Vector2(714, 50), Vector2(412, 574))
 	_abas = HBoxContainer.new()
 	_abas.add_theme_constant_override("separation", 4)
 	inv.add_child(_abas)
@@ -193,6 +190,7 @@ func _construir() -> void:
 
 	var rodape := HBoxContainer.new()
 	rodape.add_theme_constant_override("separation", 8)
+	rodape.alignment = BoxContainer.ALIGNMENT_CENTER
 	inv.add_child(rodape)
 	var ic := TextureRect.new()
 	ic.texture = Dados.carregar_textura("itens/moeda.png")
@@ -204,22 +202,17 @@ func _construir() -> void:
 
 
 func _criar_slot_equip(pai: Node, slot: String, pos: Vector2) -> void:
-	var cx := VBoxContainer.new()
-	cx.position = pos
-	cx.add_theme_constant_override("separation", 2)
-	pai.add_child(cx)
 	var s = SlotItem.new()
 	s.tipo = "equipamento"
 	s.slot_equip = slot
+	s.position = pos
+	s.size = Vector2(64, 64)
 	s.custom_minimum_size = Vector2(64, 64)
+	s.tooltip_text = str(Dados.NOMES_SLOT[slot])
 	s.clicado.connect(_abrir_detalhe)
 	s.duplo_clique.connect(_duplo_equipamento)
 	s.soltou.connect(_soltou_em_equip)
-	cx.add_child(s)
-	var l := _txt(str(Dados.NOMES_SLOT[slot]), 10, C_SUAVE)
-	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	l.custom_minimum_size = Vector2(64, 0)
-	cx.add_child(l)
+	pai.add_child(s)
 	_slots_equip[slot] = s
 
 
@@ -255,12 +248,13 @@ func _atualizar_habilidades() -> void:
 
 		var b = BarraStatus.new()
 		b.suavizar = false
-		b.larg_trilho = 182.0
+		b.larg_trilho = 170.0
 		b.alt_trilho = 11.0
 		b.segmentos = 10
 		var cor := Color(0.86, 0.33, 0.33) if bool(Dados.HABILIDADES[id]["combate"]) else Color(0.42, 0.72, 0.52)
 		var clara := Color(1.0, 0.56, 0.52) if bool(Dados.HABILIDADES[id]["combate"]) else Color(0.62, 0.92, 0.70)
 		b.montar("", cor, clara)
+		b.custom_minimum_size = Vector2(236, 27)
 		b.definir(float(atual), float(falta))
 		cx.add_child(b)
 		_col_hab.add_child(cx)
@@ -277,18 +271,19 @@ func _atualizar_equipamento() -> void:
 		["Defesa", "%d" % int(Estado.defesa())], ["Magia", "%d" % int(Estado.mag())]]
 	var grade := GridContainer.new()
 	grade.columns = 4
-	grade.add_theme_constant_override("h_separation", 10)
+	grade.add_theme_constant_override("h_separation", 8)
+	grade.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	_resumo.add_child(grade)
 	for par in pares:
 		var cx := VBoxContainer.new()
 		cx.add_theme_constant_override("separation", 0)
 		var t := _txt(str(par[0]), 11, C_SUAVE)
 		t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		t.custom_minimum_size = Vector2(78, 0)
+		t.custom_minimum_size = Vector2(70, 0)
 		cx.add_child(t)
 		var v := _txt(str(par[1]), 16, C_TEXTO)
 		v.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		v.custom_minimum_size = Vector2(78, 0)
+		v.custom_minimum_size = Vector2(70, 0)
 		cx.add_child(v)
 		grade.add_child(cx)
 
@@ -343,9 +338,6 @@ func _fechar_detalhe() -> void:
 	if _detalhe != null and is_instance_valid(_detalhe):
 		_detalhe.queue_free()
 	_detalhe = null
-	if _captura != null and is_instance_valid(_captura):
-		_captura.queue_free()
-	_captura = null
 
 
 ## Chamado quando o menu fecha: nenhuma janelinha fica guardada para a
@@ -385,13 +377,6 @@ func _abrir_detalhe(slot) -> void:
 		return
 	_item_detalhe = id
 	var d: Dictionary = Dados.ITENS[id]
-
-	# camada invisível atrás da janela: clicar fora dela fecha
-	_captura = Control.new()
-	_captura.set_anchors_preset(Control.PRESET_FULL_RECT)
-	_captura.mouse_filter = Control.MOUSE_FILTER_STOP
-	_captura.gui_input.connect(_clique_fora)
-	add_child(_captura)
 
 	_detalhe = PanelContainer.new()
 	_detalhe.add_theme_stylebox_override("panel", _caixa(Color(0.19, 0.20, 0.24, 0.99), 7, C_BORDA, 2))
@@ -460,11 +445,13 @@ func _abrir_detalhe(slot) -> void:
 		botoes.add_child(_bt("  Soltar  ", _soltar_detalhe, 14))
 	else:
 		botoes.add_child(_bt("  Lixeira  ", _pedir_confirmacao, 14, Color(1, 0.62, 0.58)))
-	botoes.add_child(_bt("  Fechar  ", _fechar_detalhe, 14))
+	EfeitosUI.centralizar(_detalhe)
 
 
-func _clique_fora(evento: InputEvent) -> void:
-	if evento is InputEventMouseButton and evento.pressed:
+func _input(evento: InputEvent) -> void:
+	if not visible or _detalhe == null or not is_instance_valid(_detalhe):
+		return
+	if EfeitosUI.clique_fecha(evento, get_viewport(), [_detalhe, _confirma]):
 		_fechar_confirmacao()
 		_fechar_detalhe()
 
@@ -510,6 +497,7 @@ func _pedir_confirmacao() -> void:
 	v.add_child(bs)
 	bs.add_child(_bt("   SIM   ", _apagar_confirmado, 15, Color(1, 0.62, 0.58)))
 	bs.add_child(_bt("   NÃO   ", _fechar_confirmacao, 15))
+	EfeitosUI.centralizar(_confirma)
 
 
 func _fechar_confirmacao() -> void:
