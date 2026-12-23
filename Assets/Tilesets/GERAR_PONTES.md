@@ -2,7 +2,7 @@
 
 São **3 pedidos**, um de cada vez. Em cada um:
 
-1. Anexe a imagem `REFERENCIA_PONTES.png` (casa de pesca, ponte atual, píer, toco com corda e igreja).
+1. Anexe a imagem `REFERENCIA_PONTES.png` (casa de pesca, ponte atual, toco com corda e igreja).
 2. Copie o bloco inteiro e cole no Gemini.
 3. Salve em PNG, com o nome indicado, nesta pasta.
 
@@ -139,22 +139,24 @@ NO ground, NO shadows, NO text, NO characters, NO boat.
 PNG, landscape 4:3 format.
 
 WHAT TO DRAW
-ONE single wooden fishing pier, shaped like an upside-down L turned to
-start on the LEFT:
+ONE single wooden fishing pier: a STRAIGHT, HORIZONTAL RECTANGLE.
 
-- WALKWAY: starts at the left, goes straight to the right.
-  3 units long, 2 units tall (1 unit = one floor tile, a character is
-  about 1 unit wide). The left end is open: it joins the house porch.
-- PLATFORM: at the right end of the walkway, extending DOWNWARD.
-  3 units wide, 4 units tall. Its top edge lines up with the top edge
-  of the walkway. This platform is where crates and barrels will stand,
-  so it must be completely EMPTY.
+- Total size: 6 units long by 3 units tall (1 unit = one floor tile,
+  a character is about 1 unit wide). Twice as wide as it is tall.
+- It goes from LEFT to RIGHT. The left end is open: it joins the house
+  porch.
+- The deck is made of straight horizontal planks, exactly like the
+  square plank bridge in the reference image, only longer.
+- NO diagonal view, NO isometric view, NO rotation. Every edge is
+  perfectly horizontal or perfectly vertical on the screen.
+- NO L shape, NO side platform, NO branches.
 
 DETAILS
 - Flat deck of worn planks seen from above, no stairs, no ramps.
-- Short thick round wooden posts only along the OUTER EDGES and corners,
-  some joined by a sagging rope.
-- Support piles visible under the bottom edges, as if standing in water.
+- Short thick round wooden posts only along the TOP edge, BOTTOM edge
+  and RIGHT end, some joined by a sagging rope.
+- Short support piles visible under the bottom edge, as if standing in
+  water.
 - Nothing on the deck: no crates, no barrels, no fishing gear.
 - The middle of the deck is completely clear for walking.
 ```
