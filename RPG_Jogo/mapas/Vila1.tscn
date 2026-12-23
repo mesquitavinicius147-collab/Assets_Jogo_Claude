@@ -636,7 +636,7 @@ script = ExtResource("20_vs6ey")
 especie = "arvore_macieira"
 
 [node name="@Node2D@209" type="Node2D" parent="Objetos" unique_id=477980336 instance=ExtResource("19_cf3no")]
-position = Vector2(1232, 784)
+position = Vector2(720, 176)
 script = ExtResource("20_vs6ey")
 especie = "arvore_macieira"
 
@@ -917,3 +917,752 @@ position = Vector2(1360, 272)
 [node name="arvore_nova_10" type="Node2D" parent="Objetos" instance=ExtResource("19_cf3no")]
 position = Vector2(1360, 400)
 
+[node name="planta_1" type="Node2D" parent="Objetos" instance=ExtResource("21_1hios")]
+position = Vector2(1203, 1133)
+script = ExtResource("22_sqv3c")
+sprite = "tufo"
+
+[node name="planta_2" type="Node2D" parent="Objetos" instance=ExtResource("21_1hios")]
+position = Vector2(1236, 1108)
+script = ExtResource("22_sqv3c")
+sprite = "arbusto_flores"
+
+[node name="planta_3" type="Node2D" parent="Objetos" instance=ExtResource("21_1hios")]
+position = Vector2(429, 917)
+script = ExtResource("22_sqv3c")
+sprite = "tufo"
+
+[node name="planta_4" type="Node2D" parent="Objetos" instance=ExtResource("21_1hios")]
+position = Vector2(462, 908)
+script = ExtResource("22_sqv3c")
+sprite = "cogumelos_vermelhos"
+
+[node name="planta_5" type="Node2D" parent="Objetos" instance=ExtResource("21_1hios")]
+position = Vector2(1135, 270)
+script = ExtResource("22_sqv3c")
+sprite = "cogumelos_vermelhos"
+
+[node name="planta_6" type="Node2D" parent="Objetos" instance=ExtResource("21_1hios")]
+position = Vector2(1141, 243)
+script = ExtResource("22_sqv3c")
+sprite = "samambaia"
+
+[node name="planta_7" type="Node2D" parent="Objetos" instance=ExtResource("21_1hios")]
+position = Vector2(687, 75)
+script = ExtResource("22_sqv3c")
+sprite = "tufo"
+
+[node name="planta_8" type="Node2D" parent="Objetos" instance=ExtResource("21_1hios")]
+position = Vector2(720, 47)
+script = ExtResource("22_sqv3c")
+sprite = "tufo"
+
+[node name="planta_9" type="Node2D" parent="Objetos" instance=ExtResource("21_1hios")]
+position = Vector2(714, 114)
+script = ExtResource("22_sqv3c")
+sprite = "arbusto"
+
+[node name="planta_10" type="Node2D" parent="Objetos" instance=ExtResource("21_1hios")]
+position = Vector2(1389, 501)
+script = ExtResource("22_sqv3c")
+sprite = "tufo"
+
+[node name="planta_11" type="Node2D" parent="Objetos" instance=ExtResource("21_1hios")]
+position = Vector2(1420, 465)
+script = ExtResource("22_sqv3c")
+sprite = "arbusto"
+
+[node name="planta_12" type="Node2D" parent="Objetos" instance=ExtResource("21_1hios")]
+position = Vector2(1359, 523)
+script = ExtResource("22_sqv3c")
+sprite = "tufo"
+
+[node name="planta_13" type="Node2D" parent="Objetos" instance=ExtResource("21_1hios")]
+position = Vector2(1397, 462)
+script = ExtResource("22_sqv3c")
+sprite = "arbusto"
+
+[node name="planta_14" type="Node2D" parent="Objetos" instance=ExtResource("21_1hios")]
+position = Vector2(557, 303)
+script = ExtResource("22_sqv3c")
+sprite = "tufo"
+
+[node name="planta_15" type="Node2D" parent="Objetos" instance=ExtResource("21_1hios")]
+position = Vector2(527, 300)
+script = ExtResource("22_sqv3c")
+sprite = "arbusto_flores"
+
+[node name="planta_16" type="Node2D" parent="Objetos" instance=ExtResource("21_1hios")]
+position = Vector2(1267, 817)
+script = ExtResource("22_sqv3c")
+sprite = "tufo"
+
+[node name="planta_17" type="Node2D" parent="Objetos" instance=ExtResource("21_1hios")]
+position = Vector2(1301, 788)
+script = ExtResource("22_sqv3c")
+sprite = "arbusto_flores"
+
+[node name="planta_18" type="Node2D" parent="Objetos" instance=ExtResource("21_1hios")]
+position = Vector2(755, 1173)
+script = ExtResource("22_sqv3c")
+sprite = "tufo"
+
+[node name="planta_19" type="Node2D" parent="Objetos" instance=ExtResource("21_1hios")]
+position = Vector2(724, 1171)
+script = ExtResource("22_sqv3c")
+sprite = "cogumelos"
+
+[node name="planta_20" type="Node2D" parent="Objetos" instance=ExtResource("21_1hios")]
+position = Vector2(755, 1131)
+script = ExtResource("22_sqv3c")
+sprite = "cogumelos_vermelhos"
+
+[node name="planta_21" type="Node2D" parent="Objetos" instance=ExtResource("21_1hios")]
+position = Vector2(970, 75)
+script = ExtResource("22_sqv3c")
+sprite = "tufo"
+
+[node name="planta_22" type="Node2D" parent="Objetos" instance=ExtResource("21_1hios")]
+position = Vector2(1010, 114)
+script = ExtResource("22_sqv3c")
+sprite = "arbusto"
+
+[node name="planta_23" type="Node2D" parent="Objetos" instance=ExtResource("21_1hios")]
+position = Vector2(950, 51)
+script = ExtResource("22_sqv3c")
+sprite = "tufo"
+
+[node name="planta_24" type="Node2D" parent="Objetos" instance=ExtResource("21_1hios")]
+position = Vector2(470, 402)
+script = ExtResource("22_sqv3c")
+sprite = "arbusto_flores"
+
+[node name="planta_25" type="Node2D" parent="Objetos" instance=ExtResource("21_1hios")]
+position = Vector2(459, 363)
+script = ExtResource("22_sqv3c")
+sprite = "tufo"
+
+[node name="planta_26" type="Node2D" parent="Objetos" instance=ExtResource("21_1hios")]
+position = Vector2(436, 364)
+script = ExtResource("22_sqv3c")
+sprite = "arbusto_flores"
+
+[node name="planta_27" type="Node2D" parent="Objetos" instance=ExtResource("21_1hios")]
+position = Vector2(625, 875)
+script = ExtResource("22_sqv3c")
+sprite = "arbusto_flores"
+
+[node name="planta_28" type="Node2D" parent="Objetos" instance=ExtResource("21_1hios")]
+position = Vector2(589, 907)
+script = ExtResource("22_sqv3c")
+sprite = "arbusto_flores"
+
+[node name="planta_29" type="Node2D" parent="Objetos" instance=ExtResource("21_1hios")]
+position = Vector2(593, 880)
+script = ExtResource("22_sqv3c")
+sprite = "tufo"
+
+[node name="planta_30" type="Node2D" parent="Objetos" instance=ExtResource("21_1hios")]
+position = Vector2(627, 853)
+script = ExtResource("22_sqv3c")
+sprite = "arbusto_flores"
+
+[node name="planta_31" type="Node2D" parent="Objetos" instance=ExtResource("21_1hios")]
+position = Vector2(1709, 1100)
+script = ExtResource("22_sqv3c")
+sprite = "samambaia"
+
+[node name="planta_32" type="Node2D" parent="Objetos" instance=ExtResource("21_1hios")]
+position = Vector2(1749, 1131)
+script = ExtResource("22_sqv3c")
+sprite = "cogumelos_vermelhos"
+
+[node name="planta_33" type="Node2D" parent="Objetos" instance=ExtResource("21_1hios")]
+position = Vector2(1043, 1005)
+script = ExtResource("22_sqv3c")
+sprite = "cogumelos"
+
+[node name="planta_34" type="Node2D" parent="Objetos" instance=ExtResource("21_1hios")]
+position = Vector2(1071, 1006)
+script = ExtResource("22_sqv3c")
+sprite = "tufo"
+
+[node name="planta_35" type="Node2D" parent="Objetos" instance=ExtResource("21_1hios")]
+position = Vector2(1581, 788)
+script = ExtResource("22_sqv3c")
+sprite = "samambaia"
+
+[node name="planta_36" type="Node2D" parent="Objetos" instance=ExtResource("21_1hios")]
+position = Vector2(1552, 779)
+script = ExtResource("22_sqv3c")
+sprite = "cogumelos"
+
+[node name="planta_37" type="Node2D" parent="Objetos" instance=ExtResource("21_1hios")]
+position = Vector2(1617, 811)
+script = ExtResource("22_sqv3c")
+sprite = "samambaia"
+
+[node name="planta_38" type="Node2D" parent="Objetos" instance=ExtResource("21_1hios")]
+position = Vector2(913, 204)
+script = ExtResource("22_sqv3c")
+sprite = "arbusto_flores"
+
+[node name="planta_39" type="Node2D" parent="Objetos" instance=ExtResource("21_1hios")]
+position = Vector2(876, 172)
+script = ExtResource("22_sqv3c")
+sprite = "arbusto_flores"
+
+[node name="planta_40" type="Node2D" parent="Objetos" instance=ExtResource("21_1hios")]
+position = Vector2(906, 235)
+script = ExtResource("22_sqv3c")
+sprite = "arbusto_flores"
+
+[node name="planta_41" type="Node2D" parent="Objetos" instance=ExtResource("21_1hios")]
+position = Vector2(943, 212)
+script = ExtResource("22_sqv3c")
+sprite = "arbusto_flores"
+
+[node name="planta_42" type="Node2D" parent="Objetos" instance=ExtResource("21_1hios")]
+position = Vector2(1322, 243)
+script = ExtResource("22_sqv3c")
+sprite = "cogumelos"
+
+[node name="planta_43" type="Node2D" parent="Objetos" instance=ExtResource("21_1hios")]
+position = Vector2(1292, 208)
+script = ExtResource("22_sqv3c")
+sprite = "samambaia"
+
+[node name="planta_44" type="Node2D" parent="Objetos" instance=ExtResource("21_1hios")]
+position = Vector2(140, 945)
+script = ExtResource("22_sqv3c")
+sprite = "samambaia"
+
+[node name="planta_45" type="Node2D" parent="Objetos" instance=ExtResource("21_1hios")]
+position = Vector2(146, 912)
+script = ExtResource("22_sqv3c")
+sprite = "cogumelos_vermelhos"
+
+[node name="planta_46" type="Node2D" parent="Objetos" instance=ExtResource("21_1hios")]
+position = Vector2(592, 556)
+script = ExtResource("22_sqv3c")
+sprite = "cogumelos"
+
+[node name="planta_47" type="Node2D" parent="Objetos" instance=ExtResource("21_1hios")]
+position = Vector2(598, 524)
+script = ExtResource("22_sqv3c")
+sprite = "cogumelos"
+
+[node name="planta_48" type="Node2D" parent="Objetos" instance=ExtResource("21_1hios")]
+position = Vector2(555, 563)
+script = ExtResource("22_sqv3c")
+sprite = "cogumelos"
+
+[node name="planta_49" type="Node2D" parent="Objetos" instance=ExtResource("21_1hios")]
+position = Vector2(558, 533)
+script = ExtResource("22_sqv3c")
+sprite = "tufo"
+
+[node name="planta_50" type="Node2D" parent="Objetos" instance=ExtResource("21_1hios")]
+position = Vector2(1590, 1037)
+script = ExtResource("22_sqv3c")
+sprite = "cogumelos_vermelhos"
+
+[node name="planta_51" type="Node2D" parent="Objetos" instance=ExtResource("21_1hios")]
+position = Vector2(1578, 1072)
+script = ExtResource("22_sqv3c")
+sprite = "cogumelos_vermelhos"
+
+[node name="planta_52" type="Node2D" parent="Objetos" instance=ExtResource("21_1hios")]
+position = Vector2(1589, 1011)
+script = ExtResource("22_sqv3c")
+sprite = "tufo"
+
+[node name="planta_53" type="Node2D" parent="Objetos" instance=ExtResource("21_1hios")]
+position = Vector2(1548, 1040)
+script = ExtResource("22_sqv3c")
+sprite = "tufo"
+
+[node name="planta_54" type="Node2D" parent="Objetos" instance=ExtResource("21_1hios")]
+position = Vector2(1682, 275)
+script = ExtResource("22_sqv3c")
+sprite = "arbusto_flores"
+
+[node name="planta_55" type="Node2D" parent="Objetos" instance=ExtResource("21_1hios")]
+position = Vector2(1713, 268)
+script = ExtResource("22_sqv3c")
+sprite = "arbusto_flores"
+
+[node name="planta_56" type="Node2D" parent="Objetos" instance=ExtResource("21_1hios")]
+position = Vector2(1716, 244)
+script = ExtResource("22_sqv3c")
+sprite = "arbusto_flores"
+
+[node name="planta_57" type="Node2D" parent="Objetos" instance=ExtResource("21_1hios")]
+position = Vector2(366, 653)
+script = ExtResource("22_sqv3c")
+sprite = "tufo"
+
+[node name="planta_58" type="Node2D" parent="Objetos" instance=ExtResource("21_1hios")]
+position = Vector2(341, 689)
+script = ExtResource("22_sqv3c")
+sprite = "tufo"
+
+[node name="planta_59" type="Node2D" parent="Objetos" instance=ExtResource("21_1hios")]
+position = Vector2(399, 629)
+script = ExtResource("22_sqv3c")
+sprite = "cogumelos_vermelhos"
+
+[node name="planta_60" type="Node2D" parent="Objetos" instance=ExtResource("21_1hios")]
+position = Vector2(305, 564)
+script = ExtResource("22_sqv3c")
+sprite = "samambaia"
+
+[node name="planta_61" type="Node2D" parent="Objetos" instance=ExtResource("21_1hios")]
+position = Vector2(341, 561)
+script = ExtResource("22_sqv3c")
+sprite = "cogumelos"
+
+[node name="planta_62" type="Node2D" parent="Objetos" instance=ExtResource("21_1hios")]
+position = Vector2(203, 754)
+script = ExtResource("22_sqv3c")
+sprite = "cogumelos_vermelhos"
+
+[node name="planta_63" type="Node2D" parent="Objetos" instance=ExtResource("21_1hios")]
+position = Vector2(177, 722)
+script = ExtResource("22_sqv3c")
+sprite = "cogumelos"
+
+[node name="planta_64" type="Node2D" parent="Objetos" instance=ExtResource("21_1hios")]
+position = Vector2(1168, 467)
+script = ExtResource("22_sqv3c")
+sprite = "samambaia"
+
+[node name="planta_65" type="Node2D" parent="Objetos" instance=ExtResource("21_1hios")]
+position = Vector2(1134, 431)
+script = ExtResource("22_sqv3c")
+sprite = "cogumelos"
+
+[node name="planta_66" type="Node2D" parent="Objetos" instance=ExtResource("21_1hios")]
+position = Vector2(1200, 429)
+script = ExtResource("22_sqv3c")
+sprite = "cogumelos"
+
+[node name="planta_67" type="Node2D" parent="Objetos" instance=ExtResource("21_1hios")]
+position = Vector2(1748, 627)
+script = ExtResource("22_sqv3c")
+sprite = "arbusto_flores"
+
+[node name="planta_68" type="Node2D" parent="Objetos" instance=ExtResource("21_1hios")]
+position = Vector2(1712, 629)
+script = ExtResource("22_sqv3c")
+sprite = "arbusto_flores"
+
+[node name="planta_69" type="Node2D" parent="Objetos" instance=ExtResource("21_1hios")]
+position = Vector2(1714, 592)
+script = ExtResource("22_sqv3c")
+sprite = "tufo"
+
+[node name="planta_70" type="Node2D" parent="Objetos" instance=ExtResource("21_1hios")]
+position = Vector2(1743, 595)
+script = ExtResource("22_sqv3c")
+sprite = "tufo"
+
+[node name="planta_71" type="Node2D" parent="Objetos" instance=ExtResource("21_1hios")]
+position = Vector2(756, 1036)
+script = ExtResource("22_sqv3c")
+sprite = "cogumelos"
+
+[node name="planta_72" type="Node2D" parent="Objetos" instance=ExtResource("21_1hios")]
+position = Vector2(724, 1035)
+script = ExtResource("22_sqv3c")
+sprite = "cogumelos"
+
+[node name="planta_73" type="Node2D" parent="Objetos" instance=ExtResource("21_1hios")]
+position = Vector2(753, 1073)
+script = ExtResource("22_sqv3c")
+sprite = "cogumelos"
+
+[node name="planta_74" type="Node2D" parent="Objetos" instance=ExtResource("21_1hios")]
+position = Vector2(782, 1039)
+script = ExtResource("22_sqv3c")
+sprite = "samambaia"
+
+[node name="planta_75" type="Node2D" parent="Objetos" instance=ExtResource("21_1hios")]
+position = Vector2(875, 1106)
+script = ExtResource("22_sqv3c")
+sprite = "tufo"
+
+[node name="planta_76" type="Node2D" parent="Objetos" instance=ExtResource("21_1hios")]
+position = Vector2(916, 1068)
+script = ExtResource("22_sqv3c")
+sprite = "tufo"
+
+[node name="planta_77" type="Node2D" parent="Objetos" instance=ExtResource("21_1hios")]
+position = Vector2(106, 466)
+script = ExtResource("22_sqv3c")
+sprite = "cogumelos"
+
+[node name="planta_78" type="Node2D" parent="Objetos" instance=ExtResource("21_1hios")]
+position = Vector2(144, 429)
+script = ExtResource("22_sqv3c")
+sprite = "samambaia"
+
+[node name="planta_79" type="Node2D" parent="Objetos" instance=ExtResource("21_1hios")]
+position = Vector2(143, 492)
+script = ExtResource("22_sqv3c")
+sprite = "cogumelos"
+
+[node name="planta_80" type="Node2D" parent="Objetos" instance=ExtResource("21_1hios")]
+position = Vector2(107, 492)
+script = ExtResource("22_sqv3c")
+sprite = "cogumelos"
+
+[node name="planta_81" type="Node2D" parent="Objetos" instance=ExtResource("21_1hios")]
+position = Vector2(560, 1166)
+script = ExtResource("22_sqv3c")
+sprite = "samambaia"
+
+[node name="planta_82" type="Node2D" parent="Objetos" instance=ExtResource("21_1hios")]
+position = Vector2(589, 1132)
+script = ExtResource("22_sqv3c")
+sprite = "tufo"
+
+[node name="planta_83" type="Node2D" parent="Objetos" instance=ExtResource("21_1hios")]
+position = Vector2(533, 1163)
+script = ExtResource("22_sqv3c")
+sprite = "samambaia"
+
+[node name="planta_84" type="Node2D" parent="Objetos" instance=ExtResource("21_1hios")]
+position = Vector2(1324, 44)
+script = ExtResource("22_sqv3c")
+sprite = "tufo"
+
+[node name="planta_85" type="Node2D" parent="Objetos" instance=ExtResource("21_1hios")]
+position = Vector2(1296, 85)
+script = ExtResource("22_sqv3c")
+sprite = "tufo"
+
+[node name="planta_86" type="Node2D" parent="Objetos" instance=ExtResource("21_1hios")]
+position = Vector2(1322, 82)
+script = ExtResource("22_sqv3c")
+sprite = "tufo"
+
+[node name="planta_87" type="Node2D" parent="Objetos" instance=ExtResource("21_1hios")]
+position = Vector2(1300, 47)
+script = ExtResource("22_sqv3c")
+sprite = "arbusto"
+
+[node name="planta_88" type="Node2D" parent="Objetos" instance=ExtResource("21_1hios")]
+position = Vector2(499, 1074)
+script = ExtResource("22_sqv3c")
+sprite = "tufo"
+
+[node name="planta_89" type="Node2D" parent="Objetos" instance=ExtResource("21_1hios")]
+position = Vector2(527, 1106)
+script = ExtResource("22_sqv3c")
+sprite = "cogumelos"
+
+[node name="planta_90" type="Node2D" parent="Objetos" instance=ExtResource("21_1hios")]
+position = Vector2(531, 1039)
+script = ExtResource("22_sqv3c")
+sprite = "cogumelos"
+
+[node name="planta_91" type="Node2D" parent="Objetos" instance=ExtResource("21_1hios")]
+position = Vector2(467, 1071)
+script = ExtResource("22_sqv3c")
+sprite = "cogumelos"
+
+[node name="planta_92" type="Node2D" parent="Objetos" instance=ExtResource("21_1hios")]
+position = Vector2(527, 757)
+script = ExtResource("22_sqv3c")
+sprite = "tufo"
+
+[node name="planta_93" type="Node2D" parent="Objetos" instance=ExtResource("21_1hios")]
+position = Vector2(494, 716)
+script = ExtResource("22_sqv3c")
+sprite = "tufo"
+
+[node name="planta_94" type="Node2D" parent="Objetos" instance=ExtResource("21_1hios")]
+position = Vector2(498, 788)
+script = ExtResource("22_sqv3c")
+sprite = "samambaia"
+
+[node name="planta_95" type="Node2D" parent="Objetos" instance=ExtResource("21_1hios")]
+position = Vector2(534, 783)
+script = ExtResource("22_sqv3c")
+sprite = "cogumelos_vermelhos"
+
+[node name="planta_96" type="Node2D" parent="Objetos" instance=ExtResource("21_1hios")]
+position = Vector2(1199, 75)
+script = ExtResource("22_sqv3c")
+sprite = "tufo"
+
+[node name="planta_97" type="Node2D" parent="Objetos" instance=ExtResource("21_1hios")]
+position = Vector2(1232, 113)
+script = ExtResource("22_sqv3c")
+sprite = "cogumelos"
+
+[node name="planta_98" type="Node2D" parent="Objetos" instance=ExtResource("21_1hios")]
+position = Vector2(1231, 53)
+script = ExtResource("22_sqv3c")
+sprite = "cogumelos"
+
+[node name="planta_99" type="Node2D" parent="Objetos" instance=ExtResource("21_1hios")]
+position = Vector2(1169, 117)
+script = ExtResource("22_sqv3c")
+sprite = "cogumelos"
+
+[node name="planta_100" type="Node2D" parent="Objetos" instance=ExtResource("21_1hios")]
+position = Vector2(621, 209)
+script = ExtResource("22_sqv3c")
+sprite = "arbusto_flores"
+
+[node name="planta_101" type="Node2D" parent="Objetos" instance=ExtResource("21_1hios")]
+position = Vector2(621, 173)
+script = ExtResource("22_sqv3c")
+sprite = "tufo"
+
+[node name="planta_102" type="Node2D" parent="Objetos" instance=ExtResource("21_1hios")]
+position = Vector2(50, 785)
+script = ExtResource("22_sqv3c")
+sprite = "arbusto_flores"
+
+[node name="planta_103" type="Node2D" parent="Objetos" instance=ExtResource("21_1hios")]
+position = Vector2(76, 785)
+script = ExtResource("22_sqv3c")
+sprite = "arbusto_flores"
+
+[node name="planta_104" type="Node2D" parent="Objetos" instance=ExtResource("21_1hios")]
+position = Vector2(45, 757)
+script = ExtResource("22_sqv3c")
+sprite = "arbusto_flores"
+
+[node name="planta_105" type="Node2D" parent="Objetos" instance=ExtResource("21_1hios")]
+position = Vector2(86, 819)
+script = ExtResource("22_sqv3c")
+sprite = "arbusto_flores"
+
+[node name="planta_106" type="Node2D" parent="Objetos" instance=ExtResource("21_1hios")]
+position = Vector2(1008, 335)
+script = ExtResource("22_sqv3c")
+sprite = "cogumelos_vermelhos"
+
+[node name="planta_107" type="Node2D" parent="Objetos" instance=ExtResource("21_1hios")]
+position = Vector2(1039, 338)
+script = ExtResource("22_sqv3c")
+sprite = "tufo"
+
+[node name="planta_108" type="Node2D" parent="Objetos" instance=ExtResource("21_1hios")]
+position = Vector2(970, 372)
+script = ExtResource("22_sqv3c")
+sprite = "tufo"
+
+[node name="planta_109" type="Node2D" parent="Objetos" instance=ExtResource("21_1hios")]
+position = Vector2(1044, 304)
+script = ExtResource("22_sqv3c")
+sprite = "samambaia"
+
+[node name="planta_110" type="Node2D" parent="Objetos" instance=ExtResource("21_1hios")]
+position = Vector2(1169, 721)
+script = ExtResource("22_sqv3c")
+sprite = "arbusto_flores"
+
+[node name="planta_111" type="Node2D" parent="Objetos" instance=ExtResource("21_1hios")]
+position = Vector2(1134, 752)
+script = ExtResource("22_sqv3c")
+sprite = "arbusto_flores"
+
+[node name="planta_112" type="Node2D" parent="Objetos" instance=ExtResource("21_1hios")]
+position = Vector2(1141, 719)
+script = ExtResource("22_sqv3c")
+sprite = "tufo"
+
+[node name="planta_113" type="Node2D" parent="Objetos" instance=ExtResource("21_1hios")]
+position = Vector2(173, 1167)
+script = ExtResource("22_sqv3c")
+sprite = "tufo"
+
+[node name="planta_114" type="Node2D" parent="Objetos" instance=ExtResource("21_1hios")]
+position = Vector2(138, 1167)
+script = ExtResource("22_sqv3c")
+sprite = "tufo"
+
+[node name="planta_115" type="Node2D" parent="Objetos" instance=ExtResource("21_1hios")]
+position = Vector2(209, 1166)
+script = ExtResource("22_sqv3c")
+sprite = "arbusto"
+
+[node name="planta_116" type="Node2D" parent="Objetos" instance=ExtResource("21_1hios")]
+position = Vector2(1745, 817)
+script = ExtResource("22_sqv3c")
+sprite = "tufo"
+
+[node name="planta_117" type="Node2D" parent="Objetos" instance=ExtResource("21_1hios")]
+position = Vector2(1708, 818)
+script = ExtResource("22_sqv3c")
+sprite = "arbusto_flores"
+
+[node name="planta_118" type="Node2D" parent="Objetos" instance=ExtResource("21_1hios")]
+position = Vector2(1004, 1164)
+script = ExtResource("22_sqv3c")
+sprite = "samambaia"
+
+[node name="planta_119" type="Node2D" parent="Objetos" instance=ExtResource("21_1hios")]
+position = Vector2(1003, 1134)
+script = ExtResource("22_sqv3c")
+sprite = "samambaia"
+
+[node name="planta_120" type="Node2D" parent="Objetos" instance=ExtResource("21_1hios")]
+position = Vector2(1232, 365)
+script = ExtResource("22_sqv3c")
+sprite = "samambaia"
+
+[node name="planta_121" type="Node2D" parent="Objetos" instance=ExtResource("21_1hios")]
+position = Vector2(1262, 373)
+script = ExtResource("22_sqv3c")
+sprite = "cogumelos_vermelhos"
+
+[node name="planta_122" type="Node2D" parent="Objetos" instance=ExtResource("21_1hios")]
+position = Vector2(302, 1071)
+script = ExtResource("22_sqv3c")
+sprite = "samambaia"
+
+[node name="planta_123" type="Node2D" parent="Objetos" instance=ExtResource("21_1hios")]
+position = Vector2(275, 1038)
+script = ExtResource("22_sqv3c")
+sprite = "tufo"
+
+[node name="planta_124" type="Node2D" parent="Objetos" instance=ExtResource("21_1hios")]
+position = Vector2(810, 115)
+script = ExtResource("22_sqv3c")
+sprite = "arbusto"
+
+[node name="planta_125" type="Node2D" parent="Objetos" instance=ExtResource("21_1hios")]
+position = Vector2(853, 144)
+script = ExtResource("22_sqv3c")
+sprite = "arbusto_flores"
+
+[node name="planta_126" type="Node2D" parent="Objetos" instance=ExtResource("21_1hios")]
+position = Vector2(1009, 459)
+script = ExtResource("22_sqv3c")
+sprite = "tufo"
+
+[node name="planta_127" type="Node2D" parent="Objetos" instance=ExtResource("21_1hios")]
+position = Vector2(1046, 431)
+script = ExtResource("22_sqv3c")
+sprite = "arbusto_flores"
+
+[node name="planta_128" type="Node2D" parent="Objetos" instance=ExtResource("21_1hios")]
+position = Vector2(1038, 467)
+script = ExtResource("22_sqv3c")
+sprite = "arbusto_flores"
+
+[node name="planta_129" type="Node2D" parent="Objetos" instance=ExtResource("21_1hios")]
+position = Vector2(693, 463)
+script = ExtResource("22_sqv3c")
+sprite = "cogumelos_vermelhos"
+
+[node name="planta_130" type="Node2D" parent="Objetos" instance=ExtResource("21_1hios")]
+position = Vector2(691, 498)
+script = ExtResource("22_sqv3c")
+sprite = "tufo"
+
+[node name="planta_131" type="Node2D" parent="Objetos" instance=ExtResource("21_1hios")]
+position = Vector2(662, 465)
+script = ExtResource("22_sqv3c")
+sprite = "cogumelos_vermelhos"
+
+[node name="planta_132" type="Node2D" parent="Objetos" instance=ExtResource("21_1hios")]
+position = Vector2(721, 757)
+script = ExtResource("22_sqv3c")
+sprite = "tufo"
+
+[node name="planta_133" type="Node2D" parent="Objetos" instance=ExtResource("21_1hios")]
+position = Vector2(752, 783)
+script = ExtResource("22_sqv3c")
+sprite = "tufo"
+
+[node name="planta_134" type="Node2D" parent="Objetos" instance=ExtResource("21_1hios")]
+position = Vector2(754, 747)
+script = ExtResource("22_sqv3c")
+sprite = "arbusto"
+
+[node name="planta_135" type="Node2D" parent="Objetos" instance=ExtResource("21_1hios")]
+position = Vector2(725, 789)
+script = ExtResource("22_sqv3c")
+sprite = "tufo"
+
+[node name="planta_136" type="Node2D" parent="Objetos" instance=ExtResource("21_1hios")]
+position = Vector2(278, 843)
+script = ExtResource("22_sqv3c")
+sprite = "tufo"
+
+[node name="planta_137" type="Node2D" parent="Objetos" instance=ExtResource("21_1hios")]
+position = Vector2(298, 821)
+script = ExtResource("22_sqv3c")
+sprite = "tufo"
+
+[node name="planta_138" type="Node2D" parent="Objetos" instance=ExtResource("21_1hios")]
+position = Vector2(437, 555)
+script = ExtResource("22_sqv3c")
+sprite = "tufo"
+
+[node name="planta_139" type="Node2D" parent="Objetos" instance=ExtResource("21_1hios")]
+position = Vector2(436, 587)
+script = ExtResource("22_sqv3c")
+sprite = "arbusto_flores"
+
+[node name="planta_140" type="Node2D" parent="Objetos" instance=ExtResource("21_1hios")]
+position = Vector2(436, 525)
+script = ExtResource("22_sqv3c")
+sprite = "arbusto_flores"
+
+[node name="planta_141" type="Node2D" parent="Objetos" instance=ExtResource("21_1hios")]
+position = Vector2(468, 591)
+script = ExtResource("22_sqv3c")
+sprite = "tufo"
+
+[node name="planta_142" type="Node2D" parent="Objetos" instance=ExtResource("21_1hios")]
+position = Vector2(436, 1163)
+script = ExtResource("22_sqv3c")
+sprite = "tufo"
+
+[node name="planta_143" type="Node2D" parent="Objetos" instance=ExtResource("21_1hios")]
+position = Vector2(469, 1133)
+script = ExtResource("22_sqv3c")
+sprite = "arbusto_flores"
+
+[node name="planta_144" type="Node2D" parent="Objetos" instance=ExtResource("21_1hios")]
+position = Vector2(468, 1166)
+script = ExtResource("22_sqv3c")
+sprite = "arbusto_flores"
+
+[node name="planta_145" type="Node2D" parent="Objetos" instance=ExtResource("21_1hios")]
+position = Vector2(1493, 1168)
+script = ExtResource("22_sqv3c")
+sprite = "tufo"
+
+[node name="planta_146" type="Node2D" parent="Objetos" instance=ExtResource("21_1hios")]
+position = Vector2(1524, 1166)
+script = ExtResource("22_sqv3c")
+sprite = "arbusto_flores"
+
+[node name="planta_147" type="Node2D" parent="Objetos" instance=ExtResource("21_1hios")]
+position = Vector2(1488, 1131)
+script = ExtResource("22_sqv3c")
+sprite = "arbusto_flores"
+
+[node name="planta_148" type="Node2D" parent="Objetos" instance=ExtResource("21_1hios")]
+position = Vector2(1263, 555)
+script = ExtResource("22_sqv3c")
+sprite = "tufo"
+
+[node name="planta_149" type="Node2D" parent="Objetos" instance=ExtResource("21_1hios")]
+position = Vector2(1234, 531)
+script = ExtResource("22_sqv3c")
+sprite = "cogumelos"
+
+[node name="planta_150" type="Node2D" parent="Objetos" instance=ExtResource("21_1hios")]
+position = Vector2(1290, 597)
+script = ExtResource("22_sqv3c")
+sprite = "samambaia"

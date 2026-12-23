@@ -51,3 +51,5 @@ outros tempos (rochas, monstros) ainda serão padronizados.
 - Plantas de rio (juncos) ficam na grama, nunca na areia.
 - Nada de árvore em cima das pedras, na frente das portas, na ponte ou
   colada nas casas.
+
+- Enfeites de chão (arbustos, flores, samambaias, tufos e cogumelos): não bloqueiam a passagem e ficam fora da estrada e da frente das casas.
