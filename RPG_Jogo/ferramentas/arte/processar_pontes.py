@@ -54,6 +54,9 @@ def ponte_madeira():
 
 def cais():
     src = tirar_magenta(folha("Tilesets/cais_pesca.png"))
+    # sem os dois tocos de viga na ponta esquerda e sem a corda solta da direita
+    src[:, :225, 3] = 0
+    src[612:1002, 2004:2042] = src[612:1002, 1950:1988]
     src = emendar(src, [(170, 805), (1500, 2085)])
     k = 128 / 599.0                       # piso de 2 blocos
     w, h = round(src.shape[1] * k), round((1308 - 458) * k)
@@ -77,17 +80,45 @@ def cais():
 
 
 def corda():
-    """Corda do toco até o barquinho (centrada no bloco do toco)."""
-    im = Image.new("RGBA", (128, 128))
+    """Corda do pilar do cais até o barquinho (centrada no bloco do barco)."""
+    im = Image.new("RGBA", (192, 192))
     d = ImageDraw.Draw(im)
-    a, b, c = np.array((70, 62.0)), np.array((84, 96.0)), np.array((108, 116.0))
+    a, b, c = np.array((180, 6.0)), np.array((174, 86.0)), np.array((126, 88.0))
     pts = [tuple((1 - t) ** 2 * a + 2 * (1 - t) * t * b + t * t * c) for t in np.linspace(0, 1, 40)]
     d.line(pts, fill=(62, 42, 30, 255), width=6, joint="curve")
     d.line(pts, fill=(182, 144, 96, 255), width=2, joint="curve")
+    d.rectangle([173, 4, 187, 11], fill=(62, 42, 30, 255))   # volta no pilar
+    d.rectangle([175, 6, 185, 9], fill=(182, 144, 96, 255))
     im.save(os.path.join(SAIDA, "mapa", "corda_barco.png"))
+
+
+def barco():
+    """O barquinho repintado com os tons da madeira do cais."""
+    a = np.array(Image.open(os.path.join(SAIDA, "mapa", "barco.png")).convert("RGBA"))
+    lum = a[..., :3].astype(float) @ (0.299, 0.587, 0.114)
+    tons = np.array([(34, 24, 22), (80, 58, 48), (100, 77, 62), (124, 98, 72),
+                     (146, 118, 86), (180, 150, 110)], float)
+    alto = np.percentile(lum[a[..., 3] > 0], 98)
+    onde = np.clip(lum / alto, 0, 1)
+    passos = np.linspace(0, 1, len(tons))
+    novo = a.copy()
+    for k in range(3):
+        novo[..., k] = np.interp(onde, passos, tons[:, k]).astype(np.uint8)
+    Image.fromarray(novo, "RGBA").save(os.path.join(SAIDA, "mapa", "barco_cais.png"))
+
+
+def barris():
+    """Barris do cais, deslocados dentro da tela para encostar na borda."""
+    for origem, nome, dy in (("barril_peixe", "barril_peixe_cais", -16), ("barril", "barril_cais", -32)):
+        im = Image.open(os.path.join(SAIDA, "mapa", origem + ".png")).convert("RGBA")
+        tela = Image.new("RGBA", (128, 128))
+        tela.alpha_composite(im, (64 - im.width // 2 + 10, 64 - im.height // 2 + dy))
+        tela.save(os.path.join(SAIDA, "mapa", nome + ".png"))
 
 
 if __name__ == "__main__":
     ponte_madeira()
     cais()
     corda()
+    barco()
+    barris()

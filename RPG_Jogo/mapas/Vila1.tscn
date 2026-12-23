@@ -689,15 +689,9 @@ position = Vector2(272, 784)
 script = ExtResource("20_vs6ey")
 
 [node name="barco" type="Node2D" parent="Objetos" unique_id=43673896 instance=ExtResource("21_1hios")]
-position = Vector2(1488, 816)
+position = Vector2(1424, 880)
 script = ExtResource("22_sqv3c")
-sprite = "barco"
-
-[node name="poste_amarra" type="Node2D" parent="Objetos" unique_id=1601863600 instance=ExtResource("21_1hios")]
-position = Vector2(1456, 784)
-script = ExtResource("22_sqv3c")
-sprite = "poste_amarra"
-bloqueia = true
+sprite = "barco_cais"
 
 [node name="redes" type="Node2D" parent="Objetos" unique_id=1209429581 instance=ExtResource("21_1hios")]
 position = Vector2(1232, 720)
@@ -1662,23 +1656,23 @@ script = ExtResource("22_sqv3c")
 sprite = "ponte_madeira"
 
 [node name="cais_pesca" type="Node2D" parent="Objetos" instance=ExtResource("21_1hios")]
-position = Vector2(1392, 784)
+position = Vector2(1392, 816)
 script = ExtResource("22_sqv3c")
 sprite = "cais_pesca"
 
-[node name="caixote_cais" type="Node2D" parent="Objetos" instance=ExtResource("21_1hios")]
-position = Vector2(1392, 752)
+[node name="barril_cais1" type="Node2D" parent="Objetos" instance=ExtResource("21_1hios")]
+position = Vector2(1456, 784)
 script = ExtResource("22_sqv3c")
-sprite = "caixote"
+sprite = "barril_peixe_cais"
 bloqueia = true
 
-[node name="caixote_cais2" type="Node2D" parent="Objetos" instance=ExtResource("21_1hios")]
-position = Vector2(1456, 752)
+[node name="barril_cais2" type="Node2D" parent="Objetos" instance=ExtResource("21_1hios")]
+position = Vector2(1456, 816)
 script = ExtResource("22_sqv3c")
-sprite = "barril_peixe"
+sprite = "barril_cais"
 bloqueia = true
 
 [node name="corda_barco" type="Node2D" parent="Objetos" instance=ExtResource("21_1hios")]
-position = Vector2(1456, 784)
+position = Vector2(1424, 880)
 script = ExtResource("22_sqv3c")
 sprite = "corda_barco"

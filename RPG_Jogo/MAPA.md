@@ -58,4 +58,4 @@ outros tempos (rochas, monstros) ainda serão padronizados.
 
 - Na Vila1 as pontes são de madeira, estreitas: só o bastante para o personagem passar.
 - Anda-se pelo meio; as muretas e cordas das laterais têm colisão.
-- O cais sai da casa de pesca e não chega à outra margem. Em cima dele ficam o toco (com a corda do barco), um caixote e um barril.
+- O cais sai da casa de pesca e não chega à outra margem. Em cima dele ficam dois barris na ponta direita; a corda do barco sai do pilar do canto. O barco fica na água, abaixo do cais.

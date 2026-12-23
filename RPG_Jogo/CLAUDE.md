@@ -283,7 +283,7 @@ com clareira em volta; nada desenhado fora do mapa; areia sem contorno.
 Pontes e cais: o pedido ao Gemini está em `Assets/Tilesets/GERAR_PONTES.md`.
 Vila1 usa a ponte de madeira e o cais (nós `ponte_madeira` e `cais_pesca`,
 tabela PONTES em mapa.gd; arte por `ferramentas/arte/processar_pontes.py`).
-O cais não atravessa o rio. Pontes de pedra estão em Assets, ainda sem uso.
+O cais não atravessa o rio nem pode cobrir o pilar da casa. Pontes de pedra estão em Assets, ainda sem uso.
 
 Pendências:
 - Samuel relatou "muitos erros" ao rodar uma versão antiga no computador
