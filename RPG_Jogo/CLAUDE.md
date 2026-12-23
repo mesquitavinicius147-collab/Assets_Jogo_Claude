@@ -201,7 +201,7 @@ Feito:
 - **Toda a arte do jogo veio das folhas do Gemini** (dez/2026): personagens
   e monstros animados em 4 direções (andar e correr), NPCs parados que viram
   para quem fala com eles (e bloqueiam a passagem), chão com variação e água animada, árvores (na
-  Vila1 só carvalho, pinheiro e macieira), casas inteiras, móveis, itens, ícones, UI do kit, VFX de
+  Vila1 só carvalho e macieira; regras da vila no MAPA.md), casas inteiras, móveis, itens, ícones, UI do kit, VFX de
   combate e cura, 12 fundos de batalha, retratos com expressão no diálogo.
 - Efeitos de clique, de abrir/fechar menu e de encontro com monstro.
 

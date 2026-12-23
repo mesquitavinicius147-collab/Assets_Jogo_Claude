@@ -17,6 +17,13 @@ var esgotado: bool = false
 var golpes_restantes: int = 4
 
 var _tempo_respawn: float = 0.0
+var chave: String = ""          # mapa e bloco: para lembrar o que foi colhido
+## O que está esgotado -> relógio (ms) em que volta. Fica fora do nó para o
+## toco continuar lá quando você sai de uma casa e o mapa é montado de novo.
+static var _voltam: Dictionary = {}
+
+## Chance de cair uma maçã quando a macieira é cortada até o fim.
+const CHANCE_MACA := 0.25
 
 @onready var sprite: Sprite2D = $Sprite2D
 @onready var forma: CollisionShape2D = $Corpo/Forma
@@ -96,9 +103,25 @@ func golpear() -> Dictionary:
 		Estado.adicionar_item(str(d["item"]), qtd)
 	golpes_restantes -= 1
 	_tremer()
+	var extra := ""
 	if golpes_restantes <= 0:
+		if especie == "arvore_macieira" and randf() < CHANCE_MACA:
+			Estado.adicionar_item("maca", 1)
+			extra = "maca"
 		_esgotar()
-	return {"qtd": qtd, "acabou": esgotado, "falhou": falhou}
+		if chave != "":
+			_voltam[chave] = Time.get_ticks_msec() + int(float(d["respawn"]) * 1000.0)
+	return {"qtd": qtd, "acabou": esgotado, "falhou": falhou, "extra": extra}
+
+
+## Ao montar o mapa: se este recurso ainda não renasceu, já entra esgotado.
+func lembrar(nova_chave: String) -> void:
+	chave = nova_chave
+	var falta := (int(_voltam.get(chave, 0)) - Time.get_ticks_msec()) / 1000.0
+	if falta > 0.0:
+		golpes_restantes = 0
+		_esgotar()
+		_tempo_respawn = falta
 
 
 func _tremer() -> void:
@@ -127,6 +150,7 @@ func _esgotar() -> void:
 
 func _renascer() -> void:
 	esgotado = false
+	_voltam.erase(chave)
 	set_process(false)
 	golpes_restantes = int(dados().get("golpes", 4))
 	sprite.texture = Dados.carregar_textura(_sprite_base())

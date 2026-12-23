@@ -132,7 +132,7 @@ const RECURSOS := {
 		"tempo": 2.2, "respawn": 46.0, "golpes": 5, "falha": 0.10,
 		"gasto": "mapa/rocha_ferro_vazia.png"},
 	"A": {"skill": "woodcutting", "nivel": 1,  "xp": 20, "item": "madeira",
-		"tempo": 1.4, "respawn": 34.0, "golpes": 4, "falha": 0.0,
+		"tempo": 1.4, "respawn": 300.0, "golpes": 4, "falha": 0.0,     # 5 min (MAPA.md)
 		"gasto": "mapa/arvore_toco.png"},
 }
 

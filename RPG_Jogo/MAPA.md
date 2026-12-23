@@ -23,6 +23,8 @@ Já acende sozinha em qualquer mapa nestas figuras:
 - `lanterna`
 - `poste_lampiao`
 - `entrada_caverna` (as duas tochas)
+- `casa_forja_fachada` (fornalha: só a luz, sem chama animada, porque o
+  fogo já está desenhado)
 
 Para acender outra figura (braseiro, fogueira, tocha de parede), acrescente
 uma linha na tabela `FOGOS` de `scripts/luz_fogo.gd` com a posição do fogo.
@@ -30,3 +32,22 @@ Se a figura já tiver uma chama desenhada, apague-a da arte antes, para não
 aparecerem duas.
 
 A luz e a chama aparecem com o jogo rodando, não na prévia do editor.
+
+## Tempo para renascer
+
+| O quê | Tempo | Onde muda |
+|---|---|---|
+| Árvores (todas) | 5 minutos | `RECURSOS["A"]` em `scripts/mapa.gd` |
+
+O toco continua lá mesmo se você entrar numa casa e voltar. O tempo não é
+guardado no jogo salvo: fechando o jogo, as árvores voltam inteiras. Os
+outros tempos (rochas, monstros) ainda serão padronizados.
+
+## Vila1: regras combinadas
+
+- Árvores: só o carvalho e a macieira. São **8 macieiras**, espalhadas.
+  Cortar uma macieira até o fim tem 25% de chance de dar 1 maçã.
+- A vila (as casas) é lugar seguro: monstros nascem só nos arredores.
+- Plantas de rio (juncos) ficam na grama, nunca na areia.
+- Nada de árvore em cima das pedras, na frente das portas, na ponte ou
+  colada nas casas.

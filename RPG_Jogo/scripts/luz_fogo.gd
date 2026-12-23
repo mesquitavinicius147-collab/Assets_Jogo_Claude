@@ -13,6 +13,8 @@ const POR_SEGUNDO := 11.0
 const FOGOS := {
 	"lanterna": [[Vector2(0.0, 6.0), 0.55]],
 	"poste_lampiao": [[Vector2(8.5, -19.0), 0.45]],
+	# a fornalha da forja já tem o fogo desenhado: tamanho 0 = só a luz
+	"casa_forja_fachada": [[Vector2(66.0, 44.0), 0.0]],
 	# a boca da caverna tem duas tochas
 	"entrada_caverna": [[Vector2(-37.5, -6.0), 1.0], [Vector2(37.5, -6.0), 1.0]],
 }
@@ -20,7 +22,7 @@ const FOGOS := {
 var tamanho_chama := 1.0
 var _luz := PointLight2D.new()
 var _brilho := Sprite2D.new()
-var _chama := Sprite2D.new()
+var _chama: Sprite2D = null
 var _t := randf() * 10.0       # cada fogo treme no seu tempo
 
 
@@ -41,6 +43,9 @@ func _ready() -> void:
 	_brilho.texture = _disco(48, Color(1.0, 0.55, 0.15))
 	_brilho.material = _aditivo()
 	add_child(_brilho)
+	if tamanho_chama <= 0.0:
+		return
+	_chama = Sprite2D.new()
 	_chama.texture = Dados.carregar_textura("mapa/chama.png")
 	_chama.hframes = QUADROS
 	_chama.scale = Vector2.ONE * tamanho_chama
@@ -78,4 +83,5 @@ func _process(delta: float) -> void:
 	_luz.energy = (FORCA_NOITE if noite else FORCA_DIA) * treme
 	_luz.texture_scale = 0.97 + treme * 0.03
 	_brilho.modulate.a = (0.42 if noite else 0.26) * treme
-	_chama.frame = int(_t * POR_SEGUNDO) % QUADROS
+	if _chama != null:
+		_chama.frame = int(_t * POR_SEGUNDO) % QUADROS

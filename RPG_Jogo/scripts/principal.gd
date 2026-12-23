@@ -187,6 +187,7 @@ func _carregar_mapa(nome: String, primeira: bool = false) -> void:
 		no.add_child(_corpo_solido())
 		no.configurar(str(r["letra"]), r["tile"], r["pos"], str(r.get("especie", "")))
 		add_child(no)
+		no.lembrar("%s:%d,%d" % [mapa.nome_mapa, r["tile"].x, r["tile"].y])
 		recursos.append(no)
 
 	if mapa.externo:
@@ -599,6 +600,8 @@ func _processar_coleta(delta: float) -> void:
 	elif bool(r["falhou"]):
 		Estado.mensagem.emit("O golpe não rendeu nada.")
 	if bool(r["acabou"]):
+		if str(r.get("extra", "")) == "maca":
+			Estado.mensagem.emit("+1 Maçã")
 		Estado.mensagem.emit("Esgotou. Volta daqui a pouco.")
 		_parar_coleta()
 

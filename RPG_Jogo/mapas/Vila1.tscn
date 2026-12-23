@@ -173,27 +173,27 @@ script = ExtResource("16_6nnos")
 minerio = "ferro"
 
 [node name="monstro_facil" type="Node2D" parent="Objetos" unique_id=847565348 instance=ExtResource("17_xoqsw")]
-position = Vector2(624, 432)
+position = Vector2(1680, 240)
 script = ExtResource("18_f7eb2")
 
 [node name="@Node2D@13" type="Node2D" parent="Objetos" unique_id=1324937061 instance=ExtResource("17_xoqsw")]
-position = Vector2(592, 848)
+position = Vector2(784, 112)
 script = ExtResource("18_f7eb2")
 
 [node name="@Node2D@14" type="Node2D" parent="Objetos" unique_id=1516718085 instance=ExtResource("17_xoqsw")]
-position = Vector2(1232, 1008)
+position = Vector2(1104, 1104)
 script = ExtResource("18_f7eb2")
 
 [node name="@Node2D@15" type="Node2D" parent="Objetos" unique_id=311853584 instance=ExtResource("17_xoqsw")]
-position = Vector2(976, 400)
+position = Vector2(1232, 176)
 script = ExtResource("18_f7eb2")
 
 [node name="@Node2D@16" type="Node2D" parent="Objetos" unique_id=838399163 instance=ExtResource("17_xoqsw")]
-position = Vector2(1264, 368)
+position = Vector2(1456, 592)
 script = ExtResource("18_f7eb2")
 
 [node name="@Node2D@17" type="Node2D" parent="Objetos" unique_id=489336499 instance=ExtResource("17_xoqsw")]
-position = Vector2(1296, 784)
+position = Vector2(144, 1104)
 script = ExtResource("18_f7eb2")
 
 [node name="@Node2D@18" type="Node2D" parent="Objetos" unique_id=2119673742 instance=ExtResource("17_xoqsw")]
@@ -201,27 +201,27 @@ position = Vector2(528, 1072)
 script = ExtResource("18_f7eb2")
 
 [node name="@Node2D@19" type="Node2D" parent="Objetos" unique_id=895970424 instance=ExtResource("17_xoqsw")]
-position = Vector2(688, 688)
+position = Vector2(528, 400)
 script = ExtResource("18_f7eb2")
 
 [node name="@Node2D@20" type="Node2D" parent="Objetos" unique_id=2009270213 instance=ExtResource("17_xoqsw")]
-position = Vector2(784, 1040)
+position = Vector2(816, 1104)
 script = ExtResource("18_f7eb2")
 
 [node name="@Node2D@21" type="Node2D" parent="Objetos" unique_id=1283885363 instance=ExtResource("17_xoqsw")]
-position = Vector2(592, 944)
+position = Vector2(1680, 752)
 script = ExtResource("18_f7eb2")
 
 [node name="@Node2D@22" type="Node2D" parent="Objetos" unique_id=1207620060 instance=ExtResource("17_xoqsw")]
-position = Vector2(560, 528)
+position = Vector2(976, 272)
 script = ExtResource("18_f7eb2")
 
 [node name="@Node2D@23" type="Node2D" parent="Objetos" unique_id=1032899138 instance=ExtResource("17_xoqsw")]
-position = Vector2(1104, 688)
+position = Vector2(1424, 336)
 script = ExtResource("18_f7eb2")
 
 [node name="monstro_medio" type="Node2D" parent="Objetos" unique_id=1293217045 instance=ExtResource("17_xoqsw")]
-position = Vector2(432, 1104)
+position = Vector2(1680, 496)
 script = ExtResource("18_f7eb2")
 forca = "medio"
 
@@ -236,22 +236,22 @@ script = ExtResource("18_f7eb2")
 forca = "medio"
 
 [node name="@Node2D@26" type="Node2D" parent="Objetos" unique_id=1071484809 instance=ExtResource("17_xoqsw")]
-position = Vector2(112, 1136)
+position = Vector2(304, 912)
 script = ExtResource("18_f7eb2")
 forca = "medio"
 
 [node name="@Node2D@27" type="Node2D" parent="Objetos" unique_id=1088939569 instance=ExtResource("17_xoqsw")]
-position = Vector2(368, 656)
+position = Vector2(368, 528)
 script = ExtResource("18_f7eb2")
 forca = "medio"
 
 [node name="@Node2D@28" type="Node2D" parent="Objetos" unique_id=414535554 instance=ExtResource("17_xoqsw")]
-position = Vector2(48, 1072)
+position = Vector2(112, 912)
 script = ExtResource("18_f7eb2")
 forca = "medio"
 
 [node name="@Node2D@29" type="Node2D" parent="Objetos" unique_id=1465234007 instance=ExtResource("17_xoqsw")]
-position = Vector2(1712, 848)
+position = Vector2(528, 880)
 script = ExtResource("18_f7eb2")
 forca = "medio"
 
@@ -261,27 +261,27 @@ script = ExtResource("18_f7eb2")
 forca = "medio"
 
 [node name="@Node2D@31" type="Node2D" parent="Objetos" unique_id=265640345 instance=ExtResource("17_xoqsw")]
-position = Vector2(1648, 1040)
+position = Vector2(1040, 112)
 script = ExtResource("18_f7eb2")
 forca = "medio"
 
 [node name="@Node2D@32" type="Node2D" parent="Objetos" unique_id=956057167 instance=ExtResource("17_xoqsw")]
-position = Vector2(1712, 1008)
+position = Vector2(272, 688)
 script = ExtResource("18_f7eb2")
 forca = "medio"
 
 [node name="monstro_dificil" type="Node2D" parent="Objetos" unique_id=1239389523 instance=ExtResource("17_xoqsw")]
-position = Vector2(368, 720)
+position = Vector2(336, 1072)
 script = ExtResource("18_f7eb2")
 forca = "dificil"
 
 [node name="@Node2D@33" type="Node2D" parent="Objetos" unique_id=2039805953 instance=ExtResource("17_xoqsw")]
-position = Vector2(496, 720)
+position = Vector2(528, 560)
 script = ExtResource("18_f7eb2")
 forca = "dificil"
 
 [node name="@Node2D@34" type="Node2D" parent="Objetos" unique_id=660853504 instance=ExtResource("17_xoqsw")]
-position = Vector2(432, 1040)
+position = Vector2(624, 272)
 script = ExtResource("18_f7eb2")
 forca = "dificil"
 
@@ -291,44 +291,40 @@ script = ExtResource("18_f7eb2")
 forca = "dificil"
 
 [node name="@Node2D@36" type="Node2D" parent="Objetos" unique_id=869895515 instance=ExtResource("17_xoqsw")]
-position = Vector2(1616, 912)
+position = Vector2(1552, 848)
 script = ExtResource("18_f7eb2")
 forca = "dificil"
 
 [node name="@Node2D@37" type="Node2D" parent="Objetos" unique_id=1131150267 instance=ExtResource("17_xoqsw")]
-position = Vector2(1552, 1104)
+position = Vector2(1680, 912)
 script = ExtResource("18_f7eb2")
 forca = "dificil"
 
 [node name="@Node2D@38" type="Node2D" parent="Objetos" unique_id=828015671 instance=ExtResource("17_xoqsw")]
-position = Vector2(1520, 912)
+position = Vector2(1680, 1072)
 script = ExtResource("18_f7eb2")
 forca = "dificil"
 
 [node name="monstro_chefe" type="Node2D" parent="Objetos" unique_id=1627148775 instance=ExtResource("17_xoqsw")]
-position = Vector2(1712, 1072)
+position = Vector2(208, 816)
 script = ExtResource("18_f7eb2")
 forca = "chefe"
 
 [node name="arvore_pinheiro" type="Node2D" parent="Objetos" unique_id=251758660 instance=ExtResource("19_cf3no")]
 position = Vector2(656, 496)
 script = ExtResource("20_vs6ey")
-especie = "arvore_pinheiro"
 
 [node name="@Node2D@39" type="Node2D" parent="Objetos" unique_id=1632695425 instance=ExtResource("19_cf3no")]
 position = Vector2(336, 848)
 script = ExtResource("20_vs6ey")
-especie = "arvore_pinheiro"
 
 [node name="arvore_macieira" type="Node2D" parent="Objetos" unique_id=837096470 instance=ExtResource("19_cf3no")]
 position = Vector2(400, 848)
 script = ExtResource("20_vs6ey")
-especie = "arvore_macieira"
 
 [node name="@Node2D@41" type="Node2D" parent="Objetos" unique_id=96960704 instance=ExtResource("19_cf3no")]
 position = Vector2(560, 1104)
 script = ExtResource("20_vs6ey")
-especie = "arvore_macieira"
 
 [node name="arvore" type="Node2D" parent="Objetos" unique_id=1836931732 instance=ExtResource("19_cf3no")]
 position = Vector2(720, 1072)
@@ -349,20 +345,14 @@ script = ExtResource("20_vs6ey")
 [node name="@Node2D@54" type="Node2D" parent="Objetos" unique_id=2018789306 instance=ExtResource("19_cf3no")]
 position = Vector2(624, 496)
 script = ExtResource("20_vs6ey")
-especie = "arvore_pinheiro"
 
 [node name="@Node2D@57" type="Node2D" parent="Objetos" unique_id=694017363 instance=ExtResource("19_cf3no")]
 position = Vector2(1168, 432)
 script = ExtResource("20_vs6ey")
 
-[node name="@Node2D@59" type="Node2D" parent="Objetos" unique_id=907677784 instance=ExtResource("19_cf3no")]
-position = Vector2(1616, 464)
-script = ExtResource("20_vs6ey")
-
 [node name="@Node2D@61" type="Node2D" parent="Objetos" unique_id=1594251901 instance=ExtResource("19_cf3no")]
 position = Vector2(1616, 880)
 script = ExtResource("20_vs6ey")
-especie = "arvore_pinheiro"
 
 [node name="@Node2D@63" type="Node2D" parent="Objetos" unique_id=1716525887 instance=ExtResource("19_cf3no")]
 position = Vector2(1552, 880)
@@ -371,7 +361,7 @@ script = ExtResource("20_vs6ey")
 [node name="arvore_betula" type="Node2D" parent="Objetos" unique_id=196512199 instance=ExtResource("19_cf3no")]
 position = Vector2(720, 432)
 script = ExtResource("20_vs6ey")
-especie = "arvore_pinheiro"
+especie = "arvore_macieira"
 
 [node name="@Node2D@67" type="Node2D" parent="Objetos" unique_id=63417560 instance=ExtResource("19_cf3no")]
 position = Vector2(1136, 688)
@@ -380,42 +370,34 @@ script = ExtResource("20_vs6ey")
 [node name="@Node2D@68" type="Node2D" parent="Objetos" unique_id=597708341 instance=ExtResource("19_cf3no")]
 position = Vector2(560, 1072)
 script = ExtResource("20_vs6ey")
-especie = "arvore_pinheiro"
 
 [node name="@Node2D@69" type="Node2D" parent="Objetos" unique_id=197623113 instance=ExtResource("19_cf3no")]
 position = Vector2(176, 656)
 script = ExtResource("20_vs6ey")
-especie = "arvore_macieira"
 
 [node name="@Node2D@70" type="Node2D" parent="Objetos" unique_id=863926405 instance=ExtResource("19_cf3no")]
 position = Vector2(528, 848)
 script = ExtResource("20_vs6ey")
-especie = "arvore_macieira"
 
 [node name="@Node2D@71" type="Node2D" parent="Objetos" unique_id=8926326 instance=ExtResource("19_cf3no")]
 position = Vector2(272, 912)
 script = ExtResource("20_vs6ey")
-especie = "arvore_pinheiro"
 
 [node name="@Node2D@75" type="Node2D" parent="Objetos" unique_id=736035918 instance=ExtResource("19_cf3no")]
 position = Vector2(1648, 1072)
 script = ExtResource("20_vs6ey")
-especie = "arvore_pinheiro"
 
 [node name="@Node2D@77" type="Node2D" parent="Objetos" unique_id=792444544 instance=ExtResource("19_cf3no")]
 position = Vector2(752, 1104)
 script = ExtResource("20_vs6ey")
-especie = "arvore_pinheiro"
 
 [node name="@Node2D@81" type="Node2D" parent="Objetos" unique_id=855439139 instance=ExtResource("19_cf3no")]
 position = Vector2(336, 1040)
 script = ExtResource("20_vs6ey")
-especie = "arvore_pinheiro"
 
 [node name="@Node2D@83" type="Node2D" parent="Objetos" unique_id=1954084961 instance=ExtResource("19_cf3no")]
 position = Vector2(144, 848)
 script = ExtResource("20_vs6ey")
-especie = "arvore_macieira"
 
 [node name="@Node2D@84" type="Node2D" parent="Objetos" unique_id=1210278954 instance=ExtResource("19_cf3no")]
 position = Vector2(1168, 240)
@@ -428,12 +410,10 @@ script = ExtResource("20_vs6ey")
 [node name="@Node2D@86" type="Node2D" parent="Objetos" unique_id=457782906 instance=ExtResource("19_cf3no")]
 position = Vector2(592, 1072)
 script = ExtResource("20_vs6ey")
-especie = "arvore_pinheiro"
 
 [node name="@Node2D@89" type="Node2D" parent="Objetos" unique_id=411960509 instance=ExtResource("19_cf3no")]
 position = Vector2(304, 592)
 script = ExtResource("20_vs6ey")
-especie = "arvore_macieira"
 
 [node name="@Node2D@91" type="Node2D" parent="Objetos" unique_id=28204008 instance=ExtResource("19_cf3no")]
 position = Vector2(1392, 528)
@@ -442,32 +422,26 @@ script = ExtResource("20_vs6ey")
 [node name="@Node2D@95" type="Node2D" parent="Objetos" unique_id=1210138050 instance=ExtResource("19_cf3no")]
 position = Vector2(528, 720)
 script = ExtResource("20_vs6ey")
-especie = "arvore_pinheiro"
 
 [node name="@Node2D@96" type="Node2D" parent="Objetos" unique_id=636946579 instance=ExtResource("19_cf3no")]
 position = Vector2(432, 944)
 script = ExtResource("20_vs6ey")
-especie = "arvore_macieira"
 
 [node name="@Node2D@101" type="Node2D" parent="Objetos" unique_id=1988134588 instance=ExtResource("19_cf3no")]
 position = Vector2(400, 1104)
 script = ExtResource("20_vs6ey")
-especie = "arvore"
 
 [node name="@Node2D@102" type="Node2D" parent="Objetos" unique_id=2040690718 instance=ExtResource("19_cf3no")]
 position = Vector2(208, 720)
 script = ExtResource("20_vs6ey")
-especie = "arvore_pinheiro"
 
 [node name="@Node2D@103" type="Node2D" parent="Objetos" unique_id=2004989409 instance=ExtResource("19_cf3no")]
 position = Vector2(400, 688)
 script = ExtResource("20_vs6ey")
-especie = "arvore_pinheiro"
 
 [node name="@Node2D@106" type="Node2D" parent="Objetos" unique_id=1588620719 instance=ExtResource("19_cf3no")]
 position = Vector2(240, 784)
 script = ExtResource("20_vs6ey")
-especie = "arvore"
 
 [node name="@Node2D@107" type="Node2D" parent="Objetos" unique_id=343133433 instance=ExtResource("19_cf3no")]
 position = Vector2(144, 528)
@@ -481,7 +455,6 @@ script = ExtResource("20_vs6ey")
 [node name="@Node2D@110" type="Node2D" parent="Objetos" unique_id=1276851246 instance=ExtResource("19_cf3no")]
 position = Vector2(272, 656)
 script = ExtResource("20_vs6ey")
-especie = "arvore_macieira"
 
 [node name="@Node2D@113" type="Node2D" parent="Objetos" unique_id=1931701446 instance=ExtResource("19_cf3no")]
 position = Vector2(1520, 1104)
@@ -494,7 +467,6 @@ script = ExtResource("20_vs6ey")
 [node name="@Node2D@115" type="Node2D" parent="Objetos" unique_id=821462268 instance=ExtResource("19_cf3no")]
 position = Vector2(496, 688)
 script = ExtResource("20_vs6ey")
-especie = "arvore_pinheiro"
 
 [node name="@Node2D@117" type="Node2D" parent="Objetos" unique_id=950158047 instance=ExtResource("19_cf3no")]
 position = Vector2(1520, 1072)
@@ -507,12 +479,10 @@ script = ExtResource("20_vs6ey")
 [node name="@Node2D@119" type="Node2D" parent="Objetos" unique_id=684595468 instance=ExtResource("19_cf3no")]
 position = Vector2(1552, 1072)
 script = ExtResource("20_vs6ey")
-especie = "arvore_pinheiro"
 
 [node name="@Node2D@120" type="Node2D" parent="Objetos" unique_id=370419169 instance=ExtResource("19_cf3no")]
 position = Vector2(1680, 944)
 script = ExtResource("20_vs6ey")
-especie = "arvore_pinheiro"
 
 [node name="@Node2D@121" type="Node2D" parent="Objetos" unique_id=1365252233 instance=ExtResource("19_cf3no")]
 position = Vector2(176, 912)
@@ -521,7 +491,6 @@ script = ExtResource("20_vs6ey")
 [node name="@Node2D@123" type="Node2D" parent="Objetos" unique_id=1514590409 instance=ExtResource("19_cf3no")]
 position = Vector2(1232, 560)
 script = ExtResource("20_vs6ey")
-especie = "arvore_macieira"
 
 [node name="@Node2D@125" type="Node2D" parent="Objetos" unique_id=840810035 instance=ExtResource("19_cf3no")]
 position = Vector2(400, 1072)
@@ -530,17 +499,14 @@ script = ExtResource("20_vs6ey")
 [node name="@Node2D@128" type="Node2D" parent="Objetos" unique_id=191338394 instance=ExtResource("19_cf3no")]
 position = Vector2(560, 752)
 script = ExtResource("20_vs6ey")
-especie = "arvore_pinheiro"
 
 [node name="@Node2D@129" type="Node2D" parent="Objetos" unique_id=791582972 instance=ExtResource("19_cf3no")]
 position = Vector2(336, 1104)
 script = ExtResource("20_vs6ey")
-especie = "arvore_pinheiro"
 
 [node name="@Node2D@130" type="Node2D" parent="Objetos" unique_id=1480160168 instance=ExtResource("19_cf3no")]
 position = Vector2(720, 1104)
 script = ExtResource("20_vs6ey")
-especie = "arvore_pinheiro"
 
 [node name="@Node2D@131" type="Node2D" parent="Objetos" unique_id=1923869145 instance=ExtResource("19_cf3no")]
 position = Vector2(688, 1072)
@@ -549,11 +515,11 @@ script = ExtResource("20_vs6ey")
 [node name="@Node2D@132" type="Node2D" parent="Objetos" unique_id=1482016895 instance=ExtResource("19_cf3no")]
 position = Vector2(112, 816)
 script = ExtResource("20_vs6ey")
-especie = "arvore_pinheiro"
 
 [node name="@Node2D@136" type="Node2D" parent="Objetos" unique_id=78472342 instance=ExtResource("19_cf3no")]
 position = Vector2(1680, 368)
 script = ExtResource("20_vs6ey")
+especie = "arvore_macieira"
 
 [node name="@Node2D@137" type="Node2D" parent="Objetos" unique_id=230747866 instance=ExtResource("19_cf3no")]
 position = Vector2(1104, 912)
@@ -562,17 +528,15 @@ script = ExtResource("20_vs6ey")
 [node name="@Node2D@140" type="Node2D" parent="Objetos" unique_id=458957890 instance=ExtResource("19_cf3no")]
 position = Vector2(1296, 528)
 script = ExtResource("20_vs6ey")
-especie = "arvore_pinheiro"
 
 [node name="@Node2D@141" type="Node2D" parent="Objetos" unique_id=1654923374 instance=ExtResource("19_cf3no")]
 position = Vector2(1648, 1008)
 script = ExtResource("20_vs6ey")
-especie = "arvore_macieira"
 
 [node name="@Node2D@142" type="Node2D" parent="Objetos" unique_id=917579948 instance=ExtResource("19_cf3no")]
 position = Vector2(784, 1072)
 script = ExtResource("20_vs6ey")
-especie = "arvore_pinheiro"
+especie = "arvore_macieira"
 
 [node name="@Node2D@143" type="Node2D" parent="Objetos" unique_id=743586876 instance=ExtResource("19_cf3no")]
 position = Vector2(1232, 432)
@@ -589,41 +553,26 @@ script = ExtResource("20_vs6ey")
 [node name="@Node2D@156" type="Node2D" parent="Objetos" unique_id=996492621 instance=ExtResource("19_cf3no")]
 position = Vector2(1584, 816)
 script = ExtResource("20_vs6ey")
-especie = "arvore_pinheiro"
 
 [node name="@Node2D@159" type="Node2D" parent="Objetos" unique_id=1836785762 instance=ExtResource("19_cf3no")]
 position = Vector2(464, 816)
 script = ExtResource("20_vs6ey")
-especie = "arvore_pinheiro"
 
 [node name="@Node2D@160" type="Node2D" parent="Objetos" unique_id=695005664 instance=ExtResource("19_cf3no")]
 position = Vector2(1648, 944)
 script = ExtResource("20_vs6ey")
 
-[node name="@Node2D@162" type="Node2D" parent="Objetos" unique_id=732475267 instance=ExtResource("19_cf3no")]
-position = Vector2(624, 880)
-script = ExtResource("20_vs6ey")
-especie = "arvore_pinheiro"
-
 [node name="@Node2D@163" type="Node2D" parent="Objetos" unique_id=1796197171 instance=ExtResource("19_cf3no")]
 position = Vector2(528, 912)
 script = ExtResource("20_vs6ey")
-especie = "arvore_macieira"
 
 [node name="@Node2D@165" type="Node2D" parent="Objetos" unique_id=1830211644 instance=ExtResource("19_cf3no")]
 position = Vector2(1200, 1040)
 script = ExtResource("20_vs6ey")
-especie = "arvore_macieira"
-
-[node name="@Node2D@169" type="Node2D" parent="Objetos" unique_id=214688525 instance=ExtResource("19_cf3no")]
-position = Vector2(624, 912)
-script = ExtResource("20_vs6ey")
-especie = "arvore_pinheiro"
 
 [node name="@Node2D@170" type="Node2D" parent="Objetos" unique_id=1197458941 instance=ExtResource("19_cf3no")]
 position = Vector2(304, 976)
 script = ExtResource("20_vs6ey")
-especie = "arvore_pinheiro"
 
 [node name="@Node2D@172" type="Node2D" parent="Objetos" unique_id=1436711512 instance=ExtResource("19_cf3no")]
 position = Vector2(304, 720)
@@ -636,7 +585,6 @@ script = ExtResource("20_vs6ey")
 [node name="@Node2D@174" type="Node2D" parent="Objetos" unique_id=947687717 instance=ExtResource("19_cf3no")]
 position = Vector2(1232, 400)
 script = ExtResource("20_vs6ey")
-especie = "arvore_pinheiro"
 
 [node name="@Node2D@175" type="Node2D" parent="Objetos" unique_id=2131757098 instance=ExtResource("19_cf3no")]
 position = Vector2(1008, 1072)
@@ -645,12 +593,10 @@ script = ExtResource("20_vs6ey")
 [node name="@Node2D@176" type="Node2D" parent="Objetos" unique_id=1948386724 instance=ExtResource("19_cf3no")]
 position = Vector2(496, 944)
 script = ExtResource("20_vs6ey")
-especie = "arvore_pinheiro"
 
 [node name="@Node2D@177" type="Node2D" parent="Objetos" unique_id=436695209 instance=ExtResource("19_cf3no")]
 position = Vector2(1040, 1104)
 script = ExtResource("20_vs6ey")
-especie = "arvore_pinheiro"
 
 [node name="@Node2D@178" type="Node2D" parent="Objetos" unique_id=493741339 instance=ExtResource("19_cf3no")]
 position = Vector2(304, 848)
@@ -659,7 +605,6 @@ script = ExtResource("20_vs6ey")
 [node name="@Node2D@185" type="Node2D" parent="Objetos" unique_id=546713076 instance=ExtResource("19_cf3no")]
 position = Vector2(1680, 1008)
 script = ExtResource("20_vs6ey")
-especie = "arvore_pinheiro"
 
 [node name="@Node2D@186" type="Node2D" parent="Objetos" unique_id=1745215702 instance=ExtResource("19_cf3no")]
 position = Vector2(336, 624)
@@ -680,22 +625,20 @@ script = ExtResource("20_vs6ey")
 [node name="@Node2D@196" type="Node2D" parent="Objetos" unique_id=909004790 instance=ExtResource("19_cf3no")]
 position = Vector2(368, 592)
 script = ExtResource("20_vs6ey")
-especie = "arvore_pinheiro"
 
 [node name="@Node2D@198" type="Node2D" parent="Objetos" unique_id=720448658 instance=ExtResource("19_cf3no")]
 position = Vector2(464, 1040)
 script = ExtResource("20_vs6ey")
-especie = "arvore_macieira"
 
 [node name="@Node2D@204" type="Node2D" parent="Objetos" unique_id=148106707 instance=ExtResource("19_cf3no")]
 position = Vector2(1680, 1104)
 script = ExtResource("20_vs6ey")
-especie = "arvore_pinheiro"
+especie = "arvore_macieira"
 
 [node name="@Node2D@209" type="Node2D" parent="Objetos" unique_id=477980336 instance=ExtResource("19_cf3no")]
 position = Vector2(1232, 784)
 script = ExtResource("20_vs6ey")
-especie = "arvore_pinheiro"
+especie = "arvore_macieira"
 
 [node name="@Node2D@211" type="Node2D" parent="Objetos" unique_id=51893826 instance=ExtResource("19_cf3no")]
 position = Vector2(368, 976)
@@ -704,7 +647,6 @@ script = ExtResource("20_vs6ey")
 [node name="@Node2D@214" type="Node2D" parent="Objetos" unique_id=174135470 instance=ExtResource("19_cf3no")]
 position = Vector2(944, 336)
 script = ExtResource("20_vs6ey")
-especie = "arvore_pinheiro"
 
 [node name="@Node2D@216" type="Node2D" parent="Objetos" unique_id=718674274 instance=ExtResource("19_cf3no")]
 position = Vector2(880, 1072)
@@ -714,25 +656,17 @@ script = ExtResource("20_vs6ey")
 position = Vector2(1168, 368)
 script = ExtResource("20_vs6ey")
 
-[node name="@Node2D@218" type="Node2D" parent="Objetos" unique_id=1714032411 instance=ExtResource("19_cf3no")]
-position = Vector2(1424, 432)
-script = ExtResource("20_vs6ey")
-especie = "arvore_pinheiro"
-
 [node name="@Node2D@219" type="Node2D" parent="Objetos" unique_id=996496770 instance=ExtResource("19_cf3no")]
 position = Vector2(848, 1072)
 script = ExtResource("20_vs6ey")
-especie = "arvore"
 
 [node name="@Node2D@220" type="Node2D" parent="Objetos" unique_id=1712293795 instance=ExtResource("19_cf3no")]
 position = Vector2(592, 1104)
 script = ExtResource("20_vs6ey")
-especie = "arvore_pinheiro"
 
 [node name="@Node2D@222" type="Node2D" parent="Objetos" unique_id=1296941669 instance=ExtResource("19_cf3no")]
 position = Vector2(1072, 976)
 script = ExtResource("20_vs6ey")
-especie = "arvore_pinheiro"
 
 [node name="@Node2D@224" type="Node2D" parent="Objetos" unique_id=643614314 instance=ExtResource("19_cf3no")]
 position = Vector2(976, 304)
@@ -745,7 +679,6 @@ script = ExtResource("20_vs6ey")
 [node name="@Node2D@226" type="Node2D" parent="Objetos" unique_id=2090434961 instance=ExtResource("19_cf3no")]
 position = Vector2(1520, 880)
 script = ExtResource("20_vs6ey")
-especie = "arvore_macieira"
 
 [node name="@Node2D@229" type="Node2D" parent="Objetos" unique_id=2024639916 instance=ExtResource("19_cf3no")]
 position = Vector2(1584, 848)
@@ -754,7 +687,6 @@ script = ExtResource("20_vs6ey")
 [node name="@Node2D@234" type="Node2D" parent="Objetos" unique_id=1255827975 instance=ExtResource("19_cf3no")]
 position = Vector2(272, 784)
 script = ExtResource("20_vs6ey")
-especie = "arvore_macieira"
 
 [node name="barco" type="Node2D" parent="Objetos" unique_id=43673896 instance=ExtResource("21_1hios")]
 position = Vector2(1424, 752)
@@ -804,72 +736,72 @@ sprite = "pier"
 bloqueia = true
 
 [node name="juncos" type="Node2D" parent="Objetos" unique_id=1150324465 instance=ExtResource("21_1hios")]
-position = Vector2(1456, 1040)
+position = Vector2(1488, 1040)
 script = ExtResource("22_sqv3c")
 sprite = "juncos"
 
 [node name="@Node2D@236" type="Node2D" parent="Objetos" unique_id=163537243 instance=ExtResource("21_1hios")]
-position = Vector2(1648, 400)
+position = Vector2(1712, 368)
 script = ExtResource("22_sqv3c")
 sprite = "juncos"
 
 [node name="@Node2D@237" type="Node2D" parent="Objetos" unique_id=1274587096 instance=ExtResource("21_1hios")]
-position = Vector2(1648, 496)
+position = Vector2(1680, 496)
 script = ExtResource("22_sqv3c")
 sprite = "juncos"
 
 [node name="@Node2D@238" type="Node2D" parent="Objetos" unique_id=2140152781 instance=ExtResource("21_1hios")]
-position = Vector2(1264, 1040)
+position = Vector2(1232, 1040)
 script = ExtResource("22_sqv3c")
 sprite = "juncos"
 
 [node name="@Node2D@239" type="Node2D" parent="Objetos" unique_id=255778650 instance=ExtResource("21_1hios")]
-position = Vector2(1456, 944)
+position = Vector2(1488, 976)
 script = ExtResource("22_sqv3c")
 sprite = "juncos"
 
 [node name="@Node2D@240" type="Node2D" parent="Objetos" unique_id=1317270615 instance=ExtResource("21_1hios")]
-position = Vector2(1424, 176)
+position = Vector2(1392, 176)
 script = ExtResource("22_sqv3c")
 sprite = "juncos"
 
 [node name="@Node2D@241" type="Node2D" parent="Objetos" unique_id=505950393 instance=ExtResource("21_1hios")]
-position = Vector2(1584, 624)
+position = Vector2(1552, 624)
 script = ExtResource("22_sqv3c")
 sprite = "juncos"
 
 [node name="@Node2D@242" type="Node2D" parent="Objetos" unique_id=2078876565 instance=ExtResource("21_1hios")]
-position = Vector2(1616, 176)
+position = Vector2(1648, 176)
 script = ExtResource("22_sqv3c")
 sprite = "juncos"
 
 [node name="@Node2D@243" type="Node2D" parent="Objetos" unique_id=12453762 instance=ExtResource("21_1hios")]
-position = Vector2(1456, 304)
+position = Vector2(1424, 304)
 script = ExtResource("22_sqv3c")
 sprite = "juncos"
 
 [node name="@Node2D@244" type="Node2D" parent="Objetos" unique_id=2114926633 instance=ExtResource("21_1hios")]
-position = Vector2(1456, 1104)
+position = Vector2(1488, 1104)
 script = ExtResource("22_sqv3c")
 sprite = "juncos"
 
 [node name="@Node2D@245" type="Node2D" parent="Objetos" unique_id=550405485 instance=ExtResource("21_1hios")]
-position = Vector2(1616, 560)
+position = Vector2(1584, 560)
 script = ExtResource("22_sqv3c")
 sprite = "juncos"
 
 [node name="@Node2D@246" type="Node2D" parent="Objetos" unique_id=338418275 instance=ExtResource("21_1hios")]
-position = Vector2(1424, 592)
+position = Vector2(1456, 592)
 script = ExtResource("22_sqv3c")
 sprite = "juncos"
 
 [node name="@Node2D@247" type="Node2D" parent="Objetos" unique_id=1438770271 instance=ExtResource("21_1hios")]
-position = Vector2(1424, 144)
+position = Vector2(1360, 144)
 script = ExtResource("22_sqv3c")
 sprite = "juncos"
 
 [node name="@Node2D@248" type="Node2D" parent="Objetos" unique_id=1595363636 instance=ExtResource("21_1hios")]
-position = Vector2(1456, 336)
+position = Vector2(1424, 336)
 script = ExtResource("22_sqv3c")
 sprite = "juncos"
 
@@ -950,3 +882,38 @@ position = Vector2(1264, 848)
 script = ExtResource("22_sqv3c")
 sprite = "poste_lampiao"
 bloqueia = true
+[node name="arvore_nova_0" type="Node2D" parent="Objetos" instance=ExtResource("19_cf3no")]
+position = Vector2(112, 1040)
+
+[node name="arvore_nova_1" type="Node2D" parent="Objetos" instance=ExtResource("19_cf3no")]
+position = Vector2(112, 1104)
+especie = "arvore_macieira"
+
+[node name="arvore_nova_2" type="Node2D" parent="Objetos" instance=ExtResource("19_cf3no")]
+position = Vector2(272, 1104)
+
+[node name="arvore_nova_3" type="Node2D" parent="Objetos" instance=ExtResource("19_cf3no")]
+position = Vector2(1040, 144)
+
+[node name="arvore_nova_4" type="Node2D" parent="Objetos" instance=ExtResource("19_cf3no")]
+position = Vector2(1040, 400)
+
+[node name="arvore_nova_5" type="Node2D" parent="Objetos" instance=ExtResource("19_cf3no")]
+position = Vector2(1072, 240)
+
+[node name="arvore_nova_6" type="Node2D" parent="Objetos" instance=ExtResource("19_cf3no")]
+position = Vector2(1168, 144)
+especie = "arvore_macieira"
+
+[node name="arvore_nova_7" type="Node2D" parent="Objetos" instance=ExtResource("19_cf3no")]
+position = Vector2(1264, 144)
+
+[node name="arvore_nova_8" type="Node2D" parent="Objetos" instance=ExtResource("19_cf3no")]
+position = Vector2(1264, 304)
+
+[node name="arvore_nova_9" type="Node2D" parent="Objetos" instance=ExtResource("19_cf3no")]
+position = Vector2(1360, 272)
+
+[node name="arvore_nova_10" type="Node2D" parent="Objetos" instance=ExtResource("19_cf3no")]
+position = Vector2(1360, 400)
+
