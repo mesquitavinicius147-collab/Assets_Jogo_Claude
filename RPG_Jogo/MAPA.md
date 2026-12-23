@@ -75,6 +75,15 @@ tem que ser olhada a olho.
 - A partir de 22/dez/2026, baú desenhado em mapa fica **reto, de frente**: nada de
   baú na diagonal ou de lado. Na caverna a peça é `bau_cav`.
 
+### Quais baús abrem (decisão do Samuel, 23/dez/2026)
+
+- **Interativo** (o jogador pode abrir): somente o baú que vem de uma folha da
+  pasta `Assets/Props/` cujo nome começa com `INT_`.
+- **Todos os outros baús**, de qualquer outra folha, são só decoração, sem função.
+- Folhas atuais: `INT_BAUS_FECHADOS1.jpeg` e `INT_BAUS_ABERTOS1.jpeg`
+  (8 x 8, mesma ordem: a célula N de uma é o par da célula N da outra).
+  Prompts: `GERAR_BAUS_FECHADOS.md` e `GERAR_BAUS_ABERTOS.md`.
+
 ## Tempo para renascer
 
 | O quê | Tempo | Onde muda |

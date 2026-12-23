@@ -99,6 +99,10 @@ Mapa folha → prompt:
 - As folhas atuais estão em **JPEG**: o recorte precisa limpar a franja
   rosada da compressão. Prompts novos pedem **PNG**.
 
+- **Folha com nome começando em `INT_`** (em `Assets/Props/`) = objetos
+  interativos. Baú só abre se vier de uma folha `INT_`; os demais são
+  cosméticos (detalhes em `MAPA.md`, seção Baús).
+
 ## 6. Pipeline de arte (Gemini → jogo)
 
 Tudo sai de dois scripts (rodar com `python3 -I`, de `ferramentas/arte/`):
@@ -206,6 +210,10 @@ Gemini e fator de escala no recorte (`ESCALA_PORTA`).
 - Se o Samuel relatar erro, peça o texto da aba Saída/Depurador do Godot.
 
 ## 9. Situação atual (atualize sempre)
+
+Pendente (23/dez/2026): as folhas `INT_BAUS_*` (64 baús) estão no repositório,
+mas ainda não foram recortadas nem ligadas ao jogo, que segue com o baú antigo.
+O pirata (linha 4, coluna 1) saiu na diagonal nas duas folhas: falta refazer.
 
 Feito:
 - Mundo, casas com interior, esgoto, baús com tela própria, coleta por
