@@ -211,9 +211,19 @@ Gemini e fator de escala no recorte (`ESCALA_PORTA`).
 
 ## 9. Situação atual (atualize sempre)
 
-Pendente (23/dez/2026): as folhas `INT_BAUS_*` (64 baús) estão no repositório,
-mas ainda não foram recortadas nem ligadas ao jogo, que segue com o baú antigo.
-O pirata (linha 4, coluna 1) saiu na diagonal nas duas folhas: falta refazer.
+Editor de mapas (23/dez/2026): `ferramentas/editor/Editor_de_Mapas.html`, na
+raiz do repositório (abrir no navegador com dois cliques). Lê o GitHub,
+recorta sozinho as folhas `INT_`, marca interativos em azul, edita entradas e
+saídas e gera o pedido do mapa (`.md` + imagem base).
+Ao receber um pedido: o Claude mapeia as colisões (paredes pela base, objetos
+pelas peças) e mostra ao Samuel uma imagem com os blocos bloqueados antes de
+fechar o mapa. Ele não quer marcar colisão à mão.
+
+Pendente: os 64 baús `INT_BAUS_*` ainda não foram recortados nem ligados ao jogo,
+que segue com o baú antigo. O pirata (linha 4, coluna 1) saiu na diagonal nas
+duas folhas: falta refazer.
+
+Não alterar os mapas Vila1 e Caverna1 (pedido do Samuel, 23/dez/2026).
 
 Feito:
 - Mundo, casas com interior, esgoto, baús com tela própria, coleta por
