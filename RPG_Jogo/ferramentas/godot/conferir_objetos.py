@@ -82,6 +82,11 @@ def na_borda(g, o):
                 return True
             if x + 1 < L and g[y][x + 1] != "%" and x0 < (x + 1) * T + 14 and x1 > (x + 1) * T - 2:
                 return True
+    # a subida e a descida de uma escada ficam livres
+    for y in range(int(y0 // T), int((y1 - 1) // T) + 1):
+        for x in range(int(x0 // T), int((x1 - 1) // T) + 1):
+            if any(0 <= y + d < A and g[y + d][x] == "%" for d in (-1, 1)):
+                return True
     if piso == "O":
         if _mascara is None:
             _mascara = Image.open(os.path.join(AQUI, "caverna1_bordas.png")).getchannel("A")

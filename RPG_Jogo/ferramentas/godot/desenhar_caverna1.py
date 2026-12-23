@@ -206,8 +206,6 @@ for x, y in [(M - 3, 5), (M + 3, 5), (M - 6, 10), (M + 6, 10), (M - 2, 17), (M +
     peca("braseiro_cav", x, y)
 for x, y in [(M - 2, 6), (M + 2, 6), (M - 2, 8), (M + 2, 8)]:
     peca("argola_cav", x, y, False, 2)
-for x, y in [(M - 3, 8), (M + 3, 8)]:
-    peca("tigela_cav", x, y, False, 2)
 for nome, x, y in [("ouro_pilha", M - 4, 4), ("ouro_pilha", M + 4, 4), ("ouro_solto", M + 4, 7),
                    ("ouro_pilha", M - 6, 12), ("ouro_solto", M + 6, 12), ("ouro_solto", M - 4, 13),
                    ("guerreiro_cav", M - 2, 13), ("guerreiro_cav", M + 5, 9), ("ossos_pilha_cav", M - 6, 8),

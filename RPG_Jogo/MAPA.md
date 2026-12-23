@@ -41,6 +41,7 @@ Dentro de caverna vale sempre a força de noite. Peças de caverna:
 1. **Nada em cima das bordas.** Nada, absolutamente nada (caixa, teia, osso,
    minério, enfeite) fica sobre as pedras ou a moldura que contornam o mapa.
    Peça de parede (tocha, bandeira, teia) fica inteira na face da parede.
+   Escadas: o degrau e o bloco de chegada, em cima e embaixo, ficam livres.
 2. **Nada em cima de nada.** Nenhum bloco, item ou decoração fica dentro, atrás
    ou na frente de outro. Se ficaram grudados, muda um para um lugar vazio, onde
    apareça inteiro. Vale da Caverna 1 em diante; a Vila1 fica como está.
