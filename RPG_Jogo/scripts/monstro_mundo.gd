@@ -34,6 +34,8 @@ var jogador = null
 var mapa = null
 var ativo: bool = true
 var congelado: bool = false
+var dormindo: bool = false     # preso e quieto: não anda nem começa luta sozinho
+var desperto: bool = false     # acordou porque falaram com ele
 
 var estado: String = "passeando"
 var folego: float = FOLEGO_MAX
@@ -74,6 +76,10 @@ func _ready() -> void:
 
 
 func _physics_process(delta: float) -> void:
+	if dormindo:
+		velocity = Vector2.ZERO
+		_dormir(delta)
+		return
 	if not ativo or jogador == null or congelado:
 		_alvo_vel = Vector2.ZERO
 		velocity = velocity.move_toward(_alvo_vel, ACEL_MONSTRO * delta * 2.0)
@@ -108,6 +114,23 @@ func _physics_process(delta: float) -> void:
 	velocity = velocity.move_toward(_alvo_vel, ACEL_MONSTRO * delta)
 	move_and_slide()
 	_checar_travamento(delta)
+
+
+# ------------------------------------------------------------- DORMINDO
+## O preso dorme deitado (folha "..._dormindo", respirando) e só se levanta
+## quando falam com ele. Se o jogador se afasta, volta a deitar.
+func acordar() -> void:
+	desperto = true
+
+
+func _dormir(delta: float) -> void:
+	if desperto and jogador != null \
+			and global_position.distance_to(jogador.global_position) > 170.0:
+		desperto = false
+	var folha := "monstros/dragao_acorrentado.png" if desperto else "monstros/dragao_dormindo.png"
+	sprite.texture = Dados.carregar_textura(folha)
+	_anim += delta
+	sprite.frame_coords = Vector2i(0 if desperto else int(_anim / 1.1) % 2, Anim4D.BAIXO)
 
 
 # ------------------------------------------------------------- PERCEPÇÃO

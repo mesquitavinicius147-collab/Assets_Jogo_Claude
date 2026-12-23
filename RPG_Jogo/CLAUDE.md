@@ -226,6 +226,20 @@ Próximos passos:
   pé fica reto. A entrada é só o arco (`arco()`).
 - Luzes dos mapas: ver `MAPA.md` (luz de fogo com chama animada em
   `scripts/luz_fogo.gd`).
+- **Caverna 1 (22/dez/2026):** `mapas/Caverna1.tscn`, ligada ao arco da Vila1.
+  Caverna e sala do chefe no MESMO mapa: porta e escada usam destino
+  `"tp:x,y"` (teletransporte, `principal.gd`). `caverna = true` liga parede de
+  rocha no escuro (`montanha.gd`), trilho automático, cachoeira, margem de
+  areia escura e rochas `_cav`; a partir de `camara_x` a parede é de blocos.
+  Na caverna o dragão dorme (`monstro_mundo.dormindo`) até o jogador falar com
+  ele. Morcegos (grupo `m`) nascem em todos os pontos. Arte:
+  `ferramentas/arte/processar_caverna.py`. Ferramentas de nascimento (não
+  repetir): `desenhar_caverna1.py` e `montar_caverna1.gd`.
+  Sala do chefe e dragão usam as folhas `SALA_CHEFE.jpeg` e
+  `DRAGAO_ACORRENTADO.jpeg` (`processar_sala.py`): folhas `dragao_acorrentado`
+  (mapa acordado e batalha) e `dragao_dormindo`. Regra: nada sobre bordas e nada
+  sobre nada (`MAPA.md`), conferido por `conferir_objetos.py`.
+
 0. **FEITO em 22/dez/2026: mapas no editor do Godot (primeira etapa).**
    O desenho dos mapas saiu do código. Como funciona agora:
    - `scripts/mapa.gd` ficou só com as REGRAS (colisão, coleta, porta, dia e
@@ -251,8 +265,8 @@ Próximos passos:
    - Guia do Samuel: `mapas/COMO_DESENHAR_UM_MAPA.md`.
    - A Vila1 tem: 6 casas (pesca na beira do rio, com cais e barco), entrada
      de caverna encravada no penhasco noroeste, rio com ponte, cerca de 100 árvores,
-     7 cobre + 5 ferro, 2 baús simples, 5 NPCs e a MESMA distribuição de
-     monstros do mapa antigo (12 fácil / 10 médio / 7 difícil / 1 dragão).
+     2 baús simples, 5 NPCs e a MESMA distribuição de
+     monstros do mapa antigo (12 fácil / 10 médio / 7 difícil; o dragão foi para a Caverna1).
    - A folha de entrada de caverna foi recortada: `entrada_caverna`,
      `entrada_mina`, `entrada_masmorra` + 16 peças (paredes com tocha, veios
      de ouro e ferro, estalagmites, estalactites, cristais).
@@ -260,7 +274,6 @@ Próximos passos:
    FALTA nesta frente:
    - Converter `esgoto`, `casa_jogador` e `casa_loja` para cena e aposentar
      o `mapas_texto.gd`. O mapa `mundo` antigo foi substituído pela Vila1.
-   - Mapa de dentro da caverna (a boca já está lá, com `destino` vazio).
    - O mapa a leste da ponte (a `ObjSaida` já está lá, com `destino` vazio).
    - Das folhas novas de `Assets/Props/` só árvores, tocos, muda e rochas
      foram reprocessados. O resto (baús retos, demais objetos) não: rodar o

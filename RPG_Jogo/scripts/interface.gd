@@ -711,6 +711,31 @@ func abrir_dialogo_npc(npc) -> void:
 	_dialogo.pivot_offset = _dialogo.size * 0.5
 
 
+## Uma fala simples, com um botão que faz alguma coisa e outro para sair.
+func abrir_fala(nome: String, texto: String, botao: String, acao: Callable) -> void:
+	dialogo_aberto = true
+	EfeitosUI.abrir(_dialogo)
+	for c in _dialogo_corpo.get_children():
+		_dialogo_corpo.remove_child(c)
+		c.queue_free()
+	_dialogo_corpo.add_child(_txt(nome, 17, C_TEXTO))
+	var lf := _txt(texto, 15, Color(0.88, 0.88, 0.82))
+	lf.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	lf.custom_minimum_size = Vector2(566, 0)
+	_dialogo_corpo.add_child(lf)
+	var botoes := HBoxContainer.new(); botoes.add_theme_constant_override("separation", 8)
+	_dialogo_corpo.add_child(botoes)
+	botoes.add_child(_bt(botao, func():
+		fechar_dialogo()
+		acao.call(), 14))
+	botoes.add_child(_bt("Recuar", fechar_dialogo, 14))
+	await get_tree().process_frame
+	_dialogo.reset_size()
+	var alt_tela := get_viewport().get_visible_rect().size.y
+	_dialogo.position.y = alt_tela - _dialogo.size.y - 12.0
+	_dialogo.pivot_offset = _dialogo.size * 0.5
+
+
 var _retrato_dialogo: TextureRect = null
 var _retrato_sprite: String = ""
 

@@ -6,9 +6,10 @@ extends Node2D
 ##    dificil nada de dia; lobo, esqueleto e mago sombrio à noite
 ##    chefe   dragão a qualquer hora
 ##    rato    rato a qualquer hora (esgoto)
-@export_enum("facil", "medio", "dificil", "chefe", "rato") var forca: String = "facil"
+##    morcego morcego a qualquer hora (cavernas; nascem todos os pontos)
+@export_enum("facil", "medio", "dificil", "chefe", "rato", "morcego") var forca: String = "facil"
 
-const _GRUPO := {"facil": "x", "medio": "y", "dificil": "z", "chefe": "X", "rato": "r"}
+const _GRUPO := {"facil": "x", "medio": "y", "dificil": "z", "chefe": "X", "rato": "r", "morcego": "m"}
 
 
 func dados_do_objeto() -> Dictionary:

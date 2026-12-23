@@ -12,13 +12,21 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/mapa/janela.png" id="10_bgq4l"]
 [ext_resource type="Texture2D" path="res://assets/sprites/mapa/tapete.png" id="11_wunri"]
 [ext_resource type="Texture2D" path="res://assets/sprites/mapa/terra.png" id="12_d3tjw"]
+[ext_resource type="Texture2D" path="res://assets/sprites/mapa/cav_chao.png" id="12_fl4ep"]
 [ext_resource type="Texture2D" path="res://assets/sprites/mapa/terra_batida.png" id="13_rf856"]
+[ext_resource type="Texture2D" path="res://assets/sprites/mapa/cav_trilho.png" id="14_bgq4l"]
 [ext_resource type="Texture2D" path="res://assets/sprites/mapa/calcamento_musgo.png" id="14_lw2af"]
 [ext_resource type="Texture2D" path="res://assets/sprites/mapa/areia.png" id="15_p3a72"]
+[ext_resource type="Texture2D" path="res://assets/sprites/mapa/cav_camara.png" id="15_wunri"]
+[ext_resource type="Texture2D" path="res://assets/sprites/mapa/cav_plataforma.png" id="16_d3tjw"]
 [ext_resource type="Texture2D" path="res://assets/sprites/mapa/cascalho.png" id="16_xw6lv"]
+[ext_resource type="Texture2D" path="res://assets/sprites/mapa/cav_escada.png" id="17_rf856"]
 [ext_resource type="Texture2D" path="res://assets/sprites/mapa/lama.png" id="17_v340q"]
 [ext_resource type="Texture2D" path="res://assets/sprites/mapa/ponte.png" id="18_fkfen"]
+[ext_resource type="Texture2D" path="res://assets/sprites/mapa/cav_degrau_borda.png" id="18_lw2af"]
 [ext_resource type="Texture2D" path="res://assets/sprites/mapa/pedra.png" id="19_f2l2j"]
+[ext_resource type="Texture2D" path="res://assets/sprites/mapa/cav_agua.png" id="19_p3a72"]
+[ext_resource type="Texture2D" path="res://assets/sprites/mapa/cav_cascata.png" id="20_xw6lv"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_d73wq"]
 texture = ExtResource("1_747nu")
@@ -86,11 +94,59 @@ texture_region_size = Vector2i(64, 64)
 0:0/0 = 0
 0:0/0/custom_data_0 = "_"
 
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_v340q"]
+texture = ExtResource("12_fl4ep")
+texture_region_size = Vector2i(64, 64)
+0:0/0 = 0
+0:0/0/custom_data_0 = "O"
+
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_8bx1x"]
 texture = ExtResource("12_d3tjw")
 texture_region_size = Vector2i(64, 64)
 0:0/0 = 0
 0:0/0/custom_data_0 = "t"
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_fkfen"]
+texture = ExtResource("14_bgq4l")
+texture_region_size = Vector2i(64, 64)
+0:0/0 = 0
+0:0/0/custom_data_0 = "="
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_f2l2j"]
+texture = ExtResource("15_wunri")
+texture_region_size = Vector2i(64, 64)
+0:0/0 = 0
+0:0/0/custom_data_0 = "^"
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_4hfr4"]
+texture = ExtResource("16_d3tjw")
+texture_region_size = Vector2i(64, 64)
+0:0/0 = 0
+0:0/0/custom_data_0 = "-"
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_e60tu"]
+texture = ExtResource("17_rf856")
+texture_region_size = Vector2i(64, 64)
+0:0/0 = 0
+0:0/0/custom_data_0 = "%"
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_elx47"]
+texture = ExtResource("18_lw2af")
+texture_region_size = Vector2i(64, 64)
+0:0/0 = 0
+0:0/0/custom_data_0 = "|"
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_s0q1o"]
+texture = ExtResource("19_p3a72")
+texture_region_size = Vector2i(64, 64)
+0:0/0 = 0
+0:0/0/custom_data_0 = "@"
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_jxwu0"]
+texture = ExtResource("20_xw6lv")
+texture_region_size = Vector2i(64, 64)
+0:0/0 = 0
+0:0/0/custom_data_0 = "V"
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_5uqwl"]
 texture = ExtResource("13_rf856")
@@ -157,3 +213,11 @@ sources/15 = SubResource("TileSetAtlasSource_o5bi1")
 sources/16 = SubResource("TileSetAtlasSource_kmrb2")
 sources/17 = SubResource("TileSetAtlasSource_kub8t")
 sources/18 = SubResource("TileSetAtlasSource_6lgi6")
+sources/19 = SubResource("TileSetAtlasSource_v340q")
+sources/20 = SubResource("TileSetAtlasSource_fkfen")
+sources/21 = SubResource("TileSetAtlasSource_f2l2j")
+sources/22 = SubResource("TileSetAtlasSource_4hfr4")
+sources/23 = SubResource("TileSetAtlasSource_e60tu")
+sources/24 = SubResource("TileSetAtlasSource_elx47")
+sources/25 = SubResource("TileSetAtlasSource_s0q1o")
+sources/26 = SubResource("TileSetAtlasSource_jxwu0")

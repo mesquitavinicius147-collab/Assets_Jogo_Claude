@@ -210,7 +210,7 @@ const MONSTROS := {
 		"loot": [["moeda", 15, 45], ["minerio_ferro", 1, 3]]},
 	"mago_sombrio": {"nome": "Mago sombrio", "sprite": "monstros/mago_sombrio.png","hp": 110,"atq": 7, "def": 6,  "mag": 22, "defm": 11, "vel": 11, "xp": 120, "nivel": 18,
 		"loot": [["moeda", 20, 60], ["cristal", 1, 2]]},
-	"dragao":       {"nome": "Dragão filhote","sprite": "monstros/dragao_filhote.png","hp": 480,"atq": 28,"def": 14,"mag": 20,"defm": 13,"vel": 12,"xp": 400,"nivel": 25,
+	"dragao":       {"nome": "Dragão filhote","sprite": "monstros/dragao_acorrentado.png","hp": 480,"atq": 28,"def": 14,"mag": 20,"defm": 13,"vel": 12,"xp": 400,"nivel": 25,
 		"loot": [["moeda", 150, 300], ["minerio_ouro", 2, 5], ["cristal", 2, 4]]},
 }
 

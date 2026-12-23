@@ -77,6 +77,7 @@ largura_tiles = 7.2
 [node name="entrada_caverna" type="Node2D" parent="Objetos" unique_id=1006966907 instance=ExtResource("5_bjt6o")]
 position = Vector2(272, 400)
 script = ExtResource("6_v8r0r")
+destino = "Caverna1"
 
 [node name="ObjInicio" type="Node2D" parent="Objetos" unique_id=1579862789 instance=ExtResource("7_j0b41")]
 position = Vector2(912, 720)
@@ -118,59 +119,6 @@ script = ExtResource("14_oo4td")
 [node name="@Node2D@2" type="Node2D" parent="Objetos" unique_id=2132635928 instance=ExtResource("13_wx3mk")]
 position = Vector2(496, 528)
 script = ExtResource("14_oo4td")
-
-[node name="rocha_cobre" type="Node2D" parent="Objetos" unique_id=1237147253 instance=ExtResource("15_h1xt7")]
-position = Vector2(240, 528)
-script = ExtResource("16_6nnos")
-
-[node name="@Node2D@3" type="Node2D" parent="Objetos" unique_id=651806584 instance=ExtResource("15_h1xt7")]
-position = Vector2(528, 368)
-script = ExtResource("16_6nnos")
-
-[node name="@Node2D@4" type="Node2D" parent="Objetos" unique_id=1173079138 instance=ExtResource("15_h1xt7")]
-position = Vector2(240, 656)
-script = ExtResource("16_6nnos")
-
-[node name="@Node2D@5" type="Node2D" parent="Objetos" unique_id=233075092 instance=ExtResource("15_h1xt7")]
-position = Vector2(528, 464)
-script = ExtResource("16_6nnos")
-
-[node name="@Node2D@6" type="Node2D" parent="Objetos" unique_id=828661461 instance=ExtResource("15_h1xt7")]
-position = Vector2(272, 464)
-script = ExtResource("16_6nnos")
-
-[node name="@Node2D@7" type="Node2D" parent="Objetos" unique_id=1264644873 instance=ExtResource("15_h1xt7")]
-position = Vector2(208, 592)
-script = ExtResource("16_6nnos")
-
-[node name="@Node2D@8" type="Node2D" parent="Objetos" unique_id=489103172 instance=ExtResource("15_h1xt7")]
-position = Vector2(368, 816)
-script = ExtResource("16_6nnos")
-
-[node name="rocha_ferro" type="Node2D" parent="Objetos" unique_id=1492492847 instance=ExtResource("15_h1xt7")]
-position = Vector2(560, 624)
-script = ExtResource("16_6nnos")
-minerio = "ferro"
-
-[node name="@Node2D@9" type="Node2D" parent="Objetos" unique_id=1956949862 instance=ExtResource("15_h1xt7")]
-position = Vector2(112, 656)
-script = ExtResource("16_6nnos")
-minerio = "ferro"
-
-[node name="@Node2D@10" type="Node2D" parent="Objetos" unique_id=985699820 instance=ExtResource("15_h1xt7")]
-position = Vector2(432, 464)
-script = ExtResource("16_6nnos")
-minerio = "ferro"
-
-[node name="@Node2D@11" type="Node2D" parent="Objetos" unique_id=1433021989 instance=ExtResource("15_h1xt7")]
-position = Vector2(208, 944)
-script = ExtResource("16_6nnos")
-minerio = "ferro"
-
-[node name="@Node2D@12" type="Node2D" parent="Objetos" unique_id=467886171 instance=ExtResource("15_h1xt7")]
-position = Vector2(336, 912)
-script = ExtResource("16_6nnos")
-minerio = "ferro"
 
 [node name="monstro_facil" type="Node2D" parent="Objetos" unique_id=847565348 instance=ExtResource("17_xoqsw")]
 position = Vector2(1680, 240)
@@ -304,11 +252,6 @@ forca = "dificil"
 position = Vector2(1680, 1072)
 script = ExtResource("18_f7eb2")
 forca = "dificil"
-
-[node name="monstro_chefe" type="Node2D" parent="Objetos" unique_id=1627148775 instance=ExtResource("17_xoqsw")]
-position = Vector2(208, 816)
-script = ExtResource("18_f7eb2")
-forca = "chefe"
 
 [node name="arvore_pinheiro" type="Node2D" parent="Objetos" unique_id=251758660 instance=ExtResource("19_cf3no")]
 position = Vector2(656, 496)

@@ -13,6 +13,7 @@ var letra: String = "c"
 var tile: Vector2i = Vector2i.ZERO
 ## Espécie escolhida no editor. Vazia = o tile sorteia (mapas antigos).
 var especie: String = ""
+var sufixo: String = ""          # "_cav": a versão no tom da caverna
 var esgotado: bool = false
 var golpes_restantes: int = 4
 
@@ -53,7 +54,7 @@ func _sprite_base() -> String:
 		return "mapa/%s.png" % especie
 	if letra == "A":
 		return ARVORES[int(MapaMundo._sorte(tile.x, tile.y, 5) * ARVORES.size()) % ARVORES.size()]
-	return str(MapaMundo.LEGENDA[letra]["sprite"])
+	return str(MapaMundo.LEGENDA[letra]["sprite"]).replace(".png", sufixo + ".png")
 
 
 func dados() -> Dictionary:
@@ -138,6 +139,8 @@ func _esgotar() -> void:
 	_tempo_respawn = float(d["respawn"])
 	set_process(true)
 	var gasto := str(d.get("gasto", ""))
+	if gasto != "" and sufixo != "":
+		gasto = gasto.replace(".png", sufixo + ".png")
 	if letra == "A":
 		# cada espécie deixa o próprio toco, na largura do próprio tronco
 		gasto = _sprite_base().replace(".png", "_toco.png")

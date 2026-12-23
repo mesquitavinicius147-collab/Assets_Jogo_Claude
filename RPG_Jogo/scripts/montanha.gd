@@ -12,6 +12,9 @@ const LUZ := 0.95              # a MESMA para todas as pedras (decisão do Samue
 const FORA := 4               # blocos "fantasma" além da beirada do mapa
 
 var tela: CanvasItem
+var caverna := false           # sem capim; em cima da rocha é escuridão
+var reto_desde := INF          # câmara do chefe: parede de blocos, linha reta
+const ESCURO := Color8(17, 15, 21)
 static var atlas: Texture2D       # vive enquanto o desenho estiver na tela
 var largura := 0
 var altura := 0
@@ -39,10 +42,24 @@ func desenhar(alvo: CanvasItem, grade: Array, larg: int,
 	for laco in _lacos():
 		contornos.append(_natural(laco))
 	var colunas := _colunas(contornos)
+	if caverna:
+		_escuridao(colunas)
 	_paredao(colunas)
 	_beiradas(contornos, colunas)
 	_crista(colunas)
 	_pe_da_montanha(colunas)
+
+
+## Dentro da terra não há grama em cima da rocha: é breu.
+func _escuridao(col: Dictionary) -> void:
+	for gx: int in col:
+		if float(gx) >= reto_desde:
+			continue      # a sala do chefe é pintada reta, pelo mapa
+		for f: Vector3 in col[gx]:
+			var r := Rect2(gx, f.z, 2, f.x - f.z + 1.0).intersection(
+					Rect2(0, 0, largura * T, altura * T))
+			if r.has_area():
+				tela.draw_rect(r, ESCURO)
 
 
 ## ---- contorno -----------------------------------------------------------
@@ -108,6 +125,8 @@ func _natural(laco: PackedVector2Array) -> PackedVector2Array:
 
 func _calma(p: Vector2) -> float:
 	var k := 1.0
+	if caverna:            # dentro, a rocha entorta um pouco menos
+		k = 0.7 * clampf((reto_desde - p.x) / 96.0, 0.0, 1.0)
 	for e: Vector2 in calmos:
 		var d := Vector2((p.x - e.x) / 1.0, (p.y - e.y) / 1.6).length()
 		k = minf(k, clampf((d - 52.0) / 60.0, 0.0, 1.0))
@@ -161,11 +180,13 @@ func _pedra(lista: Array, centro: Vector2, escala: float, luz: float, chave: int
 	var fator := r.size / destino.size
 	var fonte := Rect2(r.position + (dentro.position - destino.position) * fator,
 			dentro.size * fator)
-	tela.draw_texture_rect_region(atlas, dentro, fonte, Color(luz, luz * 0.975, luz * 0.92))
+	tela.draw_texture_rect_region(atlas, dentro, fonte, Color.WHITE if caverna else Color(luz, luz * 0.975, luz * 0.92))
 
 
 func _paredao(col: Dictionary) -> void:
 	for gx: int in col:
+		if float(gx) >= reto_desde:
+			continue
 		for f: Vector3 in col[gx]:
 			var faixa := Rect2(gx, f.x, 2, f.y - f.x).intersection(
 					Rect2(0, 0, largura * T, altura * T))
@@ -176,6 +197,8 @@ func _paredao(col: Dictionary) -> void:
 	var i := 0
 	while x < largura * T + 48.0:
 		for f: Vector3 in col.get(int(floor(x / 2.0)) * 2, []):
+			if x >= reto_desde:
+				break
 			var y := f.x + 5.0 + (i % 2) * 6.0
 			while y < f.y - 4.0:
 				var p := Vector2(x + _sorte(x, y, 1) * 6.0 - 3.0, y + _sorte(x, y, 2) * 6.0 - 3.0)
@@ -212,7 +235,7 @@ func _beiradas(contornos: Array, col: Dictionary) -> void:
 		for item in _passos(c, 7.0, true):
 			var p: Vector2 = item[0]
 			var fora: Vector2 = item[1]
-			if fora.y > 0.55:
+			if fora.y > 0.55 or p.x >= reto_desde:
 				continue                       # isso é pé de paredão
 			var dentro := p - fora * 5.0
 			if _faixa(col, dentro.x, dentro.y) != Vector3.INF \
@@ -237,6 +260,8 @@ func _crista(col: Dictionary) -> void:
 		for f: Vector3 in col[gx]:
 			if f.x - f.z < 3.0:
 				continue                       # sem planalto em cima: já tem borda
+			if float(gx) >= reto_desde:
+				continue
 			var p := Vector2(gx, f.x)
 			var achou := -1
 			for k in abertas.size():
@@ -274,6 +299,10 @@ func _pe_da_montanha(col: Dictionary) -> void:
 		for f: Vector3 in col.get(int(floor(x / 2.0)) * 2, []):
 			var p := Vector2(x, f.y)
 			var k := _calma(p)
+			if p.x >= reto_desde:
+				continue
+			if caverna:
+				k = 1.0
 			if k > 0.5 and _sorte(x, f.y, 14) < 0.55:
 				_pedra(Pedras.SOLTA, p + Vector2(0, -2 + _sorte(x, f.y, 15) * 5.0),
 						0.6 + _sorte(x, f.y, 16) * 0.55, LUZ, 17)
@@ -286,6 +315,8 @@ func _pe_da_montanha(col: Dictionary) -> void:
 
 
 func _capim(p: Vector2, quantos: int) -> void:
+	if caverna:
+		return
 	var cores := [Color8(98, 146, 50), Color8(112, 164, 56), Color8(78, 122, 46)]
 	if not Rect2(5, 7, largura * T - 10, altura * T - 10).has_point(p):
 		return

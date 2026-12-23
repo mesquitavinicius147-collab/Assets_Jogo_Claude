@@ -3,7 +3,7 @@ extends Node2D
 ##  O PONTO DESTE NÓ é a BOCA: ponha-o no bloco em que o jogador entra.
 ##  "destino" é o mapa de dentro; vazio = ainda não leva a lugar nenhum
 ##  (o jogador chega até a boca e nada acontece).
-@export_enum("entrada_caverna", "entrada_mina", "entrada_masmorra")
+@export_enum("entrada_caverna", "entrada_mina", "entrada_masmorra", "entrada_chefe")
 var modelo: String = "entrada_caverna"
 @export var destino: String = ""
 ## 0 = tamanho natural da arte, em que a porta tem a altura do personagem.

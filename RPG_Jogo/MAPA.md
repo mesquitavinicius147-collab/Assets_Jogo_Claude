@@ -33,6 +33,45 @@ aparecerem duas.
 
 A luz e a chama aparecem com o jogo rodando, não na prévia do editor.
 
+Dentro de caverna vale sempre a força de noite. Peças de caverna:
+`tocha_caverna` (parede) e `braseiro_cav` (câmara do chefe).
+
+## Regras para TODOS os mapas (22/dez/2026)
+
+1. **Nada em cima das bordas.** Nada, absolutamente nada (caixa, teia, osso,
+   minério, enfeite) fica sobre as pedras ou a moldura que contornam o mapa.
+   Peça de parede (tocha, bandeira, teia) fica inteira na face da parede.
+2. **Nada em cima de nada.** Nenhum bloco, item ou decoração fica dentro, atrás
+   ou na frente de outro. Se ficaram grudados, muda um para um lugar vazio, onde
+   apareça inteiro. Vale da Caverna 1 em diante; a Vila1 fica como está.
+   Exceção: peça que faz parte do conjunto (a ponte e o trilho em cima dela).
+
+Para conferir um plano de mapa: `ferramentas/godot/conferir_objetos.py`
+(antes, `mascara_bordas.gd` fotografa as bordas). Mudança feita à mão no editor
+tem que ser olhada a olho.
+
+## Caverna 1: regras combinadas
+
+- Ordem: caverna, ponte sobre o rio com cachoeira, caverna, corredor que vira para o norte, porta, sala do chefe.
+- Todas as pedras (parede, chão, rochas de minério) na mesma cor, a das pedras da montanha.
+- Primeira caverna: cobre e ferro. Segunda: ferro e ouro. A Vila1 não tem minério.
+- 8 a 10 morcegos nas cavernas. Na sala do chefe, só o dragão filhote.
+- A porta do chefe é embutida na parede, como o arco da Vila1, e as tochas ficam no alto.
+- A sala do chefe fica no MESMO mapa; porta e escada teletransportam, sempre um bloco à frente e no centro.
+- O dragão dorme acorrentado e só luta depois que o jogador fala com ele.
+- A sala do chefe é em pé: entra por baixo, plataforma com duas escadas no alto.
+- O piso da entrada é o mesmo da sala. Embaixo dela não há parede nem moldura: o
+  chão some no escuro, mostrando que foi por ali que se entrou e se volta.
+- A moldura da sala é alinhada aos blocos, uma pedra por bloco, sem falha nos cantos.
+- Esqueletos, elmo com lança e correntes também decoram as outras partes da caverna.
+- Caixas e baús são só visuais.
+- Lista de blocos e curvas: `Assets/Tilesets/GERAR_CAVERNA.md`, `GERAR_SALA_CHEFE.md` e `GERAR_DRAGAO_ACORRENTADO.md`.
+
+## Baús
+
+- A partir de 22/dez/2026, baú desenhado em mapa fica **reto, de frente**: nada de
+  baú na diagonal ou de lado. Na caverna a peça é `bau_cav`.
+
 ## Tempo para renascer
 
 | O quê | Tempo | Onde muda |

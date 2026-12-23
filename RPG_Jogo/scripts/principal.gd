@@ -22,6 +22,7 @@ const CenaCombate = preload("res://scripts/tela_combate.gd")
 const RESPAWN_MONSTRO := 25.0
 const DENSIDADE_MONSTROS := 0.45     # fração dos pontos do mapa que nasce
 const RAIO_GRUPO := 86.0             # monstros encostados entram na mesma luta
+const ALCANCE_DRAGAO := 80.0         # a que distância dá para falar com ele
 const MAX_POR_BATALHA := 4
 const ALCANCE_INTERACAO := 48.0
 
@@ -44,8 +45,9 @@ var balcoes: Array = []
 var em_combate: bool = false
 var coletando = null
 var trocando_mapa: bool = false
-var _volta_mapa: String = ""    # de onde entrei na casa
-var _volta_pos: Vector2 = Vector2.ZERO   # o bloco livre em frente à porta
+## De onde entrei: [mapa, bloco livre em frente à porta]. É uma pilha, para
+## porta dentro de porta (vila -> caverna -> sala do chefe) voltar certo.
+var _voltas: Array = []
 var _porta_travada: bool = false
 var _tempo_coleta: float = 0.0
 var _total_coleta: float = 1.0
@@ -138,7 +140,9 @@ func _montar_ponte(nome: String, pos: Vector2) -> void:
 	var dados: Dictionary = MapaMundo.PONTES[nome]
 	for camada in ["fundo", "frente"]:
 		var no := Node2D.new()
-		no.add_child(_sprite_de("mapa/%s_%s.png" % [nome, camada]))
+		var figura := _sprite_de("mapa/%s_%s.png" % [nome, camada])
+		figura.hframes = 1      # imagem comprida não é folha de animação
+		no.add_child(figura)
 		no.global_position = pos
 		no.z_index = 1 if camada == "fundo" else 4 + int((pos.y + float(dados["frente"])) / 16.0)
 		if camada == "fundo":
@@ -190,6 +194,7 @@ func _carregar_mapa(nome: String, primeira: bool = false) -> void:
 		mapa.carregar_cena(cena)
 	else:
 		mapa.carregar(nome)
+	LuzFogo.sempre_escuro = mapa.caverna
 	jogador.global_position = mapa.spawn_jogador
 
 	var tam: Vector2 = mapa.tamanho_px()
@@ -202,6 +207,8 @@ func _carregar_mapa(nome: String, primeira: bool = false) -> void:
 
 	for r in mapa.pontos_recurso:
 		var no = CenaRecurso.new()
+		if mapa.caverna:        # rochas no tom da caverna
+			no.sufixo = "_cav"
 		no.add_child(_sprite_de(str(MapaMundo.LEGENDA[r["letra"]]["sprite"])))
 		no.add_child(_corpo_solido())
 		no.configurar(str(r["letra"]), r["tile"], r["pos"], str(r.get("especie", "")))
@@ -254,7 +261,10 @@ func _carregar_mapa(nome: String, primeira: bool = false) -> void:
 			_montar_ponte(ponte, o["pos"])
 			continue
 		var dn := Node2D.new()
-		dn.add_child(_sprite_de(str(o["sprite"])))
+		var peca := _sprite_de(str(o["sprite"]))
+		if mapa.caverna:
+			peca.hframes = 1
+		dn.add_child(peca)
 		LuzFogo.acender(dn, str(o["sprite"]))
 		dn.global_position = o["pos"]
 		dn.z_index = 4 + int(Vector2(o["pos"]).y / 16.0)
@@ -303,7 +313,13 @@ func _povoar_monstros() -> void:
 	_mortos.clear()
 	# nasce só uma parte dos pontos: o mapa tem muitos marcadores de
 	# propósito, para o elenco variar de dia para dia sem ficar lotado
-	var pontos: Array = mapa.pontos_monstro.duplicate()
+	# os morcegos da caverna são a exceção: nascem todos os pontos
+	var pontos: Array = mapa.pontos_monstro.filter(func(p): return str(p["grupo"]) != "m")
+	for p in mapa.pontos_monstro:
+		if str(p["grupo"]) == "m":
+			_nascer_monstro("m", p["pos"])
+	if pontos.is_empty():
+		return
 	pontos.shuffle()
 	var limite: int = maxi(1, int(round(float(pontos.size()) * DENSIDADE_MONSTROS)))
 	for i in range(mini(limite, pontos.size())):
@@ -330,6 +346,8 @@ func _nascer_monstro(grupo: String, pos: Vector2) -> void:
 	m.add_child(alerta)
 	m.add_child(_colisor(Vector2(18, 12), Vector2(0, 9)))
 	m.configurar(id, pos)
+	# na caverna o dragão dorme acorrentado: só luta se você falar com ele
+	m.dormindo = id == "dragao" and mapa.caverna
 	m.jogador = jogador
 	m.mapa = mapa
 	m.set_meta("grupo", grupo)
@@ -365,6 +383,8 @@ func _on_periodo_mudou(novo: String) -> void:
 func _atualizar_tinta() -> void:
 	if mapa.externo:
 		tinta.color = Relogio.cor_ambiente()
+	elif mapa.caverna:
+		tinta.color = Color(0.70, 0.68, 0.72)    # penumbra: as tochas fazem a diferença
 	elif mapa.casa:
 		# dentro de casa o dia continua correndo, só que mais ameno:
 		# a lareira e as janelas seguram a escuridão da noite
@@ -437,19 +457,38 @@ func _checar_porta() -> void:
 		return          # saída ainda sem mapa do outro lado: não faz nada
 	var destino: String = str(mapa.portas_tile[t]) if mapa.portas_tile.has(t) \
 		else str(MapaMundo.PORTAS[ch])
-	if destino == "":
+	# "tp:x,y": porta que leva a outro canto do mesmo mapa
+	if destino.begins_with("tp:"):
+		var xy := destino.substr(3).split(",")
+		await _teletransportar(mapa.centro_do_tile(Vector2i(int(xy[0]), int(xy[1]))))
+		return
+	# saída que aponta para de onde você veio: volta na frente da porta
+	if destino == "" or (not _voltas.is_empty() and destino == str(_voltas[-1][0])):
 		_sair_da_casa()
 	else:
-		_volta_mapa = mapa.nome_mapa
 		# na volta você aparece um bloco à frente da porta, nunca em cima dela
-		_volta_pos = mapa.centro_do_tile(t + Vector2i(0, 1))
+		_voltas.append([mapa.nome_mapa, mapa.centro_do_tile(t + Vector2i(0, 1))])
 		await _mudar_para(destino, Vector2.ZERO, "Entrando...")
 
 
+func _teletransportar(pos: Vector2) -> void:
+	trocando_mapa = true
+	jogador.travado = true
+	ui.mostrar_interacao(false)
+	await ui.escurecer("Entrando...", 0.45)
+	jogador.global_position = pos
+	camera.reset_smoothing()
+	_porta_travada = true
+	await get_tree().process_frame
+	await ui.clarear(0.5)
+	jogador.travado = false
+	trocando_mapa = false
+
+
 func _sair_da_casa() -> void:
-	var destino := _volta_mapa if _volta_mapa != "" else MAPA_INICIAL
-	var pos := _volta_pos
-	_volta_mapa = ""
+	var volta: Array = _voltas.pop_back() if not _voltas.is_empty() else [MAPA_INICIAL, Vector2.ZERO]
+	var destino := str(volta[0])
+	var pos: Vector2 = volta[1]
 	await _mudar_para(destino, pos, "Saindo...")
 
 
@@ -511,6 +550,13 @@ func _procurar_interacao() -> void:
 				menor = d
 				melhor = alvo
 				tipo = str(par[1])
+	for m in monstros:
+		if is_instance_valid(m) and m.dormindo and m.ativo:
+			var d: float = jogador.global_position.distance_to(m.global_position)
+			if d < ALCANCE_DRAGAO and (melhor == null or d < menor):
+				melhor = m
+				menor = d
+				tipo = "dragao"
 	# escadas e construção não são nós, são tiles
 	if melhor == null:
 		var t: Vector2i = mapa.tile_em(jogador.global_position)
@@ -559,6 +605,13 @@ func _interagir() -> void:
 	if coletando != null:
 		_parar_coleta(); return
 	match _tipo_alvo:
+		"dragao":
+			var alvo = _alvo_atual
+			jogador.travado = true
+			alvo.acordar()
+			ui.abrir_fala("Dragão filhote",
+				"As correntes rangem. O filhote abre um olho, ergue o pescoço preso pela coleira de ferro e rosna para você.",
+				"Enfrentar o dragão", func(): _on_monstro_encostou(alvo))
 		"npc":
 			_alvo_atual.virar_para(jogador.global_position)
 			# o mercador abre a loja em vez do diálogo de contratação

@@ -23,6 +23,14 @@ const PALETA := [
 	["w", "parede_interna",   "Parede interna"],
 	["W", "janela",           "Janela"],
 	["_", "tapete",           "Tapete"],
+	["O", "cav_chao",         "Chão da caverna"],
+	["=", "cav_trilho",       "Trilho (a curva sai sozinha)"],
+	["^", "cav_camara",       "Piso da câmara"],
+	["-", "cav_plataforma",   "Plataforma do chefe"],
+	["%", "cav_escada",       "Escada da plataforma"],
+	["|", "cav_degrau_borda", "Beirada da plataforma"],
+	["@", "cav_agua",         "Água da caverna"],
+	["V", "cav_cascata",      "Cachoeira"],
 ]
 
 const OBJETOS := [

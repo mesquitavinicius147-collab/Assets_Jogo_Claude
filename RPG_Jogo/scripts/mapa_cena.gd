@@ -12,6 +12,8 @@ extends Node2D
 ##============================================================================
 @export var externo: bool = true              ## céu aberto: tem dia e noite
 @export var casa: bool = false                ## interior de casa
+@export var caverna: bool = false             ## paredes de rocha, sem céu (externo = false)
+@export var camara_x: int = 0                 ## coluna onde começa a parede de blocos (0 = não há)
 @export_range(8, 200) var largura: int = 56   ## tamanho do mapa, em blocos
 @export_range(8, 200) var altura: int = 38
 ## Letra do terreno usado onde você não pintou nada.
@@ -75,7 +77,7 @@ const _NPC := {"bren": "soldado", "sera": "maga", "lia": "curandeira",
 	"torin": "arqueiro", "mercador": "mercador", "ferreiro": "ferreiro", "aldeao": "aldeao"}
 ## Um monstro de exemplo para cada força de ponto.
 const _MONSTRO := {"facil": "slime_verde", "medio": "goblin", "dificil": "lobo",
-	"chefe": "dragao_filhote", "rato": "rato"}
+	"chefe": "dragao_filhote", "rato": "rato", "morcego": "morcego"}
 
 
 ## Cada peça mostra a mesma figura que vai aparecer no jogo.

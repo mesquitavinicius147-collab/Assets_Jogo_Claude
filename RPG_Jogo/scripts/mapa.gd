@@ -60,6 +60,15 @@ const LEGENDA := {
 	"v": {"sprite": "mapa/movel_vaso.png",      "solido": true},
 	"N": {"sprite": "mapa/movel_pia.png",       "solido": true},
 	# ---- portas que levam de um mapa a outro
+	# ---- caverna (ver Assets/Tilesets/GERAR_CAVERNA.md)
+	"O": {"sprite": "mapa/cav_chao.png",        "solido": false},
+	"=": {"sprite": "mapa/cav_trilho.png",      "solido": false},
+	"^": {"sprite": "mapa/cav_camara.png",      "solido": false},
+	"-": {"sprite": "mapa/cav_plataforma.png",  "solido": false},
+	"%": {"sprite": "mapa/cav_escada.png",      "solido": false},
+	"|": {"sprite": "mapa/cav_degrau_borda.png", "solido": true},
+	"@": {"sprite": "mapa/cav_agua.png",        "solido": true},
+	"V": {"sprite": "mapa/cav_cascata.png",     "solido": true},
 	"d": {"sprite": "mapa/porta.png",           "solido": false},
 	"e": {"sprite": "mapa/porta.png",           "solido": false},
 	"s": {"sprite": "mapa/porta_aberta.png",    "solido": false},
@@ -77,6 +86,11 @@ const PORTAS := {"d": "casa_jogador", "e": "casa_loja", "s": ""}
 ## Só entram aqui os terrenos que têm peça de borda desenhada.
 const TERRENO := {
 	"mapa/agua.png":            ["", 0],
+	"mapa/cav_agua.png":        ["", 0],
+	"mapa/cav_chao.png":        ["", 2],
+	"mapa/cav_camara.png":      ["", 2],
+	"mapa/cav_plataforma.png":  ["", 2],
+	"mapa/cav_escada.png":      ["", 2],
 	"mapa/agua_esgoto.png":     ["", 0],
 	"mapa/pedra.png":           ["pedra", 1],
 	"mapa/piso_esgoto.png":     ["piso_esgoto", 2],
@@ -97,6 +111,7 @@ const TERRENO := {
 
 ## Letras que são terreno por si (a água não é piso, mas é terreno).
 const TERRENO_LETRA := {"~": "mapa/agua.png", "g": "mapa/agua_esgoto.png",
+	"@": "mapa/cav_agua.png",
 	"#": "mapa/pedra.png"}
 
 const LADOS := [[0, -1, "cima"], [0, 1, "baixo"], [-1, 0, "esq"], [1, 0, "dir"]]
@@ -116,6 +131,8 @@ const PISO := {
 	"D": "mapa/piso_madeira.png", "k": "mapa/piso_loja.png",
 	"p": "mapa/piso_esgoto.png", "Q": "mapa/piso_esgoto.png",
 	"q": "mapa/piso_pedra_casa.png",
+	"O": "mapa/cav_chao.png", "^": "mapa/cav_camara.png",
+	"-": "mapa/cav_plataforma.png", "%": "mapa/cav_escada.png",
 }
 
 ## `golpes` = quantas vezes dá para bater antes de esgotar; cada golpe
@@ -144,6 +161,7 @@ const GRUPOS_MONSTRO := {
 	"y": {"manha": [], "tarde": [], "noite": ["morcego", "goblin", "aranha"]},
 	"z": {"manha": [], "tarde": [], "noite": ["lobo", "esqueleto", "mago_sombrio"]},
 	"X": {"manha": ["dragao"], "tarde": ["dragao"], "noite": ["dragao"]},
+	"m": {"manha": ["morcego"], "tarde": ["morcego"], "noite": ["morcego"]},
 	"r": {"manha": ["rato"], "tarde": ["rato"], "noite": ["rato"]},
 }
 const NPCS_MAPA := {"1": "bren", "2": "sera", "3": "lia", "4": "torin", "5": "mercador"}
@@ -153,6 +171,8 @@ var largura: int = 1
 var altura: int = 1
 var externo: bool = true
 var casa: bool = false          # interior de casa: a luz entra pelas janelas
+var caverna: bool = false       # paredes de rocha, sem céu
+var camara_x: int = 0           # a partir desta coluna a parede é de blocos cortados
 var grade: Array = []
 var spawn_jogador := Vector2.ZERO
 var pontos_monstro: Array = []
@@ -201,6 +221,9 @@ const VARIACOES := {
 const PONTES := {
 	"ponte_madeira": {"blocos": Rect2i(-2, -1, 5, 2), "frente": 8.0,
 		"muretas": [Rect2(-82, -42, 164, 4), Rect2(-82, 6, 164, 4)]},
+	# ponte de pedra da caverna: 11 blocos, anda-se em cima do trilho
+	"ponte_pedra": {"blocos": Rect2i(-5, -1, 11, 3), "frente": 16.0,
+		"muretas": [Rect2(-176, -34, 352, 4), Rect2(-176, 24, 352, 4)]},
 	"cais_pesca": {"blocos": Rect2i(-1, -1, 4, 2), "frente": 16.0,
 		"muretas": [Rect2(-36, -50, 116, 4), Rect2(-36, 14, 116, 4), Rect2(78, -50, 4, 68)]},
 }
@@ -235,6 +258,8 @@ func carregar(nome: String) -> void:
 	altura = int(cfg["altura"])
 	externo = bool(cfg["externo"])
 	casa = bool(cfg.get("casa", false))
+	caverna = false
+	camara_x = 0
 	_fundo_dia = str(cfg.get("fundo_dia", "combate/fundo_campo.png"))
 	_fundo_noite = str(cfg.get("fundo_noite", "combate/fundo_campo_noite.png"))
 	_zerar()
@@ -295,6 +320,8 @@ func carregar_cena(caminho: String) -> void:
 	altura = int(raiz.get("altura"))
 	externo = bool(raiz.get("externo"))
 	casa = bool(raiz.get("casa"))
+	caverna = bool(raiz.get("caverna"))
+	camara_x = int(raiz.get("camara_x"))
 	_fundo_dia = str(raiz.get("fundo_dia"))
 	_fundo_noite = str(raiz.get("fundo_noite"))
 	var padrao := str(raiz.get("chao_padrao"))
@@ -371,6 +398,8 @@ func desenhar_previa(raiz: Node) -> void:
 	altura = int(raiz.get("altura"))
 	externo = bool(raiz.get("externo"))
 	casa = bool(raiz.get("casa"))
+	caverna = bool(raiz.get("caverna"))
+	camara_x = int(raiz.get("camara_x"))
 	var padrao := str(raiz.get("chao_padrao"))
 	_zerar()
 	_ler_terreno(raiz, padrao if padrao != "" else ".")
@@ -418,6 +447,9 @@ func _ler_objeto(no: Node2D, d: Dictionary) -> void:
 						passagem[tl + area.position + Vector2i(dx, dy)] = true
 			if bool(d.get("bloqueia", false)):
 				solidos_extra[tl] = true
+				if str(d["sprite"]).get_file().get_basename() == "altar_cav":
+					solidos_extra[tl + Vector2i.LEFT] = true
+					solidos_extra[tl + Vector2i.RIGHT] = true
 		"saida":
 			var bl := int(d.get("bl", 2))
 			var ba := int(d.get("ba", 2))
@@ -450,7 +482,9 @@ func _ler_predio(tl: Vector2i, d: Dictionary) -> void:
 	_fachadas_cena.append({
 		"largura_tiles": float(d.get("largura_tiles", 7.0)),   # 0 = tamanho natural
 		"sprite": str(d["sprite"]),
-		"rect": Rect2(float(x0) * tt, float(y0) * tt, float(bl) * tt, float(ba) * tt),
+		# a porta do chefe é desenhada no pé da parede, acima de quem entra
+		"rect": Rect2(float(x0) * tt, float(y0 - (1 if str(d["sprite"]).ends_with("entrada_chefe.png") else 0)) * tt,
+				float(bl) * tt, float(ba) * tt),
 		"porta_x": (float(tl.x) + 0.5) * tt})
 
 
@@ -535,6 +569,8 @@ func _montar_colisao() -> void:
 func _montar_chao() -> void:
 	chao_grade.clear()
 	var padrao := CHAO_PADRAO if externo else CHAO_ESGOTO
+	if caverna:
+		padrao = "mapa/cav_chao.png"
 	for y in range(grade.size()):
 		var linha: Array = []
 		for x in range(largura):
@@ -647,7 +683,7 @@ func _montar_extras() -> void:
 	for y in range(grade.size()):
 		for x in range(largura):
 			var ch: String = grade[y][x]
-			if ch == "~" or ch == "g":
+			if ch == "~" or ch == "g" or ch == "@" or ch == "V":
 				_tem_agua = true
 			if ch == "H" or ch == "L":
 				var b: Array = blocos.get(ch, [x, y, x, y])
@@ -698,7 +734,7 @@ func _refazer_desenho() -> void:
 		queue_redraw()      # no editor desenha direto
 		return
 	var px := tamanho_px()
-	var escala := minf(2.0, 4096.0 / maxf(px.x, px.y))
+	var escala := minf(2.0, 8192.0 / maxf(px.x, px.y))
 	for quadro in (2 if _tem_agua else 1):
 		var estudio := SubViewport.new()
 		estudio.size = Vector2i(px * escala)
@@ -736,6 +772,8 @@ func _process(delta: float) -> void:
 func _chao_de(x: int, y: int, chao: String, onda: int) -> String:
 	if chao == "mapa/agua.png":
 		return "mapa/agua2.png" if (onda + int(_sorte(x, y, 3) * 2.0)) % 2 == 1 else chao
+	if chao == "mapa/cav_agua.png":
+		return "mapa/cav_agua2.png" if (onda + int(_sorte(x, y, 3) * 2.0)) % 2 == 1 else chao
 	var v: Array = VARIACOES.get(chao, [])
 	if v.is_empty():
 		return chao
@@ -746,6 +784,177 @@ func _chao_de(x: int, y: int, chao: String, onda: int) -> String:
 		if r < acc:
 			return str(par[0])
 	return chao
+
+
+## Pisos de laje são uma textura grande (8x8 blocos) para não repetir a cada bloco.
+const GRANDES := {"mapa/cav_chao.png": "cav_chao_grande",
+	"mapa/cav_camara.png": "cav_camara_grande",
+	"mapa/cav_plataforma.png": "cav_plataforma_grande"}
+
+
+func _lajes(tela: CanvasItem, chao: String, x: int, y: int) -> void:
+	var tex := _tex("mapa/%s.png" % GRANDES[chao])
+	# as texturas vêm em metade do tamanho: 1 bloco = 32 px
+	tela.draw_texture_rect_region(tex, Rect2(x * TAM, y * TAM, TAM, TAM),
+			Rect2((x % 8) * TAM, (y % 8) * TAM, TAM, TAM))
+
+
+## TRILHO: a peça certa (reta, curva, T, cruzamento, batente) sai dos vizinhos.
+func _mascara_trilho(x: int, y: int) -> int:
+	var m := 0
+	var bit := 1
+	for d in [Vector2i(0, -1), Vector2i(1, 0), Vector2i(0, 1), Vector2i(-1, 0)]:
+		var v: Vector2i = Vector2i(x, y) + d
+		if letra(v.x, v.y) == "=" or (d.y == 0 and passagem.has(v)):
+			m |= bit
+		bit *= 2
+	return m
+
+
+## Pedrinhas na beira da água, para o rio não terminar em linha reta.
+func _margens(tela: CanvasItem) -> void:
+	# como grama, areia e água na vila: aqui é chão de pedra, areia escura e rio
+	var t := float(TAM)
+	for dx in [-1, 1]:
+		for y in range(grade.size()):
+			for x in range(largura):
+				if grade[y][x] != "@":
+					continue
+				var viz := letra(x + dx, y)
+				if viz == "@" or viz == "V" or viz == "#":
+					continue
+				var borda := (x + (1 if dx > 0 else 0)) * t
+				for py in range(y * TAM, (y + 1) * TAM, 2):
+					var seca := 16.0 + sin(py / 17.0 + x) * 5.0 + sin(py / 6.5) * 2.0
+					var molhada := 4.0 + sin(py / 11.0 + 2.0 * x) * 2.0
+					_faixa_h(tela, borda, borda + dx * (seca + 3.0), py, Color8(72, 64, 62))
+					_faixa_h(tela, borda, borda + dx * seca, py, Color8(102, 87, 74))
+					_faixa_h(tela, borda - dx * molhada, borda + dx * 3.0, py, Color8(62, 56, 58))
+					_faixa_h(tela, borda - dx * (molhada + 2.0), borda - dx * molhada, py, Color8(96, 122, 134))
+					if _sorte(x, py, 31) < 0.45:
+						var px: float = borda + dx * _sorte(x, py, 32) * seca
+						tela.draw_rect(Rect2(px, py, 2, 2),
+								Color8(122, 108, 92) if _sorte(x, py, 33) < 0.6 else Color8(66, 58, 56))
+
+
+func _faixa_h(tela: CanvasItem, a: float, b: float, y: float, cor: Color) -> void:
+	tela.draw_rect(Rect2(minf(a, b), y, absf(b - a), 2), cor)
+
+
+## A plataforma do chefe: muro de pedra em volta, na mesma alvenaria da sala.
+func _sombras_plataforma(tela: CanvasItem) -> void:
+	var t := float(TAM)
+	var alv: Texture2D = null
+	for y in range(grade.size()):
+		for x in range(largura):
+			var ch: String = grade[y][x]
+			var p := Vector2(x * t, y * t)
+			if ch == "|":
+				if letra(x - 1, y) == "-" or letra(x + 1, y) == "-":
+					_muro_lado(tela, p, y)
+				else:          # frente: face de tijolos com a pedra de coroamento
+					if alv == null:
+						alv = _tex("mapa/cav_muro_frente.png")
+					tela.draw_texture_rect_region(alv, Rect2(p, Vector2(t, t)),
+							Rect2((x % 4) * t, 0, t, t))
+					tela.draw_rect(Rect2(p + Vector2(0, t), Vector2(t, 7)), Color(0.06, 0.05, 0.08, 0.55))
+			elif ch == "%" and (letra(x, y - 1) == "-" or letra(x, y - 2) == "-"):
+				if letra(x - 1, y) != "%":
+					_muro_lado(tela, p - Vector2(22, 0), y, 12.0)
+				if letra(x + 1, y) != "%":
+					_muro_lado(tela, p + Vector2(22, 0), y, 12.0)
+
+
+func _muro_lado(tela: CanvasItem, p: Vector2, y: int, larg: float = 20.0) -> void:
+	var x0 := (TAM - larg) * 0.5
+	tela.draw_rect(Rect2(p + Vector2(x0 - 2, 0), Vector2(larg + 4, TAM)), Color8(56, 53, 64))
+	for k in 2:
+		_pedra_coroa(tela, Rect2(p + Vector2(x0, k * 16 + 1), Vector2(larg, 14)), y + k)
+
+
+func _pedra_coroa(tela: CanvasItem, r: Rect2, n: int) -> void:
+	tela.draw_rect(r.grow(1), Color8(56, 53, 64))
+	var luz := 1.0 if n % 2 == 0 else 0.88
+	tela.draw_texture_rect(_tex("mapa/cav_moldura.png"), r, false, Color(luz, luz, luz))
+
+
+## A SALA DO CHEFE é toda reta e alinhada aos blocos: o chão, a parede do fundo
+## (3 blocos de altura) e UMA pedra de moldura em cada bloco vizinho, sem buraco
+## nos cantos. Embaixo da entrada não vai moldura: é por ali que se volta.
+func _sala_chefe(tela: CanvasItem) -> void:
+	var t := float(TAM)
+	var dentro := {}
+	var fundo_y := 0          # última linha de piso (a entrada)
+	var topo := {}            # coluna -> primeira linha de piso
+	for y in range(grade.size()):
+		for x in range(camara_x, largura):
+			if str(grade[y][x]) != "#":
+				dentro[Vector2i(x, y)] = true
+				fundo_y = maxi(fundo_y, y)
+				if not topo.has(x):
+					topo[x] = y
+	var face := {}
+	for x: int in topo:
+		for k in [1, 2, 3]:
+			face[Vector2i(x, int(topo[x]) - k)] = k
+	var boca := {}            # colunas da entrada, abertas embaixo
+	for x: int in topo:
+		if dentro.has(Vector2i(x, fundo_y)):
+			boca[x] = true
+	var parede := _tex("mapa/cav_parede_sala.png")
+	for y in range(grade.size()):
+		for x in range(camara_x, largura):
+			var c := Vector2i(x, y)
+			var r := Rect2(x * t, y * t, t, t)
+			if dentro.has(c):
+				continue
+			if face.has(c):
+				tela.draw_texture_rect_region(parede, r,
+						Rect2((x % 6) * t, (3 - int(face[c])) * t, t, t))
+				continue
+			tela.draw_rect(r, Montanha.ESCURO)
+			if y > fundo_y and (boca.has(x) or boca.has(x - 1) or boca.has(x + 1)):
+				continue
+			for dy in [-1, 0, 1]:
+				var achou := false
+				for dx in [-1, 0, 1]:
+					var v: Vector2i = c + Vector2i(dx, dy)
+					achou = achou or dentro.has(v) or face.has(v)
+				if achou:
+					_pedra_coroa(tela, r.grow(-1), x + y)
+					break
+	# o chão da entrada some no escuro: passagem de volta
+	for x: int in boca:
+		for i in range(16):
+			tela.draw_rect(Rect2(x * t, (fundo_y - 1) * t + i * 4, t, 4),
+					Color(Montanha.ESCURO, pow(i / 15.0, 1.6)))
+
+
+## A cachoeira desce pela parede do fundo, no lugar pintado com "V"; o começo
+## dela fica escondido atrás de um monte de pedras.
+func _cascata(tela: CanvasItem, onda: int) -> void:
+	var x0 := largura
+	var y0 := grade.size()
+	var x1 := -1
+	var y1 := -1
+	for y in range(grade.size()):
+		for x in range(largura):
+			if grade[y][x] == "V":
+				x0 = mini(x0, x); y0 = mini(y0, y)
+				x1 = maxi(x1, x); y1 = maxi(y1, y)
+	if x1 < 0:
+		return
+	# o pé da queda cai dentro do rio: água por baixo da espuma
+	var agua := _tex("mapa/cav_agua.png" if onda == 0 else "mapa/cav_agua2.png")
+	for y in range(y1 - 2, y1 + 1):
+		for x in range(x0, x1 + 1):
+			tela.draw_texture(agua, Vector2(x * TAM, y * TAM))
+	var cima := y0 * TAM - 48.0
+	tela.draw_texture_rect(_tex("mapa/cav_cascata%d.png" % onda),
+			Rect2(x0 * TAM, cima, (x1 - x0 + 1) * TAM, (y1 + 1) * TAM - cima), false)
+	var pedras := _tex("mapa/cav_cascata_pedras.png")
+	var meio := (x0 + x1 + 1) * TAM * 0.5
+	tela.draw_texture(pedras, Vector2(meio - pedras.get_width() * 0.5, cima - 30.0))
 
 
 ## A montanha a céu aberto é desenhada por scripts/montanha.gd.
@@ -775,7 +984,7 @@ func _desenhar_no_tile(tela: CanvasItem, tex: Texture2D, p: Vector2) -> void:
 
 
 func _draw() -> void:
-	if Engine.is_editor_hint():
+	if Engine.is_editor_hint() and not grade.is_empty():
 		_pintar(self, 0)
 
 
@@ -789,9 +998,13 @@ func _pintar(tela: CanvasItem, onda: int) -> void:
 			var info: Dictionary = LEGENDA.get(ch, {})
 			var p := Vector2(x * t, y * t)
 			var chao: String = str(chao_grade[y][x])
-			if chao != "":
+			if GRANDES.has(chao):
+				_lajes(tela, chao, x, y)
+			elif chao != "":
 				tela.draw_texture(_tex(_chao_de(x, y, chao, onda)), p)
-			if info.has("sprite") and not COM_NO_PROPRIO.has(ch) and not PISO.has(ch):
+			if caverna and (ch == "=" or ch == "#" or ch == "V"):
+				pass          # trilho, rocha, cascata e água têm desenho próprio
+			elif info.has("sprite") and not COM_NO_PROPRIO.has(ch) and not PISO.has(ch):
 				var spr := str(info["sprite"])
 				if ch == "~":
 					spr = _chao_de(x, y, spr, onda)
@@ -819,5 +1032,20 @@ func _pintar(tela: CanvasItem, onda: int) -> void:
 	if externo:
 		Montanha.new().desenhar(tela, grade,
 				largura, grade.size(), _entradas)
+	if caverna:
+		_margens(tela)
+		_sombras_plataforma(tela)
+		for y in range(grade.size()):
+			for x in range(largura):
+				if grade[y][x] == "=":
+					tela.draw_texture(_tex("mapa/cav_trilho_%d.png" % _mascara_trilho(x, y)),
+							Vector2(x * t, y * t))
+		var rocha := Montanha.new()
+		rocha.caverna = true
+		rocha.reto_desde = float(camara_x) * t if camara_x > 0 else INF
+		rocha.desenhar(tela, grade, largura, grade.size(), _entradas)
+		if camara_x > 0:
+			_sala_chefe(tela)
+		_cascata(tela, onda)
 	for e in _enfeites:
 		_desenhar_no_tile(tela, _tex(str(e["sprite"])), Vector2(e["pos"]) - Vector2(t, t) * 0.5)
