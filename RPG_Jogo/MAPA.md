@@ -84,6 +84,20 @@ tem que ser olhada a olho.
   (8 x 8, mesma ordem: a célula N de uma é o par da célula N da outra).
   Prompts: `GERAR_BAUS_FECHADOS.md` e `GERAR_BAUS_ABERTOS.md`.
 
+## Colisões (regra do Samuel, 23/dez/2026)
+
+Vale para **todo mapa**, sempre que as colisões forem calculadas:
+
+- Não olhar só o bloco inteiro: **considerar também os meios blocos** (e
+  qualquer fração). Se o piso ocupa só parte do bloco, essa parte fica livre e
+  apenas o pedaço de parede bloqueia.
+- O limite é onde a parede começa na imagem, não a linha da grade.
+- O bloco com meia parede fica livre, e a parede entra como um retângulo do
+  tamanho dela (32 unidades = 1 bloco).
+- Testar empurrando o personagem contra essas paredes e mostrar ao Samuel a
+  imagem das colisões antes de fechar o mapa.
+- Não pedir ao Gemini para refazer a base por causa de meio bloco.
+
 ## Tempo para renascer
 
 | O quê | Tempo | Onde muda |
