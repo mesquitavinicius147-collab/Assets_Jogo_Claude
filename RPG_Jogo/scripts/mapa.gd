@@ -203,6 +203,9 @@ var trancas: Dictionary = {}         # Vector2i -> marco que destranca a porta
 var _fundo_dia: String = "combate/fundo_campo.png"
 var _fundo_noite: String = "combate/fundo_campo_noite.png"
 var _de_cena: bool = false
+## Mapa feito sobre uma imagem pronta: ela é o chão, a grade só diz onde bloqueia.
+var fundo_imagem: String = ""
+var bloqueios: Array = []        # Rect2: paredes que ocupam só parte de um bloco
 var _fachadas_cena: Array = []     # casas/entradas vindas da cena
 var _altos_cena: Array = []        # enfeites vindos da cena
 var _tem_agua: bool = false
@@ -255,6 +258,8 @@ func _zerar() -> void:
 func carregar(nome: String) -> void:
 	nome_mapa = nome
 	_de_cena = false
+	fundo_imagem = ""
+	bloqueios = []
 	var cfg: Dictionary = MAPAS[nome]
 	largura = int(cfg["largura"])
 	altura = int(cfg["altura"])
@@ -318,6 +323,8 @@ func carregar_cena(caminho: String) -> void:
 	var raiz: Node2D = pack.instantiate()
 	nome_mapa = caminho.get_file().get_basename()
 	_de_cena = true
+	fundo_imagem = str(raiz.get("fundo_imagem"))
+	bloqueios = raiz.get("bloqueios").duplicate()
 	largura = int(raiz.get("largura"))
 	altura = int(raiz.get("altura"))
 	externo = bool(raiz.get("externo"))
@@ -403,6 +410,7 @@ func desenhar_previa(raiz: Node) -> void:
 	caverna = bool(raiz.get("caverna"))
 	camara_x = int(raiz.get("camara_x"))
 	var padrao := str(raiz.get("chao_padrao"))
+	fundo_imagem = str(raiz.get("fundo_imagem"))
 	_zerar()
 	_ler_terreno(raiz, padrao if padrao != "" else ".")
 	_guardar_entradas(raiz)
@@ -435,7 +443,8 @@ func _ler_objeto(no: Node2D, d: Dictionary) -> void:
 				"letra": str(d["letra"]), "especie": str(d.get("especie", ""))})
 		"bau":
 			pontos_bau.append({"pos": pos, "teste": bool(d.get("teste", false)),
-				"simples": bool(d.get("simples", true))})
+				"simples": bool(d.get("simples", true)),
+				"modelo": str(d.get("modelo", "")), "conteudo": d.get("conteudo", PackedStringArray())})
 		"npc":
 			pontos_npc.append({"pos": pos, "id": str(d["id"])})
 		"monstro":
@@ -566,6 +575,14 @@ func _montar_colisao() -> void:
 			cs.position = Vector2((inicio + larg * 0.5) * TAM, (y + 0.5) * TAM)
 			_corpo.add_child(cs)
 			formas += 1
+	for r: Rect2 in bloqueios:
+		var parte := RectangleShape2D.new()
+		parte.size = r.size
+		var no := CollisionShape2D.new()
+		no.shape = parte
+		no.position = r.get_center()
+		_corpo.add_child(no)
+		formas += 1
 	print("[mapa] %s: %d formas de colisão" % [nome_mapa, formas])
 
 
@@ -995,6 +1012,12 @@ func _draw() -> void:
 ## Desenha o mapa todo na tela pedida. `onda` é o quadro da água.
 func _pintar(tela: CanvasItem, onda: int) -> void:
 	var t := float(TAM)
+	if fundo_imagem != "":
+		# fica guardada: a "foto" só é tirada no quadro seguinte
+		if not _texturas.has(fundo_imagem):
+			_texturas[fundo_imagem] = load(fundo_imagem)
+		tela.draw_texture_rect(_texturas[fundo_imagem], Rect2(Vector2.ZERO, tamanho_px()), false)
+		return
 	var esgoto := not externo and not casa
 	for y in range(grade.size()):
 		for x in range(largura):

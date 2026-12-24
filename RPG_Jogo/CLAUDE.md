@@ -225,9 +225,23 @@ Ao receber um pedido: o Claude mapeia as colisões (paredes pela base, objetos
 pelas peças) e mostra ao Samuel uma imagem com os blocos bloqueados antes de
 fechar o mapa. Ele não quer marcar colisão à mão.
 
-Pendente: os 64 baús `INT_BAUS_*` ainda não foram recortados nem ligados ao jogo,
-que segue com o baú antigo. O pirata (linha 4, coluna 1) saiu na diagonal nas
+Os 64 baús `INT_BAUS_*` já estão recortados; Vila1 e Caverna1 seguem com o
+baú antigo. O pirata (linha 4, coluna 1) saiu na diagonal nas
 duas folhas: falta refazer.
+
+**Mapa sobre imagem pronta (fluxo do Samuel):** ele gera a base no Gemini com
+`Assets/Mapas/GERAR_MAPA_BASE.md`, monta no editor e envia o `.zip`. Para trazer
+ao jogo:
+1. Salvar a base em `Assets/Mapas/<nome>_base.<ext>` e rodar
+   `processar_base.py <nome> <bloco> <colunas> <linhas>` (gera
+   `assets/mapas/<nome>.png`, 64 px por bloco).
+2. Criar a cena em `mapas/<tema>/` (modelo: `montar_caverna1.gd`), com
+   `fundo_imagem` = a imagem; na grade, `q` é livre e `#` bloqueia. Paredes que
+   ocupam parte do bloco vão em `bloqueios` (ver `MAPA.md`, Colisões).
+3. Baús: `ObjBau.modelo` (ex.: `bau_bronze`) e `conteudo` (`"item:qtd"`);
+   cadastrar em `dados.gd` o item que faltar. Monstro escolhido:
+   `ObjMonstro.especie`.
+A Masmora1 foi só um teste e não está no jogo.
 
 Não alterar os mapas Vila1 e Caverna1 (pedido do Samuel, 23/dez/2026).
 

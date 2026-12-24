@@ -298,6 +298,8 @@ function classificar(f){
     else if(dir==="itens")a={pasta:"items"};
     else if(dir==="ui")a={pasta:"ui"};
     else if(dir==="mapa"){
+      /* baús recortados das folhas INT_: a biblioteca já mostra os da própria folha */
+      if(NOMES_INT.INT_BAUS_FECHADOS1.includes(nome.replace(/_aberto$/,"")))return null;
       if(/^(borda_|filete_|cav_trilho_\d|sombra|chama$|monte_pedras)/.test(nome))return null;
       a={pasta:PROPS.has(nome)?"props":"tilesets"};
     }else return null;

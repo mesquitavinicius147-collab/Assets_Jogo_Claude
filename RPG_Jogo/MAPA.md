@@ -92,8 +92,8 @@ Vale para **todo mapa**, sempre que as colisões forem calculadas:
   qualquer fração). Se o piso ocupa só parte do bloco, essa parte fica livre e
   apenas o pedaço de parede bloqueia.
 - O limite é onde a parede começa na imagem, não a linha da grade.
-- O bloco com meia parede fica livre, e a parede entra como um retângulo do
-  tamanho dela (32 unidades = 1 bloco).
+- Em mapa sobre imagem: o bloco com meia parede fica livre e a parede entra em
+  `bloqueios`, num retângulo do tamanho dela (32 unidades = 1 bloco).
 - Testar empurrando o personagem contra essas paredes e mostrar ao Samuel a
   imagem das colisões antes de fechar o mapa.
 - Não pedir ao Gemini para refazer a base por causa de meio bloco.

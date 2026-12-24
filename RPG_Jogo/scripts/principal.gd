@@ -233,7 +233,7 @@ func _carregar_mapa(nome: String, primeira: bool = false) -> void:
 		no.lembrar("%s:%d,%d" % [mapa.nome_mapa, r["tile"].x, r["tile"].y])
 		recursos.append(no)
 
-	if mapa.externo:
+	if mapa.externo or mapa.caverna:
 		for n in mapa.pontos_npc:
 			var no2 = CenaNpc.new()
 			no2.add_child(_sprite_de(str(Dados.NPCS[str(n["id"])]["sprite"])))
@@ -250,7 +250,11 @@ func _carregar_mapa(nome: String, primeira: bool = false) -> void:
 	for info in mapa.pontos_bau:
 		var pos: Vector2 = info["pos"]
 		var b = Node2D.new()
-		b.add_child(_sprite_de("mapa/bau.png"))
+		var modelo := str(info.get("modelo", ""))
+		modelo = modelo if modelo != "" else "bau"
+		b.add_child(_sprite_de("mapa/%s.png" % modelo))
+		b.set_meta("modelo", modelo)
+		b.set_meta("conteudo", info.get("conteudo", PackedStringArray()))
 		b.add_child(_corpo_solido())
 		b.global_position = pos
 		b.z_index = 4 + int(pos.y / 16.0)
@@ -338,10 +342,11 @@ func _povoar_monstros() -> void:
 	# nasce só uma parte dos pontos: o mapa tem muitos marcadores de
 	# propósito, para o elenco variar de dia para dia sem ficar lotado
 	# os morcegos da caverna são a exceção: nascem todos os pontos
-	var pontos: Array = mapa.pontos_monstro.filter(func(p): return str(p["grupo"]) != "m")
+	var pontos: Array = mapa.pontos_monstro.filter(
+		func(p): return str(p["grupo"]) != "m" and not str(p["grupo"]).begins_with("="))
 	for p in mapa.pontos_monstro:
-		if str(p["grupo"]) == "m":
-			_nascer_monstro("m", p["pos"])
+		if str(p["grupo"]) == "m" or str(p["grupo"]).begins_with("="):
+			_nascer_monstro(str(p["grupo"]), p["pos"])
 	if pontos.is_empty():
 		return
 	pontos.shuffle()
@@ -351,6 +356,8 @@ func _povoar_monstros() -> void:
 
 
 func _lista_do_grupo(grupo: String) -> Array:
+	if grupo.begins_with("="):
+		return [grupo.substr(1)]
 	var cfg: Dictionary = MapaMundo.GRUPOS_MONSTRO.get(grupo, {})
 	return cfg.get(Relogio.periodo(), [])
 
@@ -789,6 +796,13 @@ func _abrir_bau(b) -> void:
 		Estado.mensagem.emit("O baú já está vazio.")
 		return
 	# gera o conteúdo (se for a primeira vez) e abre o menu de retirada
+	var fixo: PackedStringArray = b.get_meta("conteudo", PackedStringArray())
+	if not fixo.is_empty() and not Estado.baus.has(chave):
+		var lista: Array = []
+		for item in fixo:
+			var partes := item.split(":")
+			lista.append({"id": partes[0], "qtd": int(partes[1])})
+		Estado.baus[chave] = lista
 	Estado.conteudo_bau(chave, bool(b.get_meta("teste", false)), bool(b.get_meta("simples", false)))
 	jogador.travado = true
 	ui.mostrar_interacao(false)
@@ -813,8 +827,8 @@ func _atualizar_sprite_bau(b) -> void:
 	var vazio := Estado.bau_vazio(chave)
 	b.set_meta("aberto", vazio)
 	var sp: Sprite2D = b.get_node("Sprite2D")
-	sp.texture = Dados.carregar_textura(
-		"mapa/bau_aberto.png" if vazio else "mapa/bau.png")
+	sp.texture = Dados.carregar_textura("mapa/%s%s.png" % [
+		str(b.get_meta("modelo", "bau")), "_aberto" if vazio else ""])
 	sp.hframes = 1
 
 

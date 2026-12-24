@@ -18,6 +18,10 @@ extends Node2D
 @export_range(8, 200) var altura: int = 38
 ## Letra do terreno usado onde você não pintou nada.
 @export var chao_padrao: String = "."
+## Imagem pronta que serve de chão (64 px por bloco). Vazio = desenha os blocos.
+@export_file("*.png") var fundo_imagem: String = ""
+## Paredes que ocupam só parte de um bloco (em unidades do mundo, 32 = 1 bloco).
+@export var bloqueios: Array[Rect2] = []
 @export var fundo_dia: String = "combate/fundo_campo.png"
 @export var fundo_noite: String = "combate/fundo_campo_noite.png"
 
@@ -93,9 +97,13 @@ func _atualizar_pecas() -> void:
 			"ObjNPC":
 				_folha(sp, "personagens/npc_%s" % _NPC.get(no.get("quem"), "soldado"))
 			"ObjMonstro":
-				_folha(sp, "monstros/%s" % _MONSTRO.get(no.get("forca"), "slime_verde"))
+				var esp := str(no.get("especie"))
+				_folha(sp, "monstros/%s" % (esp if esp != "" else _MONSTRO.get(no.get("forca"), "slime_verde")))
 			"ObjInicio":
 				_folha(sp, "personagens/jogador")
+			"ObjBau":
+				if str(no.get("modelo")) != "":
+					_figura(sp, "mapa/%s" % no.get("modelo"))
 			"ObjArvore":
 				_figura(sp, "mapa/%s" % no.get("especie"))
 			"ObjRocha":

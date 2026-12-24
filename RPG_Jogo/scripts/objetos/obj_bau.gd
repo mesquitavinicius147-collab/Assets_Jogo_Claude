@@ -7,5 +7,12 @@ extends Node2D
 @export var teste: bool = false
 
 
+## Desenho do baú (ex.: "bau_bronze"). Vazio = o baú simples antigo.
+@export var modelo: String = ""
+## Conteúdo fixo, "item:quantidade". Vazio = sorteado.
+@export var conteudo: PackedStringArray = []
+
+
 func dados_do_objeto() -> Dictionary:
-	return {"tipo": "bau", "simples": simples, "teste": teste}
+	return {"tipo": "bau", "simples": simples, "teste": teste,
+		"modelo": modelo, "conteudo": conteudo}

@@ -9,8 +9,11 @@ extends Node2D
 ##    morcego morcego a qualquer hora (cavernas; nascem todos os pontos)
 @export_enum("facil", "medio", "dificil", "chefe", "rato", "morcego") var forca: String = "facil"
 
+## Preencha (ex.: "lobo") para nascer sempre esse monstro, a qualquer hora.
+@export var especie: String = ""
+
 const _GRUPO := {"facil": "x", "medio": "y", "dificil": "z", "chefe": "X", "rato": "r", "morcego": "m"}
 
 
 func dados_do_objeto() -> Dictionary:
-	return {"tipo": "monstro", "grupo": str(_GRUPO.get(forca, "x"))}
+	return {"tipo": "monstro", "grupo": "=" + especie if especie != "" else str(_GRUPO.get(forca, "x"))}
