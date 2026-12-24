@@ -1,5 +1,5 @@
 extends SceneTree
-## Transforma o plano (vila1_plano.json) na cena res://mapas/Vila1.tscn.
+## Transforma o plano (vila1_plano.json) na cena res://mapas/vilas/Vila1.tscn.
 ## Rodar UMA vez. Depois disso quem edita a Vila1 é o Samuel, no editor.
 
 func _init() -> void:
@@ -70,7 +70,7 @@ func _init() -> void:
 	var e := pack.pack(raiz)
 	if e != OK:
 		print("ERRO ao empacotar: ", e); quit(1); return
-	e = ResourceSaver.save(pack, "res://mapas/Vila1.tscn")
+	e = ResourceSaver.save(pack, "res://mapas/vilas/Vila1.tscn")
 	print("Vila1.tscn: %d blocos pintados, %d peças, erro=%d"
 		% [chao.get_used_cells().size(), postos, e])
 	quit()

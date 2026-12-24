@@ -1,6 +1,6 @@
 # Caverna 1: blocos, curvas, tilesets e pedido ao Gemini
 
-Mapa `RPG_Jogo/mapas/Caverna1.tscn` (entra pelo arco de pedra da Vila1). A
+Mapa `RPG_Jogo/mapas/cavernas/Caverna1.tscn` (entra pelo arco de pedra da Vila1). A
 sala do chefe está no mesmo mapa; a porta teletransporta até ela. Peças da
 sala: `GERAR_SALA_CHEFE.md`. Dragão: `GERAR_DRAGAO_ACORRENTADO.md`.
 

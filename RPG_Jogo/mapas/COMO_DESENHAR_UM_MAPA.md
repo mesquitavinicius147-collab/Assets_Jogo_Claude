@@ -8,7 +8,7 @@ Guia para o Samuel. Não precisa mexer em código em nenhum passo.
 
 | Arquivo | O que é | Quem mexe |
 |---|---|---|
-| `mapas/Vila1.tscn` | **o desenho** do mapa: onde fica cada coisa | você |
+| `mapas/vilas/Vila1.tscn` | **o desenho** do mapa: onde fica cada coisa | você |
 | `scripts/mapa.gd` | **as regras**: o que bloqueia, o que se colhe, dia e noite | o Claude |
 | `mapas/tileset_mundo.tres` | a paleta de terrenos que você pinta | o Claude |
 | `mapas/objetos/*.tscn` | as peças que você arrasta | o Claude |
@@ -22,7 +22,7 @@ mapas de uma vez.
 
 1. Abra o Godot e o projeto.
 2. No painel **FileSystem** (canto de baixo à esquerda), entre em `mapas/`.
-3. Clique duas vezes em `Vila1.tscn`.
+3. Abra a pasta `vilas` e clique duas vezes em `Vila1.tscn`.
 
 Você vê a vila inteira. Na árvore à esquerda tem dois itens:
 

@@ -8,7 +8,7 @@ extends Node2D
 
 const MapaMundo = preload("res://scripts/mapa.gd")
 const LuzFogo = preload("res://scripts/luz_fogo.gd")
-## Em que mapa o jogo começa. Se existir res://mapas/<nome>.tscn, o jogo
+## Em que mapa o jogo começa. Se existir res://mapas/<tema>/<nome>.tscn, o jogo
 ## usa o mapa DESENHADO; se não existir, cai no mapa de texto antigo.
 const MAPA_INICIAL := "Vila1"
 const TelaBau = preload("res://scripts/tela_bau.gd")
@@ -191,10 +191,22 @@ func _limpar_entidades() -> void:
 	_mortos.clear()
 
 
+## Os mapas ficam em pastas por tema; o nome de cada um não se repete.
+const PASTAS_MAPA := ["vilas", "cidades", "masmorras", "cavernas", "interiores"]
+
+
+func _caminho_mapa(nome: String) -> String:
+	for pasta in PASTAS_MAPA:
+		var cena := "res://mapas/%s/%s.tscn" % [pasta, nome]
+		if ResourceLoader.exists(cena):
+			return cena
+	return "res://mapas/%s.tscn" % nome
+
+
 func _carregar_mapa(nome: String, primeira: bool = false) -> void:
 	_limpar_entidades()
 	# mapa desenhado tem prioridade; o de texto é o que ainda não foi convertido
-	var cena := "res://mapas/%s.tscn" % nome
+	var cena := _caminho_mapa(nome)
 	if ResourceLoader.exists(cena):
 		mapa.carregar_cena(cena)
 	else:

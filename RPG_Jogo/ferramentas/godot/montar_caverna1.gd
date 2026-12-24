@@ -74,7 +74,7 @@ func _montar(caminho: String) -> void:
 	var e := pack.pack(raiz)
 	if e != OK:
 		print("ERRO ao empacotar: ", e); quit(1); return
-	e = ResourceSaver.save(pack, "res://mapas/%s.tscn" % raiz.name)
+	e = ResourceSaver.save(pack, "res://mapas/cavernas/%s.tscn" % raiz.name)
 	print("%s.tscn: %d blocos pintados, %d peças, erro=%d"
 		% [raiz.name, chao.get_used_cells().size(), postos, e])
 	raiz.free()

@@ -70,8 +70,8 @@ Mapa folha → prompt:
 
 | Folha | Prompt |
 |---|---|
-| Sprites/SPRITES PERSONAGENS.jpeg | GERAR_SPRITES_PERSONAGENS.md |
-| Sprites/SPRITES MONSTROS.jpeg | GERAR_SPRITES_MONSTROS.md |
+| Sprites/NPCs/SPRITES PERSONAGENS.jpeg | GERAR_SPRITES_PERSONAGENS.md |
+| Sprites/Monstros/SPRITES MONSTROS.jpeg | GERAR_SPRITES_MONSTROS.md |
 | Items/SPRITES ITENS.jpeg | GERAR_SPRITES_ITENS.md |
 | Tilesets/TILESET MAPA.jpeg | GERAR_TILESET.md |
 | Tilesets/TILESETS CASAS 1.jpeg | GERAR_CASAS.md |
@@ -214,7 +214,13 @@ Gemini e fator de escala no recorte (`ESCALA_PORTA`).
 Editor de mapas (23/dez/2026): `ferramentas/editor/Editor_de_Mapas.html`, na
 raiz do repositório (abrir no navegador com dois cliques). Lê o GitHub,
 recorta sozinho as folhas `INT_`, marca interativos em azul, edita entradas e
-saídas e gera o pedido do mapa (`.md` + imagem base).
+saídas e gera o pedido do mapa (um `.zip` com o `.md` e a imagem base; abrir o
+zip e ler o `.md`). Abas separadas de NPCs e Monstros. Baús: itens únicos e de
+quantidade (`pocao_vida x5`); ao montar o baú, cadastrar em `dados.gd` o item que
+faltar, com `empilha` para os de quantidade.
+
+Mapas ficam em `mapas/<tema>/`: `vilas`, `cidades`, `masmorras`, `cavernas`,
+`interiores` (lista em `PASTAS_MAPA`, `principal.gd`). Nome de mapa não se repete.
 Ao receber um pedido: o Claude mapeia as colisões (paredes pela base, objetos
 pelas peças) e mostra ao Samuel uma imagem com os blocos bloqueados antes de
 fechar o mapa. Ele não quer marcar colisão à mão.
@@ -257,7 +263,7 @@ Próximos passos:
   pé fica reto. A entrada é só o arco (`arco()`).
 - Luzes dos mapas: ver `MAPA.md` (luz de fogo com chama animada em
   `scripts/luz_fogo.gd`).
-- **Caverna 1 (22/dez/2026):** `mapas/Caverna1.tscn`, ligada ao arco da Vila1.
+- **Caverna 1 (22/dez/2026):** `mapas/cavernas/Caverna1.tscn`, ligada ao arco da Vila1.
   Caverna e sala do chefe no MESMO mapa: porta e escada usam destino
   `"tp:x,y"` (teletransporte, `principal.gd`). `caverna = true` liga parede de
   rocha no escuro (`montanha.gd`), trilho automático, cachoeira, margem de
@@ -286,7 +292,7 @@ Próximos passos:
      noite, bordas, fundo de batalha). Os mapas de texto antigos saíram para
      `scripts/mapas_texto.gd` e continuam funcionando.
    - `mapa.carregar_cena()` lê um mapa desenhado. `principal.gd` prefere
-     `res://mapas/<nome>.tscn`; se não existir, cai no texto antigo. É assim
+     `res://mapas/<tema>/<nome>.tscn`; se não existir, cai no texto antigo. É assim
      que os dois sistemas convivem.
    - Por dentro, a grade de letras CONTINUA sendo a representação: o TileSet
      guarda a letra em custom data e o `carregar_cena` preenche a mesma
@@ -295,7 +301,7 @@ Próximos passos:
      entrada de caverna bloqueiam por `solidos_extra` (fora do desenho, para
      o chão pintado continuar aparecendo embaixo).
    - `mapas/tileset_mundo.tres` (19 terrenos), `mapas/objetos/*.tscn` (10
-     peças com campos no Inspetor), `mapas/Vila1.tscn` (o mapa inicial).
+     peças com campos no Inspetor), `mapas/vilas/Vila1.tscn` (o mapa inicial).
    - `MAPA_INICIAL` em `principal.gd` manda em que mapa o jogo começa: hoje
      "Vila1". Saída ou caverna com `destino` vazio não faz nada (não quebra).
    - Ferramentas de nascimento (rodar só uma vez, não repetir):

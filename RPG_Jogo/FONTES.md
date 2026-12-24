@@ -6,8 +6,8 @@ Toda a arte do jogo é do Samuel, gerada no Gemini a partir dos prompts em
 
 | Pasta do jogo | Folha de origem |
 |---|---|
-| `personagens/` | Assets/Sprites/SPRITES PERSONAGENS.jpeg |
-| `monstros/` | Assets/Sprites/SPRITES MONSTROS.jpeg |
+| `personagens/` | Assets/Sprites/NPCs/SPRITES PERSONAGENS.jpeg |
+| `monstros/` | Assets/Sprites/Monstros/SPRITES MONSTROS.jpeg |
 | `itens/` | Assets/Items/SPRITES ITENS.jpeg |
 | `mapa/` (chão, paredes, escadas, bordas) | Assets/Tilesets/TILESET MAPA.jpeg |
 | `mapa/casa_*_fachada`, cercas, barril, poço... | Assets/Tilesets/TILESETS CASAS.jpeg |

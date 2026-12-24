@@ -194,7 +194,7 @@ def recortar(caminho, cols, linhas):
 
 
 def personagens():
-    poses = recortar("Sprites/SPRITES PERSONAGENS.jpeg", 4, 8)
+    poses = recortar("Sprites/NPCs/SPRITES PERSONAGENS.jpeg", 4, 8)
     alt_heroi = np.median([p.shape[0] for p in poses[0]])
     fator = 92.0 / alt_heroi           # herói = 46 unidades de altura
     tam = {}
@@ -211,7 +211,7 @@ ALTURA_MONSTRO = {"rato": 22, "slime_verde": 24, "slime_azul": 26, "morcego": 24
 
 
 def monstros():
-    poses = recortar("Sprites/SPRITES MONSTROS.jpeg", 4, 10)
+    poses = recortar("Sprites/Monstros/SPRITES MONSTROS.jpeg", 4, 10)
     tam = {}
     for i, (nome, estilo) in enumerate(MONSTROS):
         alt = np.median([p.shape[0] for p in poses[i]])

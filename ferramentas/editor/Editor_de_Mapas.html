@@ -92,6 +92,10 @@ dialog select,dialog .cartao input[type=text]{background:var(--painel);color:var
 .grade-itens{display:grid}
 dialog .grade-itens{display:grid;justify-content:stretch;margin:0}
 .peca.sel{border-color:var(--dest);box-shadow:inset 0 0 0 2px var(--dest);background:#3a2724}
+.grade-itens.comqtd,dialog .grade-itens.comqtd{grid-auto-rows:100px}.grade-itens.comqtd .peca{height:100px}
+.qtd{display:flex;gap:2px;width:100%;margin-top:2px}dialog .qtd{margin:2px 0 0}
+.qtd button{width:22px;flex:none;border:1px solid var(--linha);border-radius:5px;background:var(--painel);cursor:pointer}
+.qtd input{flex:1;min-width:0;padding:0;text-align:center;border-radius:5px;appearance:textfield}
 .mapa-op{min-width:120px;justify-content:center}
 </style>
 </head>
@@ -102,7 +106,7 @@ dialog .grade-itens{display:grid;justify-content:stretch;margin:0}
   <span class="esp"></span>
   <label class="bt" title="Abrir um projeto salvo"><svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg>Abrir<input id="abrir" type="file" accept=".json" hidden></label>
   <button class="bt" id="salvar" disabled><svg viewBox="0 0 24 24"><path d="M5 3h11l5 5v11a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2zM8 3v5h7M7 21v-7h10v7"/></svg>Salvar</button>
-  <button class="bt pri" id="pedido" disabled><svg viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 00-2 2v14a2 2 0 002 2h12a2 2 0 002-2V9zM14 3v6h6M8 13h8M8 17h6"/></svg>Gerar pedido (.md)</button>
+  <button class="bt pri" id="pedido" disabled><svg viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 00-2 2v14a2 2 0 002 2h12a2 2 0 002-2V9zM14 3v6h6M8 13h8M8 17h6"/></svg>Gerar pedido (.zip)</button>
 </header>
 <aside>
   <div class="topo">
@@ -145,18 +149,19 @@ dialog .grade-itens{display:grid;justify-content:stretch;margin:0}
   <p>Só escolher. O que ainda não decidiu, marque <b>(Nenhum)</b>.</p>
   <div class="corpo" id="form"></div>
   <div id="erros"></div>
-  <div><button class="bt" id="cancelar">Fechar</button><button class="bt pri" id="baixar">Baixar .md</button></div>
+  <div><button class="bt" id="cancelar">Fechar</button><button class="bt pri" id="baixar">Baixar .zip</button></div>
   <img id="previa" alt="" hidden>
 </dialog>
 <dialog id="dlgMapas">
   <h2>Para onde leva?</h2>
   <p>Mapas da pasta <b>mapas</b> do seu GitHub.</p>
-  <div class="linha" id="opMapas" style="justify-content:flex-start;flex-wrap:wrap"></div>
+  <div id="opMapas" style="display:block;max-height:55vh;overflow:auto;margin:0"></div>
   <div><button class="bt" id="fecharMapas">Fechar</button></div>
 </dialog>
 <dialog id="dlgItens" class="grande">
   <h2>Itens do baú</h2>
-  <p>Clique escolhe um. <b>Ctrl + clique</b> escolhe vários.</p>
+  <p>Clique marca ou desmarca. Em <b>Quantidade</b>, ajuste quantos vêm no baú.</p>
+  <div class="linha" id="abasItem" style="justify-content:flex-start;margin:0 0 8px"><button class="bt" type="button" data-q="0">Únicos</button><button class="bt" type="button" data-q="1">Quantidade</button></div>
   <div class="filtros" style="justify-content:flex-start;margin:0 0 8px"><select id="temaItem"></select><input id="buscaItem" placeholder="Procurar item..."></div>
   <div class="corpo"><div class="grade-itens" id="grItens"></div></div>
   <div><span id="qtdItens" style="margin-right:auto;align-self:center;color:var(--fraco)"></span><button class="bt" id="fecharItens">FECHAR</button><button class="bt pri" id="inserir">INSERIR</button></div>
@@ -175,7 +180,7 @@ let marcas=[],mapas=[],fundos=[],arrastoMarca=null,apagando=false;
 let form={tema:"",ambiente:"",fundo:"",passagens:{},baus:{}};
 const limpo=s=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[\s-]+/g,"_");
 
-const PASTAS=[["items","items"],["props","props"],["sprites","sprites"],["tilesets","tilesets"],["ui","UI - HUD"]];
+const PASTAS=[["items","items"],["props","props"],["npcs","NPCs"],["monstros","monstros"],["tilesets","tilesets"],["ui","UI - HUD"]];
 /* tema -> pedaços de nome. Peça nova entra sozinha pelo nome do arquivo. */
 const TEMAS={
 "Caverna e Mina":"_cav|^cav_|caverna|cristal|cristais|estalag|estalact|minerio|^rocha|carrinho_|entrada_mina|veio|morcego|aranha|teia|picareta|lingote|barra_(cobre|ferro|ouro)",
@@ -213,7 +218,7 @@ function temasDe(a){
   const n=limpo(a.nome);
   if(a.pasta==="ui")return["Interface"];
   const t=RE.filter(([nome,r])=>(r.test(n)||n.includes(limpo(nome).split(/[_,]/)[0]))
-    &&!((nome==="Monstros"||nome==="Personagens")&&a.pasta!=="sprites")
+    &&!((nome==="Monstros"||nome==="Personagens")&&a.pasta!=="monstros"&&a.pasta!=="npcs")
     &&!((nome==="Armas"||nome==="Armaduras e Acessórios"||nome==="Poções e Comida")&&a.pasta!=="items")).map(x=>x[0]);
   /* a subpasta do GitHub vira tema: Assets/Props/Caverna/x.png */
   for(const s of a.subpastas||[]){
@@ -278,11 +283,18 @@ function classificar(f){
   if(m){
     /* solto na pasta = folha com vários desenhos; dentro de subpasta = uma peça */
     const partes=m[2].split("/");if(partes.length<2)return null;
-    const p=m[1].toLowerCase();a={pasta:p==="ui - hud"?"ui":p,nome:partes.pop(),subpastas:partes,fonte:true};
+    let p=m[1].toLowerCase();const nome=partes.pop();
+    if(p==="sprites"){
+      if(/^SPRITES /i.test(nome))return null; /* folha inteira, não é peça */
+      p=/^monstros$/i.test(partes[0])?"monstros":"npcs";partes.shift();
+    }
+    a={pasta:p==="ui - hud"?"ui":p,nome,subpastas:partes,fonte:true};
   }else{
     m=c.match(/^RPG_Jogo\/assets\/sprites\/(.+)\.png$/);if(!m)return null;
     const[dir,...r]=m[1].split("/"),nome=r[r.length-1];
-    if(dir==="personagens"||dir==="monstros")a={pasta:"sprites",anim:true};
+    if(dir==="monstros")a={pasta:"monstros",anim:true};
+    /* o jogador não é colocado à mão: quem diz onde ele começa é a Entrada */
+    else if(dir==="personagens")a={pasta:"npcs",anim:true,oculto:nome==="jogador"};
     else if(dir==="itens")a={pasta:"items"};
     else if(dir==="ui")a={pasta:"ui"};
     else if(dir==="mapa"){
@@ -336,7 +348,7 @@ function imagem(a){
   })().catch(e=>{a.promessa=null;throw e}));
 }
 const alturaBlocos=a=>tamanhos[a.caminho]||a.blocos||(a.fonte||a.pasta==="props"||a.pasta==="tilesets"?ALTURA[limpo(a.nome)]:0)
-  ||(a.fonte?({sprites:1.6,items:.5}[a.pasta]||(/bau/.test(limpo(a.nome))?.85:1)):a.ch/64);
+  ||(a.fonte?({npcs:1.6,monstros:1.6,items:.5}[a.pasta]||(/bau/.test(limpo(a.nome))?.85:1)):a.ch/64);
 
 /* ---------- desenho ---------- */
 let pedido=false;
@@ -648,7 +660,7 @@ function listar(){
   olho.disconnect();L.textContent="";L.scrollTop=0;
   const conta={},vis=[];
   for(const a of assets.values()){
-    if(!limpo(a.nome).includes(q)||(t&&!a.temas.includes(t)))continue;
+    if(a.oculto||!limpo(a.nome).includes(q)||(t&&!a.temas.includes(t)))continue;
     conta[a.pasta]=(conta[a.pasta]||0)+1;
     if(a.pasta===aba)vis.push(a);
   }
@@ -688,7 +700,8 @@ async function registrar(arvore){
     try{for(const a of await abrirFolha(f))novo.set(a.caminho,a)}catch(e){alert("Não consegui baixar a folha "+f.path)}
   }
   assets=novo;
-  mapas=arvore.map(f=>(f.path.match(/^RPG_Jogo\/mapas\/([^/]+)\.tscn$/)||[])[1]).filter(Boolean).sort();
+  mapas=arvore.map(f=>f.path.match(/^RPG_Jogo\/mapas\/(?:(vilas|cidades|masmorras|cavernas|interiores)\/)?([^/]+)\.tscn$/))
+    .filter(Boolean).map(m=>({nome:m[2],tipo:m[1]||""})).sort((a,b)=>a.nome.localeCompare(b.nome));
   fundos=arvore.map(f=>(f.path.match(/^RPG_Jogo\/assets\/sprites\/combate\/(fundo_\w+)\.png$/)||[])[1]).filter(Boolean).sort();
   const atual=a=>a&&(assets.get(a.caminho)||a);
   postos.forEach(o=>o.a=atual(o.a));historico.forEach(h=>h.antes&&(h.antes.a=atual(h.antes.a)));escolhida=atual(escolhida);
@@ -716,9 +729,27 @@ $("gh").onclick=async()=>{
 
 /* ---------- salvar, abrir, pedido ---------- */
 const arquivo=()=>($("nomeMapa").value.trim()||"mapa").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^\w-]+/g,"_");
-function download(nome,texto){
-  const l=document.createElement("a");l.href=URL.createObjectURL(new Blob([texto],{type:"text/plain;charset=utf-8"}));l.download=nome;l.click();
+function download(nome,conteudo,tipo="text/plain;charset=utf-8"){
+  const l=document.createElement("a");l.href=URL.createObjectURL(new Blob([conteudo],{type:tipo}));l.download=nome;l.click();
 }
+/* .zip sem compressão (a imagem já vem comprimida), sem biblioteca de fora */
+const TAB_CRC=Array.from({length:256},(_,n)=>{for(let k=0;k<8;k++)n=n&1?0xedb88320^(n>>>1):n>>>1;return n>>>0});
+function crc32(b){let c=0xffffffff;for(let i=0;i<b.length;i++)c=TAB_CRC[(c^b[i])&255]^(c>>>8);return(c^0xffffffff)>>>0}
+function zipar(arquivos){
+  const partes=[],indice=[];let pos=0,tamIndice=0;
+  const bloco=(n,campos)=>{const b=new Uint8Array(n),v=new DataView(b.buffer);for(const[o,t,x]of campos)t===2?v.setUint16(o,x,true):v.setUint32(o,x,true);return b};
+  const h=new Date(),hora=h.getHours()<<11|h.getMinutes()<<5|h.getSeconds()>>1,dia=(h.getFullYear()-1980)<<9|(h.getMonth()+1)<<5|h.getDate();
+  for(const[nome,dados]of arquivos){
+    const n=new TextEncoder().encode(nome),crc=crc32(dados),t=dados.length;
+    const comum=o=>[[o,2,20],[o+2,2,0x800],[o+6,2,hora],[o+8,2,dia],[o+10,4,crc],[o+14,4,t],[o+18,4,t],[o+22,2,n.length]];
+    partes.push(bloco(30,[[0,4,0x04034b50],...comum(4)]),n,dados);
+    const c=bloco(46,[[0,4,0x02014b50],[4,2,20],...comum(6),[42,4,pos]]);
+    indice.push(c,n);tamIndice+=46+n.length;pos+=30+n.length+t;
+  }
+  const q=arquivos.length;
+  return new Blob([...partes,...indice,bloco(22,[[0,4,0x06054b50],[8,2,q],[10,2,q],[12,4,tamIndice],[16,4,pos]])]);
+}
+const bytesDe=url=>Uint8Array.from(atob(url.slice(url.indexOf(",")+1)),c=>c.charCodeAt(0));
 const ficha=o=>({peca:o.a.nome,caminho:o.a.caminho,sha:o.a.sha,coluna:o.col,linha:o.lin,altura_blocos:+alturaBlocos(o.a).toFixed(2)});
 function salvar(){
   if(!base)return;
@@ -781,38 +812,68 @@ function botaoAjuda(p){
     v.onload=()=>{v.style.left=Math.min(r.right+10,innerWidth-v.width-10)+"px";v.style.top=Math.min(r.top,innerHeight-v.height-10)+"px"}};
   b.onmouseenter=b.onfocus=mostrar;b.onmouseleave=b.onblur=()=>v.hidden=true;return b;
 }
+const TIPOS=[["vilas","Vilas"],["cidades","Cidades"],["masmorras","Masmorras"],["cavernas","Cavernas"],["interiores","Interiores"]];
 function escolherMapa(atual,pronto){
   const L=$("opMapas");L.textContent="";
-  for(const[v,t]of[...mapas.map(m=>[m,m]),["nenhum","(Nenhum)"]]){
+  const botao=(v,t)=>{
     const b=el("button",{className:"bt mapa-op"+(v===atual?" pri":""),textContent:t});
-    b.onclick=()=>{pronto(v);$("dlgMapas").close()};L.append(b);
+    b.onclick=()=>{pronto(v);$("dlgMapas").close()};return b;
+  };
+  for(const[k,t]of[...TIPOS,["","Sem pasta"]]){
+    const doTipo=mapas.filter(m=>m.tipo===k);
+    if(doTipo.length)L.append(el("h3",{textContent:t}),el("div",{className:"linha"},...doTipo.map(m=>botao(m.nome,m.nome))));
   }
+  L.append(el("h3",{textContent:"Ainda não sei"}),el("div",{className:"linha"},botao("nenhum","(Nenhum)")));
   $("dlgMapas").showModal();
 }
-function escolherItens(atual,pronto){
-  const sel=new Set(atual),todos=[...assets.values()].filter(a=>a.pasta==="items").sort((a,b)=>a.nome.localeCompare(b.nome));
+/* quantidade = empilha no jogo; o resto é único */
+const EH_QTD=/^(pocao|elixir|antidoto|minerio_|barra_|madeira$|tabuas|couro$|tecido|seda|gosma|escama|presa|carvao|cristal$|pao$|peixe|queijo|carne|ensopado|maca$|flechas|moeda|pergaminho)/;
+const porQtd=n=>EH_QTD.test(limpo(n));
+const textoItens=d=>d.itens.map(n=>porQtd(n)?`${n} x${(d.qtd||{})[n]||1}`:n).join(", ");
+function escolherItens(d,pronto){
+  const sel=new Map(d.itens.map(n=>[n,(d.qtd||{})[n]||1]));
+  const todos=[...assets.values()].filter(a=>a.pasta==="items").sort((a,b)=>a.nome.localeCompare(b.nome));
   const temas=[...new Set(todos.flatMap(a=>a.temas))].sort();
   $("temaItem").textContent="";$("temaItem").add(new Option("Todos os temas",""));temas.forEach(t=>$("temaItem").add(new Option(t,t)));
   $("buscaItem").value="";
-  let obs;
-  const contar=()=>$("qtdItens").textContent=sel.size?`${sel.size} escolhido(s): ${[...sel].join(", ")}`.slice(0,70):"nenhum item escolhido";
+  let obs,quant=false;
+  const contar=()=>{
+    const q=[...sel.keys()].filter(porQtd).length;
+    $("qtdItens").textContent=sel.size?`${sel.size-q} único(s) e ${q} de quantidade`:"nenhum item escolhido";
+    for(const b of $("abasItem").children){const eq=b.dataset.q==="1";b.className="bt"+(eq===quant?" pri":"");
+      b.textContent=(eq?"Quantidade":"Únicos")+" ("+(eq?q:sel.size-q)+")"}
+  };
+  const contador=(a,card)=>{
+    card.querySelector(".qtd")?.remove();
+    if(!quant||!sel.has(a.nome))return;
+    const campo=el("input",{type:"number",min:1,max:999,value:sel.get(a.nome)});
+    const por=v=>{v=Math.min(999,Math.max(1,Math.round(v)||1));sel.set(a.nome,v);campo.value=v};
+    campo.oninput=()=>{if(campo.value)sel.set(a.nome,Math.min(999,Math.max(1,Math.round(+campo.value))))};
+    campo.onchange=()=>por(+campo.value);
+    const bt=(t,passo)=>el("button",{type:"button",textContent:t,onclick:()=>por(sel.get(a.nome)+passo)});
+    const caixaQtd=el("div",{className:"qtd"},bt("−",-1),campo,bt("+",1));
+    caixaQtd.onclick=e=>e.stopPropagation();card.append(caixaQtd);
+  };
   const montar=()=>{
-    obs&&obs.disconnect();const G=$("grItens");G.textContent="";
+    obs&&obs.disconnect();const G=$("grItens");G.textContent="";G.classList.toggle("comqtd",quant);
     obs=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){obs.unobserve(e.target);e.target.carregar()}}),{root:G.parentNode,rootMargin:"150px"});
     const q=limpo($("buscaItem").value),t=$("temaItem").value;
     for(const a of todos){
-      if(!limpo(a.nome).includes(q)||(t&&!a.temas.includes(t)))continue;
-      const d=cartao(a);d.classList.toggle("sel",sel.has(a.nome));
-      d.onclick=e=>{
-        if(e.ctrlKey||e.metaKey)sel.has(a.nome)?sel.delete(a.nome):sel.add(a.nome);
-        else{sel.clear();sel.add(a.nome)}
-        [...G.children].forEach(x=>x.classList.toggle("sel",sel.has(x.dataset.nome)));contar();
+      if(porQtd(a.nome)!==quant||!limpo(a.nome).includes(q)||(t&&!a.temas.includes(t)))continue;
+      const c=cartao(a);c.classList.toggle("sel",sel.has(a.nome));contador(a,c);
+      c.onclick=()=>{
+        sel.has(a.nome)?sel.delete(a.nome):sel.set(a.nome,1);
+        c.classList.toggle("sel",sel.has(a.nome));contador(a,c);contar();
       };
-      G.append(d);obs.observe(d);
+      G.append(c);obs.observe(c);
     }
   };
+  for(const b of $("abasItem").children)b.onclick=()=>{quant=b.dataset.q==="1";contar();montar()};
   $("temaItem").onchange=$("buscaItem").oninput=montar;
-  $("inserir").onclick=()=>{pronto([...sel]);$("dlgItens").close()};
+  $("inserir").onclick=()=>{
+    d.itens=[...sel.keys()];d.qtd=Object.fromEntries([...sel].filter(([n])=>porQtd(n)));
+    pronto();$("dlgItens").close();
+  };
   contar();$("dlgItens").showModal();montar();
 }
 function montarForm(){
@@ -820,6 +881,7 @@ function montarForm(){
   F.append(el("h3",{textContent:"O mapa"}));
   const temas=[...$("tema").options].slice(1).map(o=>[o.value,o.value]);
   F.append(el("div",{className:"cartao",id:"c-mapa"},el("div",{className:"linha"},
+    rotulo("Tipo de mapa",escolha(TIPOS,form.tipo,v=>form.tipo=v)),
     rotulo("Tema",escolha([...temas,["nenhum","(Nenhum)"]],form.tema,v=>form.tema=v)),
     rotulo("Ambiente",escolha([["aberto","Céu aberto (dia e noite)"],["interior","Interior de casa"],["caverna","Caverna / masmorra (escuro)"]],form.ambiente,v=>form.ambiente=v)),
     rotulo("Fundo de batalha",escolha([...fundos.map(f=>[f,f.replace("fundo_","").replace(/_/g," ")]),["nenhum","(Nenhum)"]],form.fundo,v=>form.fundo=v)))));
@@ -843,9 +905,9 @@ function montarForm(){
   bs.forEach(([chave,o],i)=>{
     const d=dadosBau(chave),g=grade(),p={x:g.ox+o.col*g.b,y:g.oy+o.lin*g.b,w:g.b,h:g.b,cor:"#409cff"};
     const linha=el("div",{className:"linha"},rotulo("Conteúdo",escolha([["escrever","Escrever o que quero"],["itens","Escolher itens"],["nenhum","(Nenhum)"]],d.modo,v=>{
-      d.modo=v;montarForm();if(v==="itens")escolherItens(d.itens,l=>{d.itens=l;montarForm()})})));
+      d.modo=v;montarForm();if(v==="itens")escolherItens(d,montarForm)})));
     if(d.modo==="escrever"){const t=el("input",{type:"text",value:d.texto,placeholder:"Ex.: itens básicos aleatórios",size:40});t.oninput=()=>{d.texto=t.value;sujo=true};linha.append(t)}
-    if(d.modo==="itens"){const b=el("button",{className:"bt",type:"button",textContent:"Abrir Items"});b.onclick=()=>escolherItens(d.itens,l=>{d.itens=l;sujo=true;montarForm()});linha.append(b,el("span",{textContent:d.itens.join(", ")||"nada inserido ainda"}))}
+    if(d.modo==="itens"){const b=el("button",{className:"bt",type:"button",textContent:"Abrir Items"});b.onclick=()=>escolherItens(d,()=>{sujo=true;montarForm()});linha.append(b,el("span",{textContent:textoItens(d)||"nada inserido ainda"}))}
     F.append(el("div",{className:"cartao",id:"c-bau"+chave},el("div",{className:"linha"},el("b",{textContent:`Baú ${i+1}: ${onde(p)}`}),el("span",{textContent:"— "+o.a.nome}),botaoAjuda(p)),linha));
   });
   F.scrollTop=rolagem;
@@ -853,7 +915,7 @@ function montarForm(){
 function pendencias(){
   const f=[];
   if(!$("nomeMapa").value.trim())f.push(["c-mapa","nome do mapa (campo no topo da tela)"]);
-  if(!form.tema||!form.ambiente||!form.fundo)f.push(["c-mapa","tema, ambiente e fundo de batalha"]);
+  if(!form.tipo||!form.tema||!form.ambiente||!form.fundo)f.push(["c-mapa","tipo, tema, ambiente e fundo de batalha"]);
   let entradas=0;
   passagens().forEach((p,i)=>{
     const d=form.passagens[p.id]||{},n=`passagem ${i+1}`;
@@ -892,18 +954,19 @@ $("baixar").onclick=()=>{
     coluna:Math.round((p.x-g.ox)/g.b),linha:Math.round((p.y-g.oy)/g.b),largura:Math.max(1,Math.round(p.w/g.b)),altura:Math.max(1,Math.round(p.h/g.b)),
     ...form.passagens[p.id]})).filter(p=>p.papel!=="nao");
   const bs=baus().map(([chave,o],i)=>{const d=dadosBau(chave);return{numero:i+1,peca:o.a.nome,folha:o.a.folha,celula:o.a.celula,coluna:o.col,linha:o.lin,
-    conteudo:d.modo==="escrever"?d.texto.trim():d.modo==="itens"?d.itens:"(Nenhum, definir depois)"}});
-  download(arquivo()+"_pedido.md",`# Pedido de mapa: ${nome}
+    conteudo:d.modo==="escrever"?d.texto.trim():d.modo==="itens"?d.itens.map(n=>({id:n,qtd:porQtd(n)?(d.qtd||{})[n]||1:1})):"(Nenhum, definir depois)"}});
+  const md=`# Pedido de mapa: ${nome}
 
 Claude, crie este mapa no jogo (projeto RPG_Jogo). Leia o CLAUDE.md antes.
 
 ## Mapa
+- Tipo: ${form.tipo} (salvar em RPG_Jogo/mapas/${form.tipo}/)
 - Tema: ${ou(form.tema)}
 - Ambiente: ${form.ambiente}
 - Fundo de batalha: ${ou(form.fundo)}
 
 ## Imagem base
-- Arquivo: \`${imgNome}\` (${base.width} x ${base.height} px), anexado junto
+- Arquivo: \`${imgNome}\` (${base.width} x ${base.height} px), no mesmo .zip
 - Grade: bloco de ${g.b} px, ajuste X ${g.ox}, ajuste Y ${g.oy}; coluna 0 e linha 0 no canto superior esquerdo
 
 ## Entradas e saídas (${ps.length})
@@ -911,7 +974,7 @@ ${ps.map(p=>`${p.numero}. ${p.papel==="entrada"?"ENTRADA (jogador começa)":"Sa�
 
 ## Baús interativos (${bs.length})
 Só estes abrem (folhas INT_; o par aberto é a mesma célula da folha ABERTOS). Outros baús são decoração.
-${bs.map(b=>`${b.numero}. ${b.peca} em coluna ${b.coluna}, linha ${b.linha}: ${Array.isArray(b.conteudo)?b.conteudo.join(", "):b.conteudo}`).join("\n")||"(nenhum)"}
+${bs.map(b=>`${b.numero}. ${b.peca} em coluna ${b.coluna}, linha ${b.linha}: ${Array.isArray(b.conteudo)?b.conteudo.map(i=>porQtd(i.id)?`${i.id} x${i.qtd}`:i.id).join(", "):b.conteudo}`).join("\n")||"(nenhum)"}
 
 ## Peças (${lista.length})
 | Peça | Coluna | Linha | Altura em blocos |
@@ -927,9 +990,9 @@ Mapear você mesmo (paredes pela imagem base, objetos pelas peças) e me mandar 
 \`\`\`json
 ${JSON.stringify({passagens:ps,baus:bs,pecas:lista.map(({sha,...p})=>p)})}
 \`\`\`
-`);
-  setTimeout(()=>{const l=el("a",{href:baseURL,download:imgNome});l.click()},400);
-  $("dlg").close();$("status").textContent="Baixados o pedido (.md) e a imagem base. Envie os dois.";
+`;
+  download(arquivo()+"_pedido.zip",zipar([[arquivo()+"_pedido.md",new TextEncoder().encode(md)],[imgNome,bytesDe(baseURL)]]),"application/zip");
+  $("dlg").close();$("status").textContent="Baixado um .zip com o pedido e a imagem base. Envie só ele.";
 };
 new ResizeObserver(ajustarTela).observe(tela);
 usar("mover");listar();
