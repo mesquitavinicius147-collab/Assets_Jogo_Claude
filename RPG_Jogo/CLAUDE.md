@@ -211,6 +211,10 @@ Gemini e fator de escala no recorte (`ESCALA_PORTA`).
 
 ## 9. Situação atual (atualize sempre)
 
+Lanterna das Almas (26/dez/2026): desenho dos menus (abas Alma e Bestiário)
+aprovado, em `Design/Lanterna_das_Almas/` na raiz do repositório (ler o
+`LEIA-ME.md` de lá). Ainda não está programado no jogo.
+
 Editor de mapas (23/dez/2026): `ferramentas/editor/Editor_de_Mapas.html`, na
 raiz do repositório (abrir no navegador com dois cliques). Lê o GitHub,
 recorta sozinho as folhas `INT_`, marca interativos em azul, edita entradas e

@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Lanterna das Almas e Bestiário</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:#5a3418}a:hover{color:#3b2010}
+button{font:inherit;cursor:pointer}
+</style>
+</helmet>
+<div style="width: 1152px; height: 648px; box-sizing: border-box; background: #1d120b; font-family: 'Trebuchet MS', Verdana, sans-serif; position: relative; image-rendering: pixelated">
+
+<div style="position: absolute; left: 16px; top: 34px; width: 1120px; height: 598px; box-sizing: border-box; border: 30px solid transparent; border-image: url(../imagens/kit_painel_escuro.png) 30 fill stretch"></div>
+
+<div style="position: absolute; left: 376px; top: 6px; width: 400px; height: 66px; box-sizing: border-box; border-style: solid; border-width: 0 56px; border-image: url(../imagens/kit_faixa_azul.png) 0 47 fill stretch"></div>
+<h1 style="position: absolute; left: 376px; top: 16px; width: 400px; margin: 0; text-align: center; font-size: 22px; line-height: 30px; color: #fff4d6; text-shadow: 2px 2px 0 #1b2a55">Lanterna das Almas</h1>
+<img src="../imagens/kit_bt_x.png" alt="" style="position: absolute; left: 1082px; top: 46px; width: 44px; height: 44px">
+
+<div style="position: absolute; left: 48px; top: 80px; width: 600px; display: flex; gap: 8px">
+<sc-for list="{{filtros}}" as="f" hint-placeholder-count="4">
+<button type="button" onClick="{{f.escolher}}" style="width: 144px; height: 44px; box-sizing: border-box; padding: 0; background: transparent; border: 14px solid transparent; border-image: url({{f.moldura}}) 20 fill stretch; color: #fff4d6; font-weight: bold; font-size: 15px; line-height: 16px; white-space: nowrap; text-shadow: 1px 1px 0 #3b1d0a">{{f.nome}}</button>
+</sc-for>
+</div>
+
+<sc-for list="{{secoes}}" as="s" hint-placeholder-count="2">
+<div style="position: absolute; left: 48px; top: {{s.topo}}; width: 600px">
+<div style="height: 18px; font-size: 13px; font-weight: bold; color: #f3dfb8">{{s.titulo}}</div>
+<div style="margin-top: 4px; display: grid; grid-template-columns: repeat(5, 112px); gap: 6px 10px">
+<sc-for list="{{s.cartas}}" as="c" hint-placeholder-count="5">
+<button type="button" onClick="{{c.abrir}}" aria-label="{{c.rotulo}}" style="width: 112px; height: 126px; padding: 0; border: 0; border-radius: 6px; background: transparent; position: relative; color: #3b2010; opacity: {{c.opacidade}}; box-shadow: {{c.destaque}}">
+<img src="{{c.moldura}}" alt="" style="position: absolute; left: 0; top: 0; width: 112px; height: 126px; image-rendering: pixelated">
+<span style="position: absolute; left: 16px; top: 15px; width: 80px; height: 73px; display: flex; align-items: center; justify-content: center; overflow: hidden">
+<sc-if value="{{c.visto}}" hint-placeholder-val="{{true}}"><img src="{{c.img}}" alt="" style="display: block; width: 80px; height: 73px; flex: none; filter: {{c.filtro}}"></sc-if>
+<sc-if value="{{c.oculto}}" hint-placeholder-val="{{false}}"><span style="font-size: 40px; font-weight: bold; color: #6b4a2e">?</span></sc-if>
+</span>
+<span style="position: absolute; left: 13px; top: 92px; width: 86px; height: 22px; display: flex; align-items: center; justify-content: center; text-align: center; font-size: 11px; line-height: 11px; font-weight: bold">{{c.nome}}</span>
+</button>
+</sc-for>
+</div>
+</div>
+</sc-for>
+
+<div style="position: absolute; left: 48px; top: 580px; width: 600px; display: flex; justify-content: space-between; color: #f3dfb8; font-size: 13px; line-height: 18px">
+<b>Criaturas vistas: 8 de 10</b>
+<span style="display: flex; gap: 14px"><span style="color: #e2b3a6">● Ataque</span><span style="color: #b5cbda">● Defesa</span><span style="color: #cdbcda">● Magia</span></span>
+</div>
+
+<div style="position: absolute; left: 670px; top: 82px; width: 434px; height: 524px; box-sizing: border-box; border: 30px solid transparent; border-image: url(../imagens/kit_painel_claro.png) 30 fill stretch"></div>
+<div style="position: absolute; left: 700px; top: 108px; width: 374px; height: 472px; color: #3b2010">
+<div style="display: flex; align-items: center; gap: 14px; height: 100px">
+<div style="width: 100px; height: 100px; flex: none; box-sizing: border-box; border: 12px solid transparent; border-image: url({{sel.retrato}}) 16 fill stretch; display: flex; align-items: center; justify-content: center; image-rendering: pixelated"><img src="{{sel.img}}" alt="" style="display: block; width: 76px; height: 69px; flex: none; filter: {{sel.filtro}}"></div>
+<div style="display: flex; flex-direction: column; gap: 4px">
+<h2 style="margin: 0; font-size: 22px; line-height: 26px">{{sel.nome}}</h2>
+<div style="font-size: 14px; font-weight: bold; color: {{sel.corTexto}}">{{sel.tipo}}</div>
+<div style="font-size: 13px">{{sel.contagem}}</div>
+</div>
+</div>
+<div style="display: flex; gap: 8px; margin-top: 6px">
+<sc-for list="{{abas}}" as="a" hint-placeholder-count="2">
+<button type="button" onClick="{{a.escolher}}" disabled="{{a.travada}}" style="width: 183px; height: 44px; box-sizing: border-box; border: 2px solid #8a5a2e; border-radius: 6px 6px 0 0; background: {{a.fundo}}; color: #3b2010; font-weight: bold; font-size: 15px; opacity: {{a.opacidade}}">{{a.nome}}</button>
+</sc-for>
+</div>
+
+<sc-if value="{{abaAlma}}" hint-placeholder-val="{{true}}">
+<div style="margin-top: 10px; display: flex; flex-direction: column; gap: 8px; font-size: 14px; line-height: 19px">
+<div style="height: 38px">{{sel.efeito}}</div>
+<div style="font-weight: bold">{{sel.agora}}</div>
+<div style="display: flex; gap: 10px">
+<sc-for list="{{sel.formas}}" as="e" hint-placeholder-count="4">
+<div role="img" aria-label="{{e.rotulo}}" style="width: 86px; height: 136px; position: relative">
+<img src="{{e.moldura}}" alt="" style="position: absolute; left: 0; top: 0; width: 86px; height: 136px; filter: {{e.brilho}}">
+<span style="position: absolute; left: 9px; top: 34px; width: 68px; height: 62px; display: flex; align-items: center; justify-content: center"><img src="{{sel.img}}" alt="" style="display: block; width: 58px; height: 53px; flex: none; opacity: {{e.alfa}}; filter: {{e.tom}}"></span>
+<span style="position: absolute; left: 0; top: 52px; width: 86px; text-align: center; font-size: 19px; line-height: 24px; font-weight: bold; text-shadow: 0 0 3px #fff, 0 0 3px #fff, 0 0 6px #fff">{{e.valor}}</span>
+<span style="position: absolute; left: 18px; top: 108px; width: 50px; height: 20px; text-align: center; font-size: 12px; line-height: 20px; font-weight: bold">{{e.conta}}</span>
+</div>
+</sc-for>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{abaBicho}}" hint-placeholder-val="{{false}}">
+<div tabindex="0" aria-label="Ficha do bestiário" style="margin-top: 10px; height: 300px; overflow-y: scroll; scrollbar-width: thin; scrollbar-color: #8a5a2e #e8d3a8; padding-right: 10px; font-size: 14px; line-height: 20px">
+<div style="font-weight: bold; font-size: 15px">Onde encontrar</div>
+<sc-for list="{{sel.lugares}}" as="l" hint-placeholder-count="2">
+<div style="margin-top: 6px; padding: 8px 10px; border: 2px solid #c3a577; border-radius: 6px; background: #f6e6c4"><b>{{l.lugar}}</b><br>{{l.detalhe}}</div>
+</sc-for>
+<div style="font-weight: bold; font-size: 15px; margin-top: 14px">O que deixa cair</div>
+<sc-for list="{{sel.drops}}" as="d" hint-placeholder-count="2">
+<div style="margin-top: 6px; display: flex; align-items: center; gap: 10px; padding: 4px 10px; border: 2px solid #c3a577; border-radius: 6px; background: #f6e6c4">
+<img src="{{d.icone}}" alt="" style="width: 34px; height: 34px; object-fit: contain; image-rendering: pixelated">
+<span style="flex: 1">{{d.nome}}</span><b>{{d.qtd}}</b>
+</div>
+</sc-for>
+<div style="font-weight: bold; font-size: 15px; margin-top: 14px">Força</div>
+<div>{{sel.status}}</div>
+<div style="margin-top: 14px">{{sel.nota}}</div>
+</div>
+</sc-if>
+</div>
+<sc-if value="{{sel.temBotao}}" hint-placeholder-val="{{true}}">
+<button type="button" onClick="{{sel.evoluir}}" disabled="{{sel.travado}}" style="position: absolute; left: 767px; top: 526px; width: 240px; height: 54px; box-sizing: border-box; padding: 0; background: transparent; border: 18px solid transparent; border-image: url(../imagens/kit_botao.png) 20 fill stretch; color: #fff4d6; font-weight: bold; font-size: 16px; line-height: 18px; white-space: nowrap; text-shadow: 1px 1px 0 #3b1d0a; filter: {{sel.filtroBotao}}">{{sel.textoBotao}}</button>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1152,"height":648}}'>
+class Component extends DCLogic {
+state = { sel: 'slime_verde', aba: 'alma', filtro: 'todas', nivel: {}, gasto: {} };
+renderVals() {
+const CORES = { ataque: ['224,83,58', '#a32e18', 'Alma de Ataque'], defesa: ['47,138,224', '#1f5c9c', 'Alma de Defesa'], magia: ['141,76,240', '#5434b8', 'Alma de Magia'] };
+const ITEM = { moeda: ['Moedas','../imagens/item_moeda.png'], vida: ['Poção de vida','../imagens/item_pocao_vida.png'], mana: ['Poção de mana','../imagens/item_pocao_mana.png'], cobre: ['Minério de cobre','../imagens/item_minerio_cobre.png'], peixe: ['Peixe assado','../imagens/item_peixe.png'], ferro: ['Minério de ferro','../imagens/item_minerio_ferro.png'], cristal: ['Cristal arcano','../imagens/item_cristal.png'], ouro: ['Minério de ouro','../imagens/item_minerio_ouro.png'] };
+const DIA = ['Vila1', 'De manhã e à tarde, nos pontos de monstros fracos.'];
+const B = [
+{ id:'rato', nome:'Rato gigante', img:'monstro_rato.png', cor:'ataque', capt:true, n:31, st:[24,6,1,1], efeito:'Você age mais rápido na batalha.', frase:'velocidade', sinal:'+', val:[2,4,6], almas:8, prox:35, lugares:[['Esgoto (escada na sua casa)','A qualquer hora.']], drops:[['moeda','1 a 4']] },
+{ id:'slime_verde', nome:'Slime verde', img:'monstro_slime_verde.png', cor:'defesa', capt:true, n:47, st:[30,5,2,1], efeito:'Amortece os golpes: você recebe menos dano.', frase:'dano recebido', sinal:'-', val:[3,5,7,10], tons:['none','hue-rotate(95deg)','hue-rotate(170deg)','hue-rotate(285deg) saturate(1.4)'], almas:12, prox:35, lugares:[DIA], drops:[['moeda','1 a 5'],['vida','0 a 1']] },
+{ id:'morcego', nome:'Morcego', img:'monstro_morcego.png', cor:'magia', capt:true, n:22, st:[38,8,2,3], efeito:'Cada golpe seu devolve um pouco de mana.', frase:'mana por golpe', sinal:'+', val:[2,4,6], almas:20, prox:35, lugares:[['Caverna 1','A qualquer hora.'],['Vila1','À noite, nos pontos fracos e médios.']], drops:[['moeda','2 a 8']] },
+{ id:'goblin', nome:'Goblin', img:'monstro_goblin.png', cor:'ataque', capt:true, n:140, st:[60,11,4,6], efeito:'Aumenta a chance de golpe crítico.', frase:'chance de crítico', sinal:'+', val:[3,5,7], nivelBase:2, almas:0, prox:50, lugares:[['Vila1','À noite, nos pontos médios.']], drops:[['moeda','5 a 18'],['cobre','0 a 2']] },
+{ id:'aranha', nome:'Aranha gigante', img:'monstro_aranha.png', cor:'defesa', capt:false, n:4, st:[78,13,5,8], efeito:'Chance de prender o inimigo por um turno.', frase:'chance de prender', sinal:'+', val:[4,6,8], almas:0, prox:35, lugares:[['Vila1','À noite, nos pontos fracos e médios.']], drops:[['moeda','8 a 22']] },
+{ id:'lobo', nome:'Lobo das sombras', img:'monstro_lobo.png', cor:'ataque', capt:true, n:58, st:[88,16,6,11], efeito:'Seus golpes causam mais dano.', frase:'de dano', sinal:'+', val:[3,5,8], almas:35, prox:35, lugares:[['Vila1','À noite, nos pontos difíceis.']], drops:[['moeda','10 a 30'],['peixe','0 a 2']] },
+{ id:'esqueleto', nome:'Esqueleto', img:'monstro_esqueleto.png', cor:'defesa', capt:false, n:2, st:[125,19,10,15], efeito:'Aumenta a sua defesa.', frase:'de defesa', sinal:'+', val:[2,4,7], almas:0, prox:35, lugares:[['Vila1','À noite, nos pontos difíceis.']], drops:[['moeda','15 a 45'],['ferro','1 a 3']] },
+{ id:'mago_sombrio', nome:'Mago sombrio', img:'monstro_mago_sombrio.png', cor:'magia', oculto:true },
+{ id:'dragao_filhote', nome:'Dragão filhote', img:'monstro_dragao_filhote.png', cor:'ataque', oculto:true },
+{ id:'slime_azul', nome:'Slime azul', img:'monstro_slime_azul.png', cor:'defesa', forma:true, n:14, st:[36,6,3,3], lugares:[DIA], drops:[['moeda','2 a 7'],['mana','0 a 1']] }
+];
+const st = this.state;
+const url = (h) => '../imagens/' + h;
+const MOLDURA = { ataque: url('moldura_ataque.png'), defesa: url('moldura_defesa.png'), magia: url('moldura_magia.png'), neutro: url('moldura_neutro.png') };
+const CARTA = { um: url('evolucao_nivel1.png'), dois: url('evolucao_nivel2.png'), tres: url('evolucao_nivel3.png'), max: url('evolucao_maximo.png') };
+const RETRATO = { ataque: url('retrato_ataque.png'), defesa: url('retrato_defesa.png'), magia: url('retrato_magia.png'), neutro: url('retrato_neutro.png') };
+const carta = (b) => {
+const visto = !b.oculto;
+const cheia = b.capt || b.forma;
+return {
+nome: visto ? b.nome : '???', img: url(b.img), visto, oculto: !visto,
+rotulo: visto ? b.nome : 'Criatura desconhecida',
+filtro: cheia ? 'none' : 'brightness(0) opacity(0.5)',
+moldura: b.capt ? MOLDURA[b.cor] : MOLDURA.neutro,
+destaque: st.sel === b.id ? '0 0 0 3px #ffd35a, 0 0 10px 3px #ffd35a' : 'none',
+opacidade: st.filtro === 'todas' || (st.filtro === b.cor && visto) ? 1 : 0.3,
+abrir: () => this.setState({ sel: b.id, aba: b.forma ? 'bicho' : this.state.aba })
+};
+};
+const secoes = [
+{ titulo: 'Monstros com alma', topo: '132px', cartas: B.filter((b) => !b.forma).map(carta) },
+{ titulo: 'Formas evoluídas (só bestiário)', topo: '420px', cartas: B.filter((b) => b.forma).map(carta) }
+];
+const b = B.find((x) => x.id === st.sel);
+const oculto = !!b.oculto;
+const aba = b.forma ? 'bicho' : st.aba;
+const val = b.val || [];
+const nivel = st.nivel[b.id] !== undefined ? st.nivel[b.id] : (b.nivelBase || 0);
+const maximo = b.capt && nivel >= val.length - 1;
+const almas = (b.almas || 0) - (st.gasto[b.id] || 0);
+const precisa = (b.prox || 35) + (nivel - (b.nivelBase || 0)) * 15;
+const pronto = b.capt && !maximo && almas >= precisa;
+const formas = val.map((v, i) => {
+const ultimo = i === val.length - 1;
+const tier = ultimo ? 'max' : ['um','dois','tres'][i];
+const tem = b.capt && i <= nivel;
+const atual = b.capt && i === nivel;
+const proximo = b.capt && i === nivel + 1;
+return {
+valor: b.sinal + v + '%',
+moldura: CARTA[tier],
+brilho: atual ? 'drop-shadow(0 0 2px #3b2010) drop-shadow(0 0 2px #3b2010)' : (proximo ? 'drop-shadow(0 0 5px #fff1b8)' : (tem ? 'none' : 'saturate(0.8) brightness(0.97)')),
+alfa: tem || proximo ? 0.45 : 0.22,
+tom: b.tons ? b.tons[i] : 'none',
+conta: proximo ? Math.min(almas, precisa) + '/' + precisa : (maximo && ultimo ? 'MÁX' : (tem ? '✓' : '')),
+rotulo: 'Nível ' + (i + 1) + ', ' + b.sinal + v + '%' + (atual ? ', atual' : '') + (proximo ? ', próximo, ' + almas + ' de ' + precisa + ' almas' : '')
+};
+});
+const cor = CORES[b.cor];
+const sel = {
+retrato: b.capt ? RETRATO[b.cor] : RETRATO.neutro,
+nome: oculto ? '???' : b.nome, img: url(b.img),
+moldura: b.capt ? MOLDURA[b.cor] : MOLDURA.neutro,
+filtro: oculto ? 'brightness(0) opacity(0.3)' : (b.capt || b.forma ? 'none' : 'brightness(0) opacity(0.5)'),
+tipo: oculto ? 'Ainda não encontrada' : (b.forma ? 'Forma evoluída do Slime verde' : cor[2]),
+corTexto: oculto ? '#6b4a2e' : cor[1],
+contagem: oculto ? 'Explore para descobrir.' : 'Derrotados: ' + b.n,
+efeito: oculto ? 'Nada registrado.' : b.efeito,
+agora: oculto ? '' : (b.capt ? 'Agora: ' + b.sinal + val[nivel] + '% ' + b.frase : 'Você ainda não capturou esta alma.'),
+formas: oculto ? [] : formas,
+lugares: oculto ? [{ lugar: '???', detalhe: 'Ainda não descoberto.' }] : b.lugares.map(([lugar, detalhe]) => ({ lugar, detalhe })),
+drops: oculto ? [] : b.drops.map(([k, qtd]) => ({ nome: ITEM[k][0], icone: ITEM[k][1], qtd })),
+status: oculto ? '???' : 'Vida ' + b.st[0] + ' · Ataque ' + b.st[1] + ' · Defesa ' + b.st[2] + ' · Nível ' + b.st[3],
+nota: b.forma ? 'As almas deste monstro evoluem a alma do Slime verde.' : '',
+temBotao: aba === 'alma' && !!b.capt,
+travado: !pronto,
+textoBotao: maximo ? 'Nível máximo' : 'Evoluir',
+filtroBotao: pronto ? 'drop-shadow(0 0 8px #ffd35a)' : 'grayscale(1) brightness(0.8)',
+evoluir: () => { if (pronto) this.setState({ nivel: { ...st.nivel, [b.id]: nivel + 1 }, gasto: { ...st.gasto, [b.id]: (st.gasto[b.id] || 0) + precisa } }); }
+};
+const filtros = [['todas','Todas'],['ataque','Ataque'],['defesa','Defesa'],['magia','Magia']].map(([k,nome]) => ({
+nome, moldura: st.filtro === k ? url('kit_botao_hover.png') : url('kit_botao.png'),
+escolher: () => this.setState({ filtro: k })
+}));
+const abas = [['alma','Alma'],['bicho','Bestiário']].map(([k,nome]) => ({
+nome, travada: k === 'alma' && !!b.forma, opacidade: k === 'alma' && b.forma ? 0.4 : 1,
+fundo: aba === k ? '#fbeccb' : '#c9a97a', escolher: () => this.setState({ aba: k })
+}));
+return { secoes, sel, filtros, abas, abaAlma: aba === 'alma', abaBicho: aba === 'bicho' };
+}
+}
+</script>
+</body>
+</html>
